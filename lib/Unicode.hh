@@ -46,7 +46,7 @@ namespace bt
    * is only standard for char/wchar_t/char8_t/char16_t/char32_t), so use
    * char32_t, the standard UTF-32 code unit type.
    */
-  typedef std::basic_string<char32_t> ustring;
+  using ustring = std::basic_string<char32_t>;
 
   /*
    * Converts multibyte locale-encoded string to wide-char Unicode

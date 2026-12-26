@@ -121,7 +121,7 @@ namespace bt {
   template <class _Tp, class _Sequence, class _Compare>
   class _timer_queue: protected std::priority_queue<_Tp, _Sequence, _Compare> {
   public:
-    typedef std::priority_queue<_Tp, _Sequence, _Compare> _Base;
+    using _Base = std::priority_queue<_Tp, _Sequence, _Compare>;
 
     inline _timer_queue(void)
       : _Base()

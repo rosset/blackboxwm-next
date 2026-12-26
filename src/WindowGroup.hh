@@ -31,7 +31,7 @@
 class Blackbox;
 class BScreen;
 class BlackboxWindow;
-typedef std::list<BlackboxWindow *> BlackboxWindowList;
+using BlackboxWindowList = std::list<BlackboxWindow *>;
 
 class BWindowGroup {
 private:

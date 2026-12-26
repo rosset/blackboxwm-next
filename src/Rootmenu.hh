@@ -54,7 +54,7 @@ private:
     unsigned int func;
     std::string string;
   };
-  typedef std::map<unsigned int,const _function> FunctionMap;
+  using FunctionMap = std::map<unsigned int,const _function>;
   FunctionMap _funcmap;
 };
 

@@ -42,7 +42,7 @@ public:
   };
 
 private:
-  typedef std::list<SlitClient*> SlitClientList;
+  using SlitClientList = std::list<SlitClient*>;
 
   bool hidden;
   Display *display;

@@ -62,11 +62,11 @@ private:
   std::vector<std::unique_ptr<BScreen>> screen_list;
   BScreen *active_screen;
 
-  typedef std::map<Window, BlackboxWindow*> WindowLookup;
+  using WindowLookup = std::map<Window, BlackboxWindow*>;
   typedef WindowLookup::value_type WindowLookupPair;
   WindowLookup windowSearchList;
 
-  typedef std::map<Window, BWindowGroup*> GroupLookup;
+  using GroupLookup = std::map<Window, BWindowGroup*>;
   typedef GroupLookup::value_type GroupLookupPair;
   GroupLookup groupSearchList;
 
@@ -76,7 +76,7 @@ private:
 
   std::unique_ptr<bt::Timer> timer;
 
-  typedef std::list<std::unique_ptr<MenuTimestamp>> MenuTimestampList;
+  using MenuTimestampList = std::list<std::unique_ptr<MenuTimestamp>>;
   MenuTimestampList menuTimestamps;
 
   char **argv;
