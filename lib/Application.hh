@@ -44,7 +44,7 @@ namespace bt {
   */
   class Application : public TimerQueueManager, public NoCopy {
   protected:
-    enum RunState { STARTUP, RUNNING, SHUTDOWN, SIGNALLED };
+    enum class RunState { Startup, Running, Shutdown, Signalled };
 
   private:
     struct {
@@ -121,11 +121,11 @@ namespace bt {
     { return shape.extensions; }
 
     inline bool startingUp(void) const
-    { return run_state == STARTUP; }
+    { return run_state == RunState::Startup; }
     inline bool running(void) const
-    { return run_state == RUNNING; }
+    { return run_state == RunState::Running; }
     inline bool shuttingDown(void) const
-    { return run_state == SHUTDOWN; }
+    { return run_state == RunState::Shutdown; }
 
     ::Display *XDisplay(void) const;
     inline const Display& display(void) const
@@ -146,7 +146,7 @@ namespace bt {
 
     void run(void);
     inline void quit(void)
-    { setRunState( SHUTDOWN ); }
+    { setRunState( RunState::Shutdown ); }
 
     inline unsigned int scrollLockMask(void) const
     { return ScrollLockMask; }

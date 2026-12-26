@@ -60,8 +60,8 @@ bt::MenuStyle *bt::MenuStyle::get(Application &app,
 
 bt::MenuStyle::MenuStyle(Application &app, unsigned int screen)
   : _app(app), _screen(screen) {
-  title.alignment = AlignLeft;
-  frame.alignment = AlignLeft;
+  title.alignment = Alignment::Left;
+  frame.alignment = Alignment::Left;
   title_margin = frame_margin = item_indent = 1u;
 }
 

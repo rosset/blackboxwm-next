@@ -36,10 +36,10 @@ namespace bt {
   class Texture;
   class XColorTable;
 
-  enum DitherMode {
+  enum class DitherMode {
     NoDither,
-    OrderedDither,
-    FloydSteinbergDither
+    Ordered,
+    FloydSteinberg
   };
 
   struct RGB {

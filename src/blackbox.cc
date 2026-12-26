@@ -345,7 +345,7 @@ void Blackbox::process_event(XEvent *e) {
     Atom selection = e->xselectionclear.selection;
     for (unsigned int i = 0; i < screen_list_count; ++i)
       if (selection == screen_list[i]->wmSelection())
-        setRunState(SHUTDOWN);
+        setRunState(RunState::Shutdown);
     break;
   }
 
@@ -583,7 +583,7 @@ void Blackbox::setFocusedWindow(BlackboxWindow *win) {
 
 
 void Blackbox::restart(const std::string &prog) {
-  setRunState(bt::Application::SHUTDOWN);
+  setRunState(bt::Application::RunState::Shutdown);
 
   /*
     since we don't allow control to return to the eventloop, we need

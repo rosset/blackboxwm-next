@@ -87,20 +87,20 @@ void BlackboxResource::load(Blackbox& blackbox) {
       !strcasecmp("fast", str.c_str()) ||
       !strcasecmp("ordereddither", str.c_str()) ||
       !strcasecmp("fastdither", str.c_str())) {
-    dither_mode = bt::OrderedDither;
+    dither_mode = bt::DitherMode::Ordered;
   } else if (!strcasecmp("floydsteinberg", str.c_str()) ||
              !strcasecmp("quality", str.c_str()) ||
              !strcasecmp("diffuse", str.c_str()) ||
              !strcasecmp("floydsteinbergdither", str.c_str()) ||
              !strcasecmp("qualitydither", str.c_str()) ||
              !strcasecmp("diffusedither", str.c_str())) {
-    dither_mode = bt::FloydSteinbergDither;
+    dither_mode = bt::DitherMode::FloydSteinberg;
   } else if (!strcasecmp("no", str.c_str()) ||
              !strcasecmp("nodither", str.c_str()) ||
              !strcasecmp("off", str.c_str())) {
-    dither_mode = bt::NoDither;
+    dither_mode = bt::DitherMode::NoDither;
   } else {
-    dither_mode = bt::OrderedDither;
+    dither_mode = bt::DitherMode::Ordered;
   }
   bt::Image::setDitherMode(dither_mode);
 
@@ -256,8 +256,8 @@ void BlackboxResource::save(Blackbox& blackbox) {
 
   std::string str;
   switch (bt::Image::ditherMode()) {
-  case bt::OrderedDither:        str = "OrderedDither";        break;
-  case bt::FloydSteinbergDither: str = "FloydSteinbergDither"; break;
+  case bt::DitherMode::Ordered:        str = "OrderedDither";        break;
+  case bt::DitherMode::FloydSteinberg: str = "FloydSteinbergDither"; break;
   default:                       str = "NoDither";             break;
   }
   res.write("session.imageDither", str);

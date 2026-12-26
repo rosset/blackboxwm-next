@@ -120,47 +120,47 @@ void Windowmenu::refresh(void) {
   assert(_window != 0);
 
   setItemEnabled(SendToWorkspace,
-                 _window->hasWindowFunction(WindowFunctionChangeWorkspace)
+                 _window->hasWindowFunction(WindowFunction::ChangeWorkspace)
                  && _window->workspace() != bt::BSENTINEL);
 
   setItemEnabled(OccupyAllWorkspaces,
-                 _window->hasWindowFunction(WindowFunctionChangeWorkspace));
+                 _window->hasWindowFunction(WindowFunction::ChangeWorkspace));
   setItemChecked(OccupyAllWorkspaces,
                  _window->workspace() == bt::BSENTINEL);
 
-  setItemEnabled(Shade, _window->hasWindowFunction(WindowFunctionShade));
+  setItemEnabled(Shade, _window->hasWindowFunction(WindowFunction::Shade));
   setItemChecked(Shade, _window->isShaded());
 
-  setItemEnabled(Iconify, _window->hasWindowFunction(WindowFunctionIconify));
+  setItemEnabled(Iconify, _window->hasWindowFunction(WindowFunction::Iconify));
   setItemChecked(Iconify, _window->isIconic());
 
-  setItemEnabled(Maximize, _window->hasWindowFunction(WindowFunctionMaximize));
+  setItemEnabled(Maximize, _window->hasWindowFunction(WindowFunction::Maximize));
   setItemChecked(Maximize, _window->isMaximizedVert() && _window->isMaximizedHorz());
 
-  setItemEnabled(MaximizeVert, _window->hasWindowFunction(WindowFunctionMaximize));
+  setItemEnabled(MaximizeVert, _window->hasWindowFunction(WindowFunction::Maximize));
   setItemChecked(MaximizeVert, _window->isMaximizedVert());
 
-  setItemEnabled(MaximizeHorz, _window->hasWindowFunction(WindowFunctionMaximize));
+  setItemEnabled(MaximizeHorz, _window->hasWindowFunction(WindowFunction::Maximize));
   setItemChecked(MaximizeHorz, _window->isMaximizedHorz());
 
 #if defined(WITH_FULLSCREEN)
-  setItemEnabled(FullScreen, _window->windowType() == WindowTypeNormal);
+  setItemEnabled(FullScreen, _window->windowType() == WindowType::Normal);
   setItemChecked(FullScreen, _window->isFullScreen());
 #endif
 
   setItemEnabled(AlwaysOnTop,
-                 _window->hasWindowFunction(WindowFunctionChangeLayer));
+                 _window->hasWindowFunction(WindowFunction::ChangeLayer));
   setItemChecked(AlwaysOnTop,
                  _window->layer() == StackingList::LayerAbove);
 
   setItemEnabled(AlwaysOnBottom,
-                 _window->hasWindowFunction(WindowFunctionChangeLayer));
+                 _window->hasWindowFunction(WindowFunction::ChangeLayer));
   setItemChecked(AlwaysOnBottom,
                  _window->layer() == StackingList::LayerBelow);
 
   setItemEnabled(KillClient, !_window->isTransient());
 
-  setItemEnabled(Close, _window->hasWindowFunction(WindowFunctionClose));
+  setItemEnabled(Close, _window->hasWindowFunction(WindowFunction::Close));
 }
 
 
@@ -263,8 +263,8 @@ void SendToWorkspacemenu::itemClicked(unsigned int id, unsigned int button) {
   assert(_window != 0);
   _window->changeWorkspace(id,
                            (button == 2
-                            ? BlackboxWindow::SwitchToNewWorkspace
-                            : BlackboxWindow::StayOnCurrentWorkspace));
+                            ? BlackboxWindow::ChangeWorkspaceOption::SwitchToNewWorkspace
+                            : BlackboxWindow::ChangeWorkspaceOption::StayOnCurrentWorkspace));
 
   if (button == 2) {
     BScreen *screen = _window->screen();

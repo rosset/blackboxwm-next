@@ -387,25 +387,25 @@ ConfigDithermenu::ConfigDithermenu(bt::Application &app, unsigned int screen,
   showTitle();
 
 // TRANS Do not dither images.
-  insertItem(bt::toUnicode(gettext("Do not dither images")), bt::NoDither);
+  insertItem(bt::toUnicode(gettext("Do not dither images")), static_cast<unsigned int>(bt::DitherMode::NoDither));
 // TRANS Use a fast dither algorithm for dithering images.
-  insertItem(bt::toUnicode(gettext("Use fast dither")), bt::OrderedDither);
+  insertItem(bt::toUnicode(gettext("Use fast dither")), static_cast<unsigned int>(bt::DitherMode::Ordered));
 // TRANS Use a high-quality dither algorithm for dithering images.
-  insertItem(bt::toUnicode(gettext("Use high-quality dither")), bt::FloydSteinbergDither);
+  insertItem(bt::toUnicode(gettext("Use high-quality dither")), static_cast<unsigned int>(bt::DitherMode::FloydSteinberg));
 }
 
 
 void ConfigDithermenu::refresh(void) {
-  setItemChecked(bt::NoDither,
-                 bt::Image::ditherMode() == bt::NoDither);
-  setItemChecked(bt::OrderedDither,
-                 bt::Image::ditherMode() == bt::OrderedDither);
-  setItemChecked(bt::FloydSteinbergDither,
-                 bt::Image::ditherMode() == bt::FloydSteinbergDither);
+  setItemChecked(static_cast<unsigned int>(bt::DitherMode::NoDither),
+                 bt::Image::ditherMode() == bt::DitherMode::NoDither);
+  setItemChecked(static_cast<unsigned int>(bt::DitherMode::Ordered),
+                 bt::Image::ditherMode() == bt::DitherMode::Ordered);
+  setItemChecked(static_cast<unsigned int>(bt::DitherMode::FloydSteinberg),
+                 bt::Image::ditherMode() == bt::DitherMode::FloydSteinberg);
 }
 
 
 void ConfigDithermenu::itemClicked(unsigned int id, unsigned int) {
-  bt::Image::setDitherMode((bt::DitherMode) id);
+  bt::Image::setDitherMode(static_cast<bt::DitherMode>(id));
   _bscreen->blackbox()->resource().save(*_bscreen->blackbox());
 }

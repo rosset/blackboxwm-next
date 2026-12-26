@@ -37,10 +37,10 @@ namespace bt {
   class Rect;
   class Resource;
 
-  enum Alignment {
-    AlignLeft,
-    AlignCenter,
-    AlignRight
+  enum class Alignment {
+    Left,
+    Center,
+    Right
   };
 
   unsigned int textHeight(unsigned int screen, const Font &font);
@@ -79,7 +79,7 @@ namespace bt {
 
   Alignment alignResource(const Resource &resource,
                           const char* name, const char* classname,
-                          Alignment default_align = AlignLeft);
+                          Alignment default_align = Alignment::Left);
 
   class Font {
   public:

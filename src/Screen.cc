@@ -711,10 +711,10 @@ void BScreen::addWindow(Window w) {
 
   // focus the new window if appropriate
   switch (win->windowType()) {
-  case WindowTypeDesktop:
-  case WindowTypeDock:
-  case WindowTypeTooltip:
-  case WindowTypeDnd:
+  case WindowType::Desktop:
+  case WindowType::Dock:
+  case WindowType::Tooltip:
+  case WindowType::Dnd:
     // these types should not be focused when managed
     break;
 
@@ -2202,10 +2202,10 @@ void BScreen::placeWindow(BlackboxWindow *win) {
   }
 
   switch (win->windowType()) {
-  case WindowTypeDesktop:
+  case WindowType::Desktop:
     win->configure(screen_info.rect());
     return;
-  case WindowTypeDialog: {
+  case WindowType::Dialog: {
     BlackboxWindow *w = win->findTransientFor();
     bt::Rect p = w ? w->frameRect() : usableArea;
     const int x = static_cast<int>(p.x() +
@@ -2333,7 +2333,7 @@ bool BScreen::smartPlacement(unsigned int workspace, bt::Rect& rect,
         dynamic_cast<const BlackboxWindow *>(*w_it);
       if (!win) continue;
 
-      if (win->windowType() == WindowTypeDesktop)
+      if (win->windowType() == WindowType::Desktop)
         continue;
       if (win->isIconic())
         continue;
@@ -2376,7 +2376,7 @@ bool BScreen::smartPlacement(unsigned int workspace, bt::Rect& rect,
       dynamic_cast<const BlackboxWindow *>(*w_it);
     if (!win) continue;
 
-    if (win->windowType() == WindowTypeDesktop)
+    if (win->windowType() == WindowType::Desktop)
       continue;
     if (win->isIconic())
       continue;

@@ -80,32 +80,32 @@ const unsigned long client_window_event_mask =
  */
 static WindowType window_type_from_atom(const bt::EWMH &ewmh, Atom atom) {
   if (atom == ewmh.wmWindowTypeDialog())
-    return WindowTypeDialog;
+    return WindowType::Dialog;
   if (atom == ewmh.wmWindowTypeDesktop())
-    return WindowTypeDesktop;
+    return WindowType::Desktop;
   if (atom == ewmh.wmWindowTypeDock())
-    return WindowTypeDock;
+    return WindowType::Dock;
   if (atom == ewmh.wmWindowTypeMenu())
-    return WindowTypeMenu;
+    return WindowType::Menu;
   if (atom == ewmh.wmWindowTypeNotification())
-    return WindowTypeNotification;
+    return WindowType::Notification;
   if (atom == ewmh.wmWindowTypeSplash())
-    return WindowTypeSplash;
+    return WindowType::Splash;
   if (atom == ewmh.wmWindowTypeToolbar())
-    return WindowTypeToolbar;
+    return WindowType::Toolbar;
   if (atom == ewmh.wmWindowTypeUtility())
-    return WindowTypeUtility;
+    return WindowType::Utility;
   if (atom == ewmh.wmWindowTypeCombo())
-    return WindowTypeCombo;
+    return WindowType::Combo;
   if (atom == ewmh.wmWindowTypeDnd())
-    return WindowTypeDnd;
+    return WindowType::Dnd;
   if (atom == ewmh.wmWindowTypeDropdownMenu())
-    return WindowTypeDropdownMenu;
+    return WindowType::DropdownMenu;
   if (atom == ewmh.wmWindowTypePopupMenu())
-    return WindowTypePopupMenu;
+    return WindowType::PopupMenu;
   if (atom == ewmh.wmWindowTypeTooltip())
-    return WindowTypeTooltip;
-  return WindowTypeNormal;
+    return WindowType::Tooltip;
+  return WindowType::Normal;
 }
 
 
@@ -113,8 +113,8 @@ static WindowType window_type_from_atom(const bt::EWMH &ewmh, Atom atom) {
  * Determine the appropriate decorations and functions based on the
  * given properties and hints.
  */
-static void update_decorations(WindowDecorationFlags &decorations,
-                               WindowFunctionFlags &functions,
+static void update_decorations(unsigned char &decorations,
+                               unsigned short &functions,
                                bool transient,
                                const EWMH &ewmh,
                                const MotifHints &motifhints,
@@ -125,54 +125,41 @@ static void update_decorations(WindowDecorationFlags &decorations,
 
   // transients should be kept on the same workspace are their parents
   if (transient)
-    functions &= ~WindowFunctionChangeWorkspace;
+    functions &= ~static_cast<unsigned short>(WindowFunction::ChangeWorkspace);
 
   // modify the window decorations/functions based on window type
   switch (ewmh.window_type) {
-  case WindowTypeDialog:
-    decorations &= ~(WindowDecorationIconify |
-                     WindowDecorationMaximize);
-    functions   &= ~(WindowFunctionShade |
-                     WindowFunctionIconify |
-                     WindowFunctionMaximize |
-                     WindowFunctionChangeLayer |
-                     WindowFunctionFullScreen |
-                     WindowFunctionStick);
+  case WindowType::Dialog:
+    decorations &= ~(static_cast<unsigned char>(WindowDecoration::Iconify) | static_cast<unsigned char>(WindowDecoration::Maximize));
+    functions   &= ~(static_cast<unsigned short>(WindowFunction::Shade) | static_cast<unsigned short>(WindowFunction::Iconify) |
+                     static_cast<unsigned short>(WindowFunction::Maximize) | static_cast<unsigned short>(WindowFunction::ChangeLayer) |
+                     static_cast<unsigned short>(WindowFunction::FullScreen) | static_cast<unsigned short>(WindowFunction::Stick));
     break;
 
-  case WindowTypeDesktop:
-  case WindowTypeDock:
-  case WindowTypeSplash:
-  case WindowTypeNotification:
-  case WindowTypeCombo:
-  case WindowTypeDnd:
-  case WindowTypePopupMenu:
-  case WindowTypeDropdownMenu:
-  case WindowTypeTooltip:
+  case WindowType::Desktop:
+  case WindowType::Dock:
+  case WindowType::Splash:
+  case WindowType::Notification:
+  case WindowType::Combo:
+  case WindowType::Dnd:
+  case WindowType::PopupMenu:
+  case WindowType::DropdownMenu:
+  case WindowType::Tooltip:
     decorations = NoWindowDecorations;
     functions   = NoWindowFunctions;
     break;
 
-  case WindowTypeToolbar:
-  case WindowTypeMenu:
-    decorations &= ~(WindowDecorationHandle |
-                     WindowDecorationGrip |
-                     WindowDecorationBorder |
-                     WindowDecorationIconify |
-                     WindowDecorationMaximize);
-    functions   &= ~(WindowFunctionResize |
-                     WindowFunctionShade |
-                     WindowFunctionIconify |
-                     WindowFunctionMaximize |
-                     WindowFunctionFullScreen);
+  case WindowType::Toolbar:
+  case WindowType::Menu:
+    decorations &= ~(static_cast<unsigned char>(WindowDecoration::Handle) | static_cast<unsigned char>(WindowDecoration::Grip) |
+                     static_cast<unsigned char>(WindowDecoration::Border) | static_cast<unsigned char>(WindowDecoration::Iconify) | static_cast<unsigned char>(WindowDecoration::Maximize));
+    functions   &= ~(static_cast<unsigned short>(WindowFunction::Resize) | static_cast<unsigned short>(WindowFunction::Shade) |
+                     static_cast<unsigned short>(WindowFunction::Iconify) | static_cast<unsigned short>(WindowFunction::Maximize) | static_cast<unsigned short>(WindowFunction::FullScreen));
     break;
 
-  case WindowTypeUtility:
-    decorations &= ~(WindowDecorationIconify |
-                     WindowDecorationMaximize);
-    functions   &= ~(WindowFunctionShade |
-                     WindowFunctionIconify |
-                     WindowFunctionMaximize);
+  case WindowType::Utility:
+    decorations &= ~(static_cast<unsigned char>(WindowDecoration::Iconify) | static_cast<unsigned char>(WindowDecoration::Maximize));
+    functions   &= ~(static_cast<unsigned short>(WindowFunction::Shade) | static_cast<unsigned short>(WindowFunction::Iconify) | static_cast<unsigned short>(WindowFunction::Maximize));
     break;
 
   default:
@@ -184,31 +171,27 @@ static void update_decorations(WindowDecorationFlags &decorations,
   functions   &= motifhints.functions;
 
   // disable shade if we do not have a titlebar
-  if (!(decorations & WindowDecorationTitlebar))
-    functions &= ~WindowFunctionShade;
+  if (!(decorations  & static_cast<unsigned char>(WindowDecoration::Titlebar)))
+    functions &= ~static_cast<unsigned short>(WindowFunction::Shade);
   
   // Remove decorations for windows in fullscreen mode
   if (ewmh.fullscreen) {
     decorations = NoWindowDecorations;
-    functions &= ~(WindowFunctionMove |
-                   WindowFunctionResize |
-                   WindowFunctionShade);
+    functions &= ~(static_cast<unsigned short>(WindowFunction::Move) | static_cast<unsigned short>(WindowFunction::Resize) | static_cast<unsigned short>(WindowFunction::Shade));
   }
 
   // disable grips and maximize if we have a fixed size window
   if ((wmnormal.flags & (PMinSize|PMaxSize)) == (PMinSize|PMaxSize)
       && wmnormal.max_width <= wmnormal.min_width
       && wmnormal.max_height <= wmnormal.min_height) {
-    decorations &= ~(WindowDecorationMaximize |
-                     WindowDecorationGrip);
-    functions   &= ~(WindowFunctionResize |
-                     WindowFunctionMaximize);
+    decorations &= ~(static_cast<unsigned char>(WindowDecoration::Maximize) | static_cast<unsigned char>(WindowDecoration::Grip));
+    functions   &= ~(static_cast<unsigned short>(WindowFunction::Resize) | static_cast<unsigned short>(WindowFunction::Maximize));
   }
 
   // cannot close if client doesn't understand WM_DELETE_WINDOW
   if (!wmprotocols.wm_delete_window) {
-    decorations &= ~WindowDecorationClose;
-    functions   &= ~WindowFunctionClose;
+    decorations &= ~static_cast<unsigned char>(WindowDecoration::Close);
+    functions   &= ~static_cast<unsigned short>(WindowFunction::Close);
   }
 }
 
@@ -218,19 +201,19 @@ static void update_decorations(WindowDecorationFlags &decorations,
  * style.
  */
 static
-bt::EWMH::Strut update_margin(WindowDecorationFlags decorations,
+bt::EWMH::Strut update_margin(unsigned char decorations,
                               const WindowStyle &style) {
   bt::EWMH::Strut margin;
 
-  const unsigned int bw = ((decorations & WindowDecorationBorder)
+  const unsigned int bw = ((decorations  & static_cast<unsigned char>(WindowDecoration::Border))
                            ? style.frame_border_width
                            : 0u);
   margin.top = margin.bottom = margin.left = margin.right = bw;
 
-  if (decorations & WindowDecorationTitlebar)
+  if (decorations  & static_cast<unsigned char>(WindowDecoration::Titlebar))
     margin.top += style.title_height - bw;
 
-  if (decorations & WindowDecorationHandle)
+  if (decorations  & static_cast<unsigned char>(WindowDecoration::Handle))
     margin.bottom += style.handle_height - bw;
 
   return margin;
@@ -570,7 +553,7 @@ static EWMH readEWMH(const bt::EWMH &bewmh,
                      Window window,
                      int currentWorkspace) {
   EWMH ewmh;
-  ewmh.window_type  = WindowTypeNormal;
+  ewmh.window_type  = WindowType::Normal;
   ewmh.workspace    = 0; // initialized properly below
   ewmh.modal        = false;
   ewmh.maxv         = false;
@@ -644,8 +627,8 @@ static EWMH readEWMH(const bt::EWMH &bewmh,
   }
 
   switch (ewmh.window_type) {
-  case WindowTypeDesktop:
-  case WindowTypeDock:
+  case WindowType::Desktop:
+  case WindowType::Dock:
     // these types should occupy all workspaces by default
     ewmh.workspace = bt::BSENTINEL;
     break;
@@ -722,21 +705,19 @@ static MotifHints readMotifWMHints(Blackbox *blackbox, Window window) {
     } else {
       // default to the functions that cannot be set through
       // _MOTIF_WM_HINTS
-      motif.functions = (WindowFunctionShade
-                         | WindowFunctionChangeWorkspace
-                         | WindowFunctionChangeLayer
-                         | WindowFunctionFullScreen);
+      motif.functions = (static_cast<unsigned short>(WindowFunction::Shade) | static_cast<unsigned short>(WindowFunction::ChangeWorkspace)
+                         | static_cast<unsigned short>(WindowFunction::ChangeLayer) | static_cast<unsigned short>(WindowFunction::FullScreen));
 
       if (prop->functions & MWM_FUNC_RESIZE)
-        motif.functions |= WindowFunctionResize;
+        motif.functions  |= static_cast<unsigned short>(WindowFunction::Resize);
       if (prop->functions & MWM_FUNC_MOVE)
-        motif.functions |= WindowFunctionMove;
+        motif.functions  |= static_cast<unsigned short>(WindowFunction::Move);
       if (prop->functions & MWM_FUNC_MINIMIZE)
-        motif.functions |= WindowFunctionIconify;
+        motif.functions  |= static_cast<unsigned short>(WindowFunction::Iconify);
       if (prop->functions & MWM_FUNC_MAXIMIZE)
-        motif.functions |= WindowFunctionMaximize;
+        motif.functions  |= static_cast<unsigned short>(WindowFunction::Maximize);
       if (prop->functions & MWM_FUNC_CLOSE)
-        motif.functions |= WindowFunctionClose;
+        motif.functions  |= static_cast<unsigned short>(WindowFunction::Close);
     }
   }
 
@@ -747,30 +728,30 @@ static MotifHints readMotifWMHints(Blackbox *blackbox, Window window) {
       motif.decorations = NoWindowDecorations;
 
       if (prop->decorations & MWM_DECOR_BORDER)
-        motif.decorations |= WindowDecorationBorder;
+        motif.decorations  |= static_cast<unsigned char>(WindowDecoration::Border);
       if (prop->decorations & MWM_DECOR_RESIZEH)
-        motif.decorations |= WindowDecorationHandle;
+        motif.decorations  |= static_cast<unsigned char>(WindowDecoration::Handle);
       if (prop->decorations & MWM_DECOR_TITLE)
-        motif.decorations |= WindowDecorationTitlebar;
+        motif.decorations  |= static_cast<unsigned char>(WindowDecoration::Titlebar);
       if (prop->decorations & MWM_DECOR_MINIMIZE)
-        motif.decorations |= WindowDecorationIconify;
+        motif.decorations  |= static_cast<unsigned char>(WindowDecoration::Iconify);
       if (prop->decorations & MWM_DECOR_MAXIMIZE)
-        motif.decorations |= WindowDecorationMaximize;
+        motif.decorations  |= static_cast<unsigned char>(WindowDecoration::Maximize);
     }
   }
 
-  if (motif.decorations & WindowDecorationHandle) {
-    if (motif.functions & WindowFunctionResize)
-      motif.decorations |= WindowDecorationGrip;
+  if (motif.decorations  & static_cast<unsigned char>(WindowDecoration::Handle)) {
+    if (motif.functions  & static_cast<unsigned short>(WindowFunction::Resize))
+      motif.decorations  |= static_cast<unsigned char>(WindowDecoration::Grip);
     else
-      motif.decorations &= ~WindowDecorationGrip;
+      motif.decorations &= ~static_cast<unsigned char>(WindowDecoration::Grip);
   }
 
-  if (motif.decorations & WindowDecorationTitlebar) {
-    if (motif.functions & WindowFunctionClose)
-      motif.decorations |= WindowDecorationClose;
+  if (motif.decorations  & static_cast<unsigned char>(WindowDecoration::Titlebar)) {
+    if (motif.functions  & static_cast<unsigned short>(WindowFunction::Close))
+      motif.decorations  |= static_cast<unsigned char>(WindowDecoration::Close);
     else
-      motif.decorations &= ~WindowDecorationClose;
+      motif.decorations &= ~static_cast<unsigned char>(WindowDecoration::Close);
   }
 
   XFree(prop);
@@ -1136,19 +1117,19 @@ BlackboxWindow::BlackboxWindow(Blackbox *b, Window w, BScreen *s) {
   client.state.focused = false;
 
   switch (windowType()) {
-  case WindowTypeDesktop:
+  case WindowType::Desktop:
     setLayer(StackingList::LayerDesktop);
     break;
 
-  case WindowTypeTooltip:
-  case WindowTypeDnd:
-  case WindowTypeDropdownMenu:
-  case WindowTypePopupMenu:
-  case WindowTypeCombo:
+  case WindowType::Tooltip:
+  case WindowType::Dnd:
+  case WindowType::DropdownMenu:
+  case WindowType::PopupMenu:
+  case WindowType::Combo:
     setLayer(StackingList::LayerAbove);
     break;
 
-  case WindowTypeDock:
+  case WindowType::Dock:
     setLayer(StackingList::LayerAbove);
     /* fall thru */
 
@@ -1170,11 +1151,11 @@ BlackboxWindow::BlackboxWindow(Blackbox *b, Window w, BScreen *s) {
 
   // sanity checks
   if (client.wmhints.initial_state == IconicState
-      && !hasWindowFunction(WindowFunctionIconify))
+      && !hasWindowFunction(WindowFunction::Iconify))
     client.wmhints.initial_state = NormalState;
-  if (isMaximized() && !hasWindowFunction(WindowFunctionMaximize))
+  if (isMaximized() && !hasWindowFunction(WindowFunction::Maximize))
     client.ewmh.maxv = client.ewmh.maxh = false;
-  if (isFullScreen() && !hasWindowFunction(WindowFunctionFullScreen))
+  if (isFullScreen() && !hasWindowFunction(WindowFunction::FullScreen))
     client.ewmh.fullscreen = false;
 
   bt::EWMH::StrutPartial partial;
@@ -1231,10 +1212,10 @@ BlackboxWindow::BlackboxWindow(Blackbox *b, Window w, BScreen *s) {
 
   // create visible decor windows
 
-  if (client.decorations & WindowDecorationTitlebar)
+  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Titlebar))
     createTitlebar();
 
-  if (client.decorations & WindowDecorationHandle)
+  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Handle))
     createHandle();
 
   // apply the size and gravity to the frame
@@ -1462,7 +1443,7 @@ void BlackboxWindow::associateClientWindow(void) {
 
 void BlackboxWindow::decorate(void) {
   const WindowStyle &style = _screen->resource().windowStyle();
-  if (client.decorations & WindowDecorationTitlebar) {
+  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Titlebar)) {
     // render focused button texture
     frame.fbutton =
       bt::PixmapCache::find(_screen->screenNumber(),
@@ -1520,7 +1501,7 @@ void BlackboxWindow::decorate(void) {
                             frame.ulabel);
   }
 
-  if (client.decorations & WindowDecorationHandle) {
+  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Handle)) {
     frame.fhandle =
       bt::PixmapCache::find(_screen->screenNumber(),
                             style.focus.handle,
@@ -1536,7 +1517,7 @@ void BlackboxWindow::decorate(void) {
                             frame.uhandle);
   }
 
-  if (client.decorations & WindowDecorationGrip) {
+  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Grip)) {
     frame.fgrip =
       bt::PixmapCache::find(_screen->screenNumber(),
                             style.focus.grip,
@@ -1560,7 +1541,7 @@ void BlackboxWindow::createHandle(void) {
                                    ButtonMotionMask | ExposureMask);
   blackbox->insertEventHandler(frame.handle, this);
 
-  if (client.decorations & WindowDecorationGrip)
+  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Grip))
     createGrips();
 }
 
@@ -1622,9 +1603,9 @@ void BlackboxWindow::createTitlebar(void) {
   blackbox->insertEventHandler(frame.title, this);
   blackbox->insertEventHandler(frame.label, this);
 
-  if (client.decorations & WindowDecorationIconify) createIconifyButton();
-  if (client.decorations & WindowDecorationMaximize) createMaximizeButton();
-  if (client.decorations & WindowDecorationClose) createCloseButton();
+  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Iconify)) createIconifyButton();
+  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Maximize)) createMaximizeButton();
+  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Close)) createCloseButton();
 }
 
 
@@ -1724,7 +1705,7 @@ void BlackboxWindow::positionButtons(bool redecorate_label) {
                     style.focus.title.borderWidth();
   int lx = by, lw = frame.rect.width() - by;
 
-  if (client.decorations & WindowDecorationIconify) {
+  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Iconify)) {
     if (frame.iconify_button == None) createIconifyButton();
 
     XMoveResizeWindow(blackbox->XDisplay(), frame.iconify_button, by, by,
@@ -1740,7 +1721,7 @@ void BlackboxWindow::positionButtons(bool redecorate_label) {
   int bx = frame.rect.width() - bw
            - style.focus.title.borderWidth() - extra;
 
-  if (client.decorations & WindowDecorationClose) {
+  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Close)) {
     if (frame.close_button == None) createCloseButton();
 
     XMoveResizeWindow(blackbox->XDisplay(), frame.close_button, bx, by,
@@ -1753,7 +1734,7 @@ void BlackboxWindow::positionButtons(bool redecorate_label) {
     destroyCloseButton();
   }
 
-  if (client.decorations & WindowDecorationMaximize) {
+  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Maximize)) {
     if (frame.maximize_button == None) createMaximizeButton();
 
     XMoveResizeWindow(blackbox->XDisplay(), frame.maximize_button, bx, by,
@@ -1859,13 +1840,13 @@ void BlackboxWindow::grabButtons(void) {
                          GrabModeSync, GrabModeSync, frame.plate, None,
                          blackbox->resource().allowScrollLock());
 
-  if (hasWindowFunction(WindowFunctionMove))
+  if (hasWindowFunction(WindowFunction::Move))
     blackbox->grabButton(Button1, Mod1Mask, frame.window, True,
                          ButtonReleaseMask | ButtonMotionMask, GrabModeAsync,
                          GrabModeAsync, frame.window,
                          blackbox->resource().cursors().move,
                          blackbox->resource().allowScrollLock());
-  if (hasWindowFunction(WindowFunctionResize))
+  if (hasWindowFunction(WindowFunction::Resize))
     blackbox->grabButton(Button3, Mod1Mask, frame.window, True,
                          ButtonReleaseMask | ButtonMotionMask, GrabModeAsync,
                          GrabModeAsync, frame.window,
@@ -1894,7 +1875,7 @@ void BlackboxWindow::ungrabButtons(void) {
 
 void BlackboxWindow::positionWindows(void) {
   const WindowStyle &style = _screen->resource().windowStyle();
-  const unsigned int bw = (hasWindowDecoration(WindowDecorationBorder)
+  const unsigned int bw = (hasWindowDecoration(WindowDecoration::Border)
                            ? style.frame_border_width
                            : 0);
 
@@ -1909,7 +1890,7 @@ void BlackboxWindow::positionWindows(void) {
   client.rect.setPos(frame.rect.left() + frame.margin.left,
                      frame.rect.top() + frame.margin.top);
 
-  if (client.decorations & WindowDecorationTitlebar) {
+  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Titlebar)) {
     if (frame.title == None) createTitlebar();
 
     XMoveResizeWindow(blackbox->XDisplay(), frame.title,
@@ -1922,7 +1903,7 @@ void BlackboxWindow::positionWindows(void) {
     destroyTitlebar();
   }
 
-  if (client.decorations & WindowDecorationHandle) {
+  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Handle)) {
     if (frame.handle == None) createHandle();
 
     // use client.rect here so the value is correct even if shaded
@@ -1930,7 +1911,7 @@ void BlackboxWindow::positionWindows(void) {
                       0, client.rect.height() + frame.margin.top,
                       frame.rect.width(), style.handle_height);
 
-    if (client.decorations & WindowDecorationGrip) {
+    if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Grip)) {
       if (frame.left_grip == None || frame.right_grip == None) createGrips();
 
       XMoveResizeWindow(blackbox->XDisplay(), frame.left_grip, 0, 0,
@@ -2034,14 +2015,14 @@ void BlackboxWindow::configureShape(void) {
   XRectangle xrect[2];
 
   const WindowStyle &style = _screen->resource().windowStyle();
-  if (client.decorations & WindowDecorationTitlebar) {
+  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Titlebar)) {
     xrect[0].x = xrect[0].y = 0;
     xrect[0].width = frame.rect.width();
     xrect[0].height = style.title_height;
     ++num;
   }
 
-  if (client.decorations & WindowDecorationHandle) {
+  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Handle)) {
     xrect[1].x = 0;
     xrect[1].y = client.rect.height() + frame.margin.top;
     xrect[1].width = frame.rect.width();
@@ -2148,7 +2129,7 @@ void BlackboxWindow::changeWorkspace(unsigned int new_workspace,
       }
     }
   } else {
-    assert(hasWindowFunction(WindowFunctionChangeWorkspace));
+    assert(hasWindowFunction(WindowFunction::ChangeWorkspace));
   }
 
   Workspace *ws;
@@ -2165,7 +2146,7 @@ void BlackboxWindow::changeWorkspace(unsigned int new_workspace,
   }
 
   switch (how) {
-  case StayOnCurrentWorkspace:
+  case ChangeWorkspaceOption::StayOnCurrentWorkspace:
     if (isVisible() && workspace() != bt::BSENTINEL
         && workspace() != _screen->currentWorkspace()) {
       hide();
@@ -2176,7 +2157,7 @@ void BlackboxWindow::changeWorkspace(unsigned int new_workspace,
     }
     break;
 
-  case SwitchToNewWorkspace:
+  case ChangeWorkspaceOption::SwitchToNewWorkspace:
     /*
       we will change to the new workspace soon, so force this window
       to be visible
@@ -2211,7 +2192,7 @@ void BlackboxWindow::changeLayer(StackingList::Layer new_layer) {
       }
     }
   } else {
-    assert(hasWindowFunction(WindowFunctionChangeLayer));
+    assert(hasWindowFunction(WindowFunction::ChangeLayer));
     restack = true;
   }
 
@@ -2238,7 +2219,7 @@ bool BlackboxWindow::setInputFocus(void) {
     return true;
 
   switch (windowType()) {
-  case WindowTypeDock:
+  case WindowType::Dock:
     /*
       Many docks have auto-hide features similar to the toolbar and
       slit... we don't want these things to be moved to the center of
@@ -2295,7 +2276,7 @@ bool BlackboxWindow::setInputFocus(void) {
   }
 
   switch (windowType()) {
-  case WindowTypeDock:
+  case WindowType::Dock:
     return false;
   default:
     break;
@@ -2384,7 +2365,7 @@ void BlackboxWindow::hide(void) {
 
 
 void BlackboxWindow::close(void) {
-  assert(hasWindowFunction(WindowFunctionClose));
+  assert(hasWindowFunction(WindowFunction::Close));
 
   XEvent ce;
   ce.xclient.type = ClientMessage;
@@ -2429,7 +2410,7 @@ void BlackboxWindow::iconify(void) {
       }
     }
   } else {
-    assert(hasWindowFunction(WindowFunctionIconify));
+    assert(hasWindowFunction(WindowFunction::Iconify));
   }
 
   _screen->addIcon(this);
@@ -2448,7 +2429,7 @@ void BlackboxWindow::iconify(void) {
 
 
 void BlackboxWindow::setMaximized(bool maxv, bool maxh) {
-  assert(hasWindowFunction(WindowFunctionMaximize));
+  assert(hasWindowFunction(WindowFunction::Maximize));
 
   // any maximize operation always unshades
   client.ewmh.shaded = false;
@@ -2530,7 +2511,7 @@ void BlackboxWindow::setMaximized(bool maxv, bool maxh) {
 }
 
 void BlackboxWindow::toggleMaximized(bool maxv, bool maxh) {
-  assert(hasWindowFunction(WindowFunctionMaximize));
+  assert(hasWindowFunction(WindowFunction::Maximize));
 
   if (!maxv && !maxh)
     return;
@@ -2541,7 +2522,7 @@ void BlackboxWindow::toggleMaximized(bool maxv, bool maxh) {
 
 
 void BlackboxWindow::buttonMaximize(unsigned int button) {
-  assert(hasWindowFunction(WindowFunctionMaximize));
+  assert(hasWindowFunction(WindowFunction::Maximize));
 
   switch (button) {
   case 0:
@@ -2605,7 +2586,7 @@ void BlackboxWindow::reMaximize(void) {
 
 
 void BlackboxWindow::setShaded(bool shaded) {
-  assert(hasWindowFunction(WindowFunctionShade));
+  assert(hasWindowFunction(WindowFunction::Shade));
 
   if (client.ewmh.shaded == shaded)
     return;
@@ -2638,7 +2619,7 @@ void BlackboxWindow::setShaded(bool shaded) {
 
 
 void BlackboxWindow::setFullScreen(bool b) {
-  assert(hasWindowFunction(WindowFunctionFullScreen));
+  assert(hasWindowFunction(WindowFunction::FullScreen));
 
   if (client.ewmh.fullscreen == b)
     return;
@@ -2659,9 +2640,7 @@ void BlackboxWindow::setFullScreen(bool b) {
 
     // modify decorations, functions and frame margin
     client.decorations = NoWindowDecorations;
-    client.functions &= ~(WindowFunctionMove |
-                          WindowFunctionResize |
-                          WindowFunctionShade);
+    client.functions &= ~(static_cast<unsigned short>(WindowFunction::Move) | static_cast<unsigned short>(WindowFunction::Resize) | static_cast<unsigned short>(WindowFunction::Shade));
     const WindowStyle &style = _screen->resource().windowStyle();
     frame.margin = ::update_margin(client.decorations, style);
     blackbox->ewmh().setFrameExtents(client.window, frame.margin);
@@ -2725,7 +2704,7 @@ void BlackboxWindow::setFullScreen(bool b) {
 
 
 void BlackboxWindow::setSticky(bool b) {
-  assert(hasWindowFunction(WindowFunctionStick));
+  assert(hasWindowFunction(WindowFunction::Stick));
 
   if (client.ewmh.sticky == b)
     return;
@@ -2748,13 +2727,13 @@ void BlackboxWindow::setUrgent(bool b) {
 
 
 void BlackboxWindow::redrawWindowFrame(void) const {
-  if (client.decorations & WindowDecorationTitlebar) {
+  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Titlebar)) {
     redrawTitle();
     redrawLabel();
     redrawAllButtons();
   }
 
-  if (client.decorations & WindowDecorationBorder) {
+  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Border)) {
     const WindowStyle &style = _screen->resource().windowStyle();
     const bt::Color &c = (isFocused()
                           ? style.focus.frame_border
@@ -2779,10 +2758,10 @@ void BlackboxWindow::redrawWindowFrame(void) const {
     }
   }
 
-  if (client.decorations & WindowDecorationHandle) {
+  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Handle)) {
     redrawHandle();
 
-    if (client.decorations & WindowDecorationGrip)
+    if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Grip))
       redrawGrips();
   }
 }
@@ -2875,38 +2854,38 @@ void BlackboxWindow::updateEWMHAllowedActions() {
 
   // set _NET_WM_ALLOWED_ACTIONS
   bt::EWMH::AtomList atoms;
-  if (hasWindowFunction(WindowFunctionChangeWorkspace))
+  if (hasWindowFunction(WindowFunction::ChangeWorkspace))
     atoms.push_back(ewmh.wmActionChangeDesktop());
 
-  if (hasWindowFunction(WindowFunctionIconify))
+  if (hasWindowFunction(WindowFunction::Iconify))
     atoms.push_back(ewmh.wmActionMinimize());
 
-  if (hasWindowFunction(WindowFunctionShade))
+  if (hasWindowFunction(WindowFunction::Shade))
     atoms.push_back(ewmh.wmActionShade());
 
-  if (hasWindowFunction(WindowFunctionMove))
+  if (hasWindowFunction(WindowFunction::Move))
     atoms.push_back(ewmh.wmActionMove());
 
-  if (hasWindowFunction(WindowFunctionResize))
+  if (hasWindowFunction(WindowFunction::Resize))
     atoms.push_back(ewmh.wmActionResize());
 
-  if (hasWindowFunction(WindowFunctionMaximize)) {
+  if (hasWindowFunction(WindowFunction::Maximize)) {
     atoms.push_back(ewmh.wmActionMaximizeHorz());
     atoms.push_back(ewmh.wmActionMaximizeVert());
   }
 
-  if (hasWindowFunction(WindowFunctionChangeLayer)) {
+  if (hasWindowFunction(WindowFunction::ChangeLayer)) {
     atoms.push_back(ewmh.wmActionAbove());
     atoms.push_back(ewmh.wmActionBelow());
   }
 
-  if (hasWindowFunction(WindowFunctionFullScreen))
+  if (hasWindowFunction(WindowFunction::FullScreen))
     atoms.push_back(ewmh.wmActionFullscreen());
 
-  if (hasWindowFunction(WindowFunctionStick))
+  if (hasWindowFunction(WindowFunction::Stick))
     atoms.push_back(ewmh.wmActionStick());
 
-  if (hasWindowFunction(WindowFunctionClose))
+  if (hasWindowFunction(WindowFunction::Close))
     atoms.push_back(ewmh.wmActionClose());
 
   if (atoms.empty())
@@ -2938,7 +2917,7 @@ void BlackboxWindow::redrawLabel(void) const {
     const bt::Texture &texture =
       (isFocused() ? style.focus.title : style.unfocus.title);
     int offset = texture.borderWidth();
-    if (client.decorations & WindowDecorationIconify)
+    if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Iconify))
       offset += style.button_width + style.title_margin;
 
     const bt::Rect t(-(style.title_margin + offset),
@@ -3015,7 +2994,7 @@ void BlackboxWindow::redrawMaximizeButton(bool pressed) const {
       (isFocused() ? style.focus.title : style.unfocus.title);
     int button_w = style.button_width
                    + style.title_margin + texture.borderWidth();
-    if (client.decorations & WindowDecorationClose)
+    if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Close))
       button_w *= 2;
     const bt::Rect t(-(frame.rect.width() - button_w),
                      -(style.title_margin + texture.borderWidth()),
@@ -3123,7 +3102,7 @@ BlackboxWindow::clientMessageEvent(const XClientMessageEvent * const event) {
 
   if (event->message_type == blackbox->wmChangeStateAtom()) {
     if (event->data.l[0] == IconicState) {
-      if (hasWindowFunction(WindowFunctionIconify))
+      if (hasWindowFunction(WindowFunction::Iconify))
         iconify();
     } else if (event->data.l[0] == NormalState) {
       activate();
@@ -3131,7 +3110,7 @@ BlackboxWindow::clientMessageEvent(const XClientMessageEvent * const event) {
   } else if (event->message_type == ewmh.activeWindow()) {
     activate();
   } else if (event->message_type == ewmh.closeWindow()) {
-    if (hasWindowFunction(WindowFunctionClose))
+    if (hasWindowFunction(WindowFunction::Close))
       close();
   } else if (event->message_type == ewmh.moveresizeWindow()) {
     XConfigureRequestEvent request;
@@ -3152,7 +3131,7 @@ BlackboxWindow::clientMessageEvent(const XClientMessageEvent * const event) {
 
     client.wmnormal.win_gravity = old_gravity;
   } else if (event->message_type == ewmh.wmDesktop()) {
-    if (hasWindowFunction(WindowFunctionChangeWorkspace)) {
+    if (hasWindowFunction(WindowFunction::ChangeWorkspace)) {
       const unsigned int new_workspace = event->data.l[0];
       changeWorkspace(new_workspace);
     }
@@ -3170,7 +3149,7 @@ BlackboxWindow::clientMessageEvent(const XClientMessageEvent * const event) {
         client.ewmh.modal = false;
     }
 
-    if (hasWindowFunction(WindowFunctionMaximize)) {
+    if (hasWindowFunction(WindowFunction::Maximize)) {
       bool maxh = client.ewmh.maxh;
       bool maxv = client.ewmh.maxv;
 
@@ -3198,7 +3177,7 @@ BlackboxWindow::clientMessageEvent(const XClientMessageEvent * const event) {
         setMaximized(maxv, maxh);
     }
 
-    if (hasWindowFunction(WindowFunctionShade)) {
+    if (hasWindowFunction(WindowFunction::Shade)) {
       if (first == ewmh.wmStateShaded() ||
           second == ewmh.wmStateShaded()) {
         if (action == ewmh.wmStateRemove())
@@ -3239,7 +3218,7 @@ BlackboxWindow::clientMessageEvent(const XClientMessageEvent * const event) {
       */
     }
 
-    if (hasWindowFunction(WindowFunctionFullScreen)) {
+    if (hasWindowFunction(WindowFunction::FullScreen)) {
       if (first == ewmh.wmStateFullscreen() ||
           second == ewmh.wmStateFullscreen()) {
         if (action == ewmh.wmStateAdd() ||
@@ -3253,7 +3232,7 @@ BlackboxWindow::clientMessageEvent(const XClientMessageEvent * const event) {
       }
     }
 
-    if (hasWindowFunction(WindowFunctionChangeLayer)) {
+    if (hasWindowFunction(WindowFunction::ChangeLayer)) {
       if (first == ewmh.wmStateAbove() ||
           second == ewmh.wmStateAbove()) {
         if (action == ewmh.wmStateAdd() ||
@@ -3279,7 +3258,7 @@ BlackboxWindow::clientMessageEvent(const XClientMessageEvent * const event) {
       }
     }
 
-    if (hasWindowFunction(WindowFunctionStick)) {
+    if (hasWindowFunction(WindowFunction::Stick)) {
       if (first == ewmh.wmStateSticky() ||
           second == ewmh.wmStateSticky()) {
         if (action == ewmh.wmStateAdd() ||
@@ -3441,7 +3420,7 @@ void BlackboxWindow::propertyNotifyEvent(const XPropertyEvent * const event) {
                      _screen->resource().windowStyle().font);
     blackbox->ewmh().setWMVisibleName(client.window, client.visible_title);
 
-    if (client.decorations & WindowDecorationTitlebar)
+    if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Titlebar))
       redrawLabel();
 
     _screen->propagateWindowName(this);
@@ -3643,7 +3622,7 @@ void BlackboxWindow::buttonPressEvent(const XButtonEvent * const event) {
         XAllowEvents(blackbox->XDisplay(), ReplayPointer, event->time);
       } else if ((frame.title == event->window
                   || frame.label == event->window)
-                 && hasWindowFunction(WindowFunctionShade)) {
+                 && hasWindowFunction(WindowFunction::Shade)) {
         if ((event->time - lastButtonPressTime <=
              blackbox->resource().doubleClickInterval()) ||
             event->state == ControlMask) {
@@ -3667,11 +3646,11 @@ void BlackboxWindow::buttonPressEvent(const XButtonEvent * const event) {
       windowmenu->popup(event->x_root, event->y_root, rect);
     } else if (blackbox->resource().shadeWindowWithMouseWheel()) {
       if (event->button == 4
-       && hasWindowFunction(WindowFunctionShade)
+       && hasWindowFunction(WindowFunction::Shade)
        && !isShaded()) {
         setShaded(true);
       } else if (event->button == 5
-       && hasWindowFunction(WindowFunctionShade)
+       && hasWindowFunction(WindowFunction::Shade)
        && isShaded()) {
         setShaded(false);
       }
@@ -3729,7 +3708,7 @@ void BlackboxWindow::motionNotifyEvent(const XMotionEvent * const event) {
           client.window);
 #endif
 
-  if (hasWindowFunction(WindowFunctionMove)
+  if (hasWindowFunction(WindowFunction::Move)
       && !client.state.resizing
       && event->state & Button1Mask
       && (frame.title == event->window || frame.label == event->window
@@ -3738,7 +3717,7 @@ void BlackboxWindow::motionNotifyEvent(const XMotionEvent * const event) {
       startMove();
     else
       continueMove(event->x_root, event->y_root);
-  } else if (hasWindowFunction(WindowFunctionResize)
+  } else if (hasWindowFunction(WindowFunction::Resize)
              && ((event->state & Button1Mask
                  && (event->window == frame.right_grip
                      || event->window == frame.left_grip))
@@ -3761,13 +3740,13 @@ void BlackboxWindow::enterNotifyEvent(const XCrossingEvent * const event) {
     return;
 
   switch (windowType()) {
-  case WindowTypeDesktop:
-  case WindowTypeDock:
-  case WindowTypeCombo:
-  case WindowTypeDropdownMenu:
-  case WindowTypePopupMenu:
-  case WindowTypeDnd:
-  case WindowTypeTooltip:
+  case WindowType::Desktop:
+  case WindowType::Dock:
+  case WindowType::Combo:
+  case WindowType::DropdownMenu:
+  case WindowType::PopupMenu:
+  case WindowType::Dnd:
+  case WindowType::Tooltip:
     // these types cannot be focused w/ sloppy focus
     return;
 

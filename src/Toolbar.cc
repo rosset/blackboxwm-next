@@ -642,7 +642,7 @@ void Toolbar::buttonPressEvent(const XButtonEvent * const event) {
                           _screen->availableArea());
       } else if (blackbox->resource().toolbarActionsWithMouseWheel() &&
                  blackbox->resource().shadeWindowWithMouseWheel() &&
-                 focus->hasWindowFunction(WindowFunctionShade)) {
+                 focus->hasWindowFunction(WindowFunction::Shade)) {
         if ((event->button == 4) && !focus->isShaded()) {
           focus->setShaded(true);
 		  } else if ((event->button == 5) && focus->isShaded()) {

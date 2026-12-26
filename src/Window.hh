@@ -31,66 +31,66 @@
 #include <EWMH.hh>
 
 
-enum WindowType {
-  WindowTypeNormal,
-  WindowTypeDialog,
-  WindowTypeDesktop,
-  WindowTypeDock,
-  WindowTypeMenu,
-  WindowTypeNotification,
-  WindowTypeSplash,
-  WindowTypeToolbar,
-  WindowTypeUtility,
-  WindowTypeCombo,
-  WindowTypeDnd,
-  WindowTypeDropdownMenu,
-  WindowTypePopupMenu,
-  WindowTypeTooltip
+enum class WindowType {
+  Normal,
+  Dialog,
+  Desktop,
+  Dock,
+  Menu,
+  Notification,
+  Splash,
+  Toolbar,
+  Utility,
+  Combo,
+  Dnd,
+  DropdownMenu,
+  PopupMenu,
+  Tooltip
 };
 
-enum WindowFunction {
-  WindowFunctionResize          = 1<<0,
-  WindowFunctionMove            = 1<<1,
-  WindowFunctionShade           = 1<<2,
-  WindowFunctionIconify         = 1<<3,
-  WindowFunctionMaximize        = 1<<4,
-  WindowFunctionClose           = 1<<5,
-  WindowFunctionChangeWorkspace = 1<<6,
-  WindowFunctionChangeLayer     = 1<<7,
-  WindowFunctionFullScreen      = 1<<8,
-  WindowFunctionStick           = 1<<9,
-  NoWindowFunctions             = 0,
-  AllWindowFunctions            = (WindowFunctionResize |
-                                   WindowFunctionMove |
-                                   WindowFunctionShade |
-                                   WindowFunctionIconify |
-                                   WindowFunctionMaximize |
-                                   WindowFunctionClose |
-                                   WindowFunctionChangeWorkspace |
-                                   WindowFunctionChangeLayer |
-                                   WindowFunctionFullScreen |
-                                   WindowFunctionStick)
+enum class WindowFunction : unsigned short {
+  Resize          = 1<<0,
+  Move            = 1<<1,
+  Shade           = 1<<2,
+  Iconify         = 1<<3,
+  Maximize        = 1<<4,
+  Close           = 1<<5,
+  ChangeWorkspace = 1<<6,
+  ChangeLayer     = 1<<7,
+  FullScreen      = 1<<8,
+  Stick           = 1<<9
 };
-typedef unsigned short WindowFunctionFlags;
+constexpr unsigned short NoWindowFunctions   = 0;
+constexpr unsigned short AllWindowFunctions  =
+  static_cast<unsigned short>(WindowFunction::Resize) |
+  static_cast<unsigned short>(WindowFunction::Move) |
+  static_cast<unsigned short>(WindowFunction::Shade) |
+  static_cast<unsigned short>(WindowFunction::Iconify) |
+  static_cast<unsigned short>(WindowFunction::Maximize) |
+  static_cast<unsigned short>(WindowFunction::Close) |
+  static_cast<unsigned short>(WindowFunction::ChangeWorkspace) |
+  static_cast<unsigned short>(WindowFunction::ChangeLayer) |
+  static_cast<unsigned short>(WindowFunction::FullScreen) |
+  static_cast<unsigned short>(WindowFunction::Stick);
 
-enum WindowDecoration {
-  WindowDecorationTitlebar = 1<<0,
-  WindowDecorationHandle   = 1<<1,
-  WindowDecorationGrip     = 1<<2,
-  WindowDecorationBorder   = 1<<3,
-  WindowDecorationIconify  = 1<<4,
-  WindowDecorationMaximize = 1<<5,
-  WindowDecorationClose    = 1<<6,
-  NoWindowDecorations      = 0,
-  AllWindowDecorations     = (WindowDecorationTitlebar |
-                              WindowDecorationHandle |
-                              WindowDecorationGrip |
-                              WindowDecorationBorder |
-                              WindowDecorationIconify |
-                              WindowDecorationMaximize |
-                              WindowDecorationClose)
+enum class WindowDecoration : unsigned char {
+  Titlebar = 1<<0,
+  Handle   = 1<<1,
+  Grip     = 1<<2,
+  Border   = 1<<3,
+  Iconify  = 1<<4,
+  Maximize = 1<<5,
+  Close    = 1<<6
 };
-typedef unsigned char WindowDecorationFlags;
+constexpr unsigned char NoWindowDecorations  = 0;
+constexpr unsigned char AllWindowDecorations =
+  static_cast<unsigned char>(WindowDecoration::Titlebar) |
+  static_cast<unsigned char>(WindowDecoration::Handle) |
+  static_cast<unsigned char>(WindowDecoration::Grip) |
+  static_cast<unsigned char>(WindowDecoration::Border) |
+  static_cast<unsigned char>(WindowDecoration::Iconify) |
+  static_cast<unsigned char>(WindowDecoration::Maximize) |
+  static_cast<unsigned char>(WindowDecoration::Close);
 
 struct EWMH {
   WindowType window_type;
@@ -109,8 +109,8 @@ struct EWMH {
   unsigned int urgent       : 1;
 };
 struct MotifHints {
-  WindowDecorationFlags decorations;
-  WindowFunctionFlags functions;
+  unsigned char decorations;
+  unsigned short functions;
 };
 struct WMHints {
   bool accept_focus;
@@ -169,8 +169,8 @@ class BlackboxWindow : public StackEntity, public bt::TimeoutHandler,
 
     bt::EWMH::Strut *strut;
 
-    WindowFunctionFlags functions;
-    WindowDecorationFlags decorations;
+    unsigned short functions;
+    unsigned char decorations;
 
     ClientState state;
 
@@ -306,9 +306,9 @@ public:
   { return client.ewmh.window_type; }
 
   inline bool hasWindowFunction(WindowFunction function) const
-  { return client.functions & function; }
+  { return client.functions & static_cast<unsigned short>(function); }
   inline bool hasWindowDecoration(WindowDecoration decoration) const
-  { return client.decorations & decoration; }
+  { return client.decorations & static_cast<unsigned char>(decoration); }
 
   // ordered newest to oldest
   inline const BlackboxWindowList &transients(void) const
@@ -344,12 +344,12 @@ public:
   { return client.ewmh.workspace; }
   void setWorkspace(unsigned int new_workspace);
 
-  enum ChangeWorkspaceOption {
+  enum class ChangeWorkspaceOption {
     StayOnCurrentWorkspace,
     SwitchToNewWorkspace
   };
   void changeWorkspace(unsigned int new_workspace,
-                       ChangeWorkspaceOption how = StayOnCurrentWorkspace);
+                       ChangeWorkspaceOption how = ChangeWorkspaceOption::StayOnCurrentWorkspace);
 
   void changeLayer(StackingList::Layer new_layer);
 

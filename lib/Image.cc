@@ -70,7 +70,7 @@ static int lowest_bit(unsigned int v)
 
 
 unsigned int bt::Image::global_maximumColors = 0u; // automatic
-bt::DitherMode bt::Image::global_ditherMode = bt::OrderedDither;
+bt::DitherMode bt::Image::global_ditherMode = bt::DitherMode::Ordered;
 
 
 namespace bt {
@@ -85,7 +85,7 @@ namespace bt {
     {
       return ((n_red < 256u || n_green < 256u || n_blue < 256u)
               ? bt::Image::ditherMode()
-              : bt::NoDither);
+              : DitherMode::NoDither);
     }
 
     void map(unsigned int &red,
@@ -944,19 +944,19 @@ Pixmap bt::Image::renderPixmap(const Display &display, unsigned int screen) {
                    + ((image->byte_order == MSBFirst) ? 1 : 0);
 
   DitherMode dmode =
-    (width > 1 && height > 1) ? colortable->ditherMode() : NoDither;
+    (width > 1 && height > 1) ? colortable->ditherMode() : DitherMode::NoDither;
 
   // render to XImage
   switch (dmode) {
-  case bt::FloydSteinbergDither:
+  case DitherMode::FloydSteinberg:
     FloydSteinbergDither(colortable, o, image->bytes_per_line, d);
     break;
 
-  case bt::OrderedDither:
+  case DitherMode::Ordered:
     OrderedDither(colortable, o, image->bytes_per_line, d);
     break;
 
-  case bt::NoDither: {
+  case DitherMode::NoDither: {
     unsigned int x, y, offset, r, g, b;
     unsigned char *pixel_data = d, *ppixel_data = d;
 

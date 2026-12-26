@@ -498,16 +498,16 @@ void bt::drawText(const Font &font, const Pen &pen,
 
   // align horizontally
   switch (alignment) {
-  case AlignRight:
+  case Alignment::Right:
     tr.setX(rect.x() + rect.width() - tr.width() - 1);
     break;
 
-  case AlignCenter:
+  case Alignment::Center:
     tr.setX(rect.x() + (rect.width() - tr.width()) / 2);
     break;
 
   default:
-  case AlignLeft:
+  case Alignment::Left:
     tr.setX(rect.x());
   }
 
@@ -588,10 +588,10 @@ bt::Alignment bt::alignResource(const Resource &resource,
   std::string res = tolower(resource.read(name, classname));
   // we use find since res could have spaces and such things in the string
   if (res.find("left")   != std::string::npos)
-    return AlignLeft;
+    return Alignment::Left;
   if (res.find("center") != std::string::npos)
-    return AlignCenter;
+    return Alignment::Center;
   if (res.find("right")  != std::string::npos)
-    return AlignRight;
+    return Alignment::Right;
   return default_align;
 }

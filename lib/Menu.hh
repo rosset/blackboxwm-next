@@ -44,10 +44,10 @@ namespace bt {
   class MenuItem
   {
   public:
-    enum Type { Normal, Separator };
+    enum class Type { Normal, Separator };
     inline MenuItem(Type t, const ustring &l = ustring())
       : sub(0), lbl(l), ident(~0u), indx(~0u), height(0),
-        separator(t == Separator),
+        separator(t == Type::Separator),
         active(0), title(0), enabled(1), checked(0)
     { }
     inline MenuItem(Menu *s, const ustring &l)
@@ -190,7 +190,7 @@ namespace bt {
     inline unsigned int insertItem(const ustring &label,
                                    unsigned int id = ~0u,
                                    unsigned int index = ~0u)
-    { return insertItem(MenuItem(MenuItem::Normal, label), id, index); }
+    { return insertItem(MenuItem(MenuItem::Type::Normal, label), id, index); }
 
     inline unsigned int insertItem(const ustring &label,
                                    Menu *submenu,
@@ -199,7 +199,7 @@ namespace bt {
     { return insertItem(MenuItem(submenu, label), id, index); }
 
     inline void insertSeparator(unsigned int index = ~0u)
-    { (void) insertItem(MenuItem(MenuItem::Separator), ~0u, index); }
+    { (void) insertItem(MenuItem(MenuItem::Type::Separator), ~0u, index); }
 
 
     void changeItem(unsigned int id,

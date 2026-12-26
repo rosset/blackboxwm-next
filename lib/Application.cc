@@ -92,7 +92,7 @@ static void signalhandler(int sig)
 
 bt::Application::Application(const std::string &app_name, const char *dpy_name,
                              bool multi_head)
-  : _app_name(bt::basename(app_name)), run_state(STARTUP),
+  : _app_name(bt::basename(app_name)), run_state(RunState::Startup),
     xserver_time(CurrentTime), menu_grab(false)
 {
   assert(base_app == 0);
@@ -207,11 +207,11 @@ void bt::Application::shutdown(void)
 void bt::Application::run(void) {
   startup();
 
-  setRunState(RUNNING);
+  setRunState(RunState::Running);
 
   const int xfd = XConnectionNumber(_display->XDisplay());
 
-  while (run_state == RUNNING) {
+  while (run_state == RunState::Running) {
     if (pending_signals) {
       // handle any pending signals
       const unsigned int sigmax = sizeof(pending_signals) * 8;
@@ -221,14 +221,14 @@ void bt::Application::run(void) {
 
         pending_signals &= ~(1u << sig);
 
-        setRunState(SIGNALLED);
+        setRunState(RunState::Signalled);
         if (process_signal(sig)) {
           // reset run_state if it has not been set to something else
-          if (run_state == SIGNALLED)
-            setRunState(RUNNING);
+          if (run_state == RunState::Signalled)
+            setRunState(RunState::Running);
         }
 
-        if (run_state == SIGNALLED) {
+        if (run_state == RunState::Signalled) {
           // dump core for unhandled signals
           fprintf(stderr, gettext("%s: caught unknown signal '%u', dumping core.\n"),
                   _app_name.c_str(), sig);
@@ -239,15 +239,15 @@ void bt::Application::run(void) {
 
     do {
       XEvent e;
-      while (run_state == RUNNING
+      while (run_state == RunState::Running
              && XEventsQueued(_display->XDisplay(), QueuedAlready)) {
         XNextEvent(_display->XDisplay(), &e);
         process_event(&e);
       }
-    } while (run_state == RUNNING
+    } while (run_state == RunState::Running
              && XEventsQueued(_display->XDisplay(), QueuedAfterFlush));
 
-    if (run_state != RUNNING)
+    if (run_state != RunState::Running)
       break;
 
     fd_set rfds;
@@ -570,7 +570,7 @@ bool bt::Application::process_signal(int signal) {
   case SIGPIPE:
   case SIGUSR1:
   case SIGUSR2:
-    setRunState(SHUTDOWN);
+    setRunState(RunState::Shutdown);
     break;
 
   case SIGCHLD:
