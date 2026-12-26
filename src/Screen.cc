@@ -43,6 +43,9 @@
 #include <PixmapCache.hh>
 #include <Unicode.hh>
 
+#include <format>
+#include <string>
+
 #include <X11/Xutil.h>
 #include <sys/types.h>
 #include <unistd.h>
@@ -1871,13 +1874,13 @@ void BScreen::showGeometry(GeometryType type, const bt::Rect &rect) {
     geom_visible = True;
   }
 
-  char label[80];
+  std::string label;
   switch (type) {
   case Position:
-    snprintf(label, sizeof(label), "X:%4d    Y:%4d", rect.x(), rect.y());
+    label = std::format("X:{:4d}    Y:{:4d}", rect.x(), rect.y());
     break;
   case Size:
-    snprintf(label, sizeof(label), "W:%4u    H:%4u", rect.width(), rect.height());
+    label = std::format("W:{:4}    H:{:4}", rect.width(), rect.height());
     break;
   default:
     assert(0);

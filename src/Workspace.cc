@@ -33,6 +33,8 @@
 
 #include <assert.h>
 
+#include <format>
+
 
 Workspace::Workspace(BScreen *scrn, unsigned int i) {
   _screen = scrn;
@@ -56,10 +58,8 @@ void Workspace::setName(const bt::ustring &new_name) {
   if (! new_name.empty()) {
     the_name = new_name;
   } else {
-    char default_name[80];
 // TRANS The default name for a workspace with workspace number %u.
-    snprintf(default_name, sizeof(default_name), gettext("Workspace %u"), _id + 1);
-    the_name = bt::toUnicode(default_name);
+    the_name = bt::toUnicode(std::format(gettext("Workspace %u"), _id + 1));
   }
 
   _screen->resource().setWorkspaceName(_id, the_name);
