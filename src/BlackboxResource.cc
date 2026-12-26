@@ -26,6 +26,7 @@
 
 #include "blackbox.hh"
 
+#include <Display.hh>
 #include <Image.hh>
 #include <Resource.hh>
 
@@ -45,8 +46,10 @@ BlackboxResource::~BlackboxResource(void) = default;
 
 
 void BlackboxResource::load(Blackbox& blackbox) {
+  // Blackbox::load_rc() runs before screen_list is populated, so size
+  // from the display's screen count, not Blackbox::screenCount().
   if (screen_resources.empty()) {
-    for (unsigned int i = 0; i < blackbox.screenCount(); ++i)
+    for (unsigned int i = 0; i < blackbox.display().screenCount(); ++i)
       screen_resources.push_back(std::make_unique<ScreenResource>());
   }
 
