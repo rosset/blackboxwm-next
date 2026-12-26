@@ -121,7 +121,7 @@ namespace bt {
   template <class _Tp, class _Sequence, class _Compare>
   class _timer_queue: protected std::priority_queue<_Tp, _Sequence, _Compare> {
   public:
-    using _Base = std::priority_queue<_Tp, _Sequence, _Compare>;
+    typedef std::priority_queue<_Tp, _Sequence, _Compare> _Base;
 
     inline _timer_queue(void)
       : _Base()
@@ -130,7 +130,8 @@ namespace bt {
     { }
 
     inline void release(const _Tp& value) {
-      std::erase(_Base::c, value);
+      _Base::c.erase(std::remove(_Base::c.begin(), _Base::c.end(), value),
+                     _Base::c.end());
       // after removing the item we need to make the heap again
       std::make_heap(_Base::c.begin(), _Base::c.end(), _Base::comp);
     }

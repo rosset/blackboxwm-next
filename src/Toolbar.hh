@@ -78,17 +78,17 @@ public:
   unsigned int exposedHeight(void) const;
 
   // StackEntity interface
-  Window windowID(void) const override { return frame.window; }
+  Window windowID(void) const { return frame.window; }
 
   // TimeoutHandler interface
-  void timeout(bt::Timer *timer) override;
+  void timeout(bt::Timer *timer);
 
   // EventHandler interface
-  void buttonPressEvent(const XButtonEvent * const event) override;
-  void buttonReleaseEvent(const XButtonEvent * const event) override;
-  void enterNotifyEvent(const XCrossingEvent * const /*unused*/) override;
-  void leaveNotifyEvent(const XCrossingEvent * const /*unused*/) override;
-  void exposeEvent(const XExposeEvent * const event) override;
+  void buttonPressEvent(const XButtonEvent * const event);
+  void buttonReleaseEvent(const XButtonEvent * const event);
+  void enterNotifyEvent(const XCrossingEvent * const /*unused*/);
+  void leaveNotifyEvent(const XCrossingEvent * const /*unused*/);
+  void exposeEvent(const XExposeEvent * const event);
 
   void reconfigure(void);
   void toggleAutoHide(void);

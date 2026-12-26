@@ -43,7 +43,6 @@
 #  include <X11/extensions/shape.h>
 #endif
 
-#include <algorithm>
 #include <assert.h>
 
 /*
@@ -519,7 +518,7 @@ static bt::ustring readWMName(Blackbox *blackbox, Window window) {
     if (XGetWMName(blackbox->XDisplay(), window, &text_prop)) {
       name = bt::toUnicode(bt::textPropertyToString(blackbox->XDisplay(),
                                                     text_prop));
-      XFree(reinterpret_cast<char *>(text_prop.value));
+      XFree((char *) text_prop.value);
     }
   }
 
@@ -539,7 +538,7 @@ static bt::ustring readWMIconName(Blackbox *blackbox, Window window) {
     if (XGetWMIconName(blackbox->XDisplay(), window, &text_prop)) {
       name = bt::toUnicode(bt::textPropertyToString(blackbox->XDisplay(),
                                                     text_prop));
-      XFree(reinterpret_cast<char *>(text_prop.value));
+      XFree((char *) text_prop.value);
     }
   }
 
@@ -693,7 +692,7 @@ static MotifHints readMotifWMHints(Blackbox *blackbox, Window window) {
                                PROP_MWM_HINTS_ELEMENTS, False,
                                blackbox->motifWmHintsAtom(), &atom_return,
                                &format, &num, &len,
-                               reinterpret_cast<unsigned char **>(&prop));
+                               (unsigned char **) &prop);
 
   if (ret != Success || !prop || num != PROP_MWM_HINTS_ELEMENTS) {
     if (prop) XFree(prop);
@@ -957,7 +956,7 @@ static bool readState(unsigned long &current_state,
                           blackbox->wmStateAtom(),
                           0l, 2l, False, blackbox->wmStateAtom(),
                           &atom_return, &foo, &nitems, &ulfoo,
-                          reinterpret_cast<unsigned char **>(&state)) != Success) ||
+                          (unsigned char **) &state) != Success) ||
       (! state)) {
     return false;
   }
@@ -967,7 +966,7 @@ static bool readState(unsigned long &current_state,
     ret = true;
   }
 
-  XFree(static_cast<void *>(state));
+  XFree((void *) state);
 
   return ret;
 }
@@ -2037,7 +2036,7 @@ void BlackboxWindow::addTransient(BlackboxWindow *win)
 
 
 void BlackboxWindow::removeTransient(BlackboxWindow *win)
-{ std::erase(client.transientList, win); }
+{ client.transientList.remove(win); }
 
 
 BlackboxWindow *BlackboxWindow::findTransientFor(void) const {
@@ -2791,7 +2790,7 @@ void BlackboxWindow::setState(unsigned long new_state) {
   state[1] = None;
   XChangeProperty(blackbox->XDisplay(), client.window,
                   blackbox->wmStateAtom(), blackbox->wmStateAtom(), 32,
-                  PropModeReplace, reinterpret_cast<unsigned char *>(state), 2);
+                  PropModeReplace, (unsigned char *) state, 2);
 
   updateEWMHState();
   updateEWMHAllowedActions();
@@ -4066,13 +4065,13 @@ void BlackboxWindow::finishMove() {
 
 
 void BlackboxWindow::startResize(Window window) {
-  if (frame.grab_x < static_cast<int>(frame.rect.width()) / 2) {
-    if (frame.grab_y < static_cast<int>(frame.rect.height()) / 2)
+  if (frame.grab_x < (signed) frame.rect.width() / 2) {
+    if (frame.grab_y < (signed) frame.rect.height() / 2)
       frame.corner = BottomRight;
     else
       frame.corner = TopRight;
   } else {
-    if (frame.grab_y < static_cast<int>(frame.rect.height()) / 2)
+    if (frame.grab_y < (signed) frame.rect.height() / 2)
       frame.corner = BottomLeft;
     else
       frame.corner = TopLeft;

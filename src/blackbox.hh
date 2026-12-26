@@ -62,11 +62,11 @@ private:
   std::vector<std::unique_ptr<BScreen>> screen_list;
   BScreen *active_screen;
 
-  using WindowLookup = std::map<Window, BlackboxWindow*>;
+  typedef std::map<Window, BlackboxWindow*> WindowLookup;
   typedef WindowLookup::value_type WindowLookupPair;
   WindowLookup windowSearchList;
 
-  using GroupLookup = std::map<Window, BWindowGroup*>;
+  typedef std::map<Window, BWindowGroup*> GroupLookup;
   typedef GroupLookup::value_type GroupLookupPair;
   GroupLookup groupSearchList;
 
@@ -76,7 +76,7 @@ private:
 
   std::unique_ptr<bt::Timer> timer;
 
-  using MenuTimestampList = std::list<std::unique_ptr<MenuTimestamp>>;
+  typedef std::list<std::unique_ptr<MenuTimestamp>> MenuTimestampList;
   MenuTimestampList menuTimestamps;
 
   char **argv;
@@ -96,12 +96,12 @@ private:
   void updateActiveWindow() const;
 
   // reimplemented virtual functions
-  void shutdown(void) override;
+  void shutdown(void);
 
-  void process_event(XEvent *e) override;
-  bool process_signal(int sig) override;
+  void process_event(XEvent *e);
+  bool process_signal(int sig);
 
-  void timeout(bt::Timer *) override;
+  void timeout(bt::Timer *);
 
 public:
   Blackbox(char **m_argv, int argc, const char *dpy_name, const std::string& rc,

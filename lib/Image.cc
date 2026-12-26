@@ -106,11 +106,11 @@ namespace bt {
   };
 
 
-  using Buffer = std::vector<unsigned char>;
+  typedef std::vector<unsigned char> Buffer;
   static Buffer buffer;
 
 
-  using XColorTableList = std::vector<XColorTable*>;
+  typedef std::vector<XColorTable*> XColorTableList;
   static XColorTableList colorTableList;
 
 

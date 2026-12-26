@@ -43,7 +43,7 @@ public:
   void refresh(void);
 
 protected:
-  void itemClicked(unsigned int id, unsigned int) override;
+  virtual void itemClicked(unsigned int id, unsigned int);
 
 private:
   BlackboxWindow *_window;

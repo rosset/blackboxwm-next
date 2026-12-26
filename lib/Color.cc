@@ -106,7 +106,7 @@ namespace bt {
       { }
     };
 
-    using Cache = std::map<RGB,PixelRef>;
+    typedef std::map<RGB,PixelRef> Cache;
     typedef Cache::value_type CacheItem;
     Cache cache;
   };

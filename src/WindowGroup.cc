@@ -28,7 +28,6 @@
 
 #include <X11/Xlib.h>
 
-#include <algorithm>
 #include <assert.h>
 
 
@@ -47,7 +46,7 @@ void BWindowGroup::addWindow(BlackboxWindow *win)
 
 void BWindowGroup::removeWindow(BlackboxWindow *win)
 {
-  std::erase(windowList, win);
+  windowList.remove(win);
   if (windowList.empty()) {
     assert(transientList.empty());
     delete this;
@@ -72,5 +71,5 @@ void BWindowGroup::removeTransient(BlackboxWindow *win) {
   assert(win->isGroupTransient());
   const BlackboxWindow * const tmp = win->findTransientFor();
   assert(!tmp);
-  std::erase(transientList, win);
+  transientList.remove(win);
 }

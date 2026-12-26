@@ -60,14 +60,14 @@ namespace bt {
     RunState run_state;
     Time xserver_time;
 
-    using EventHandlerMap = std::map<Window,EventHandler*>;
+    typedef std::map<Window,EventHandler*> EventHandlerMap;
     EventHandlerMap eventhandlers;
 
     timeval currentTime;
     TimerQueue timerList;
     void adjustTimers(const timeval &offset);
 
-    using MenuStack = std::deque<Menu*>;
+    typedef std::deque<Menu*> MenuStack;
     MenuStack menus;
     bool menu_grab;
     void openMenu(Menu *menu);

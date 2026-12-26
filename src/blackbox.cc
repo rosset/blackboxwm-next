@@ -384,7 +384,7 @@ bool Blackbox::process_signal(int sig) {
 
 
 void Blackbox::timeout(bt::Timer *) {
-  XrmDatabase new_blackboxrc = static_cast<XrmDatabase>(0);
+  XrmDatabase new_blackboxrc = (XrmDatabase) 0;
 
   std::string style = "session.styleFile: ";
   style += _resource.styleFilename();
@@ -429,7 +429,7 @@ Blackbox::Blackbox(char **m_argv, int m_argc, const char *dpy_name,
   argc = m_argc;
 
   active_screen = 0;
-  focused_window = static_cast<BlackboxWindow *>(0);
+  focused_window = (BlackboxWindow *) 0;
 
   init_icccm();
 

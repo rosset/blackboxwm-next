@@ -44,7 +44,7 @@ public:
   void clear(void);
 
 protected:
-  void itemClicked(unsigned int id, unsigned int) override;
+  void itemClicked(unsigned int id, unsigned int);
 
 private:
   BScreen *_bscreen;
@@ -54,7 +54,7 @@ private:
     unsigned int func;
     std::string string;
   };
-  using FunctionMap = std::map<unsigned int,const _function>;
+  typedef std::map<unsigned int,const _function> FunctionMap;
   FunctionMap _funcmap;
 };
 

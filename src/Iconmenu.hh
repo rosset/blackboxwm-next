@@ -35,7 +35,7 @@ public:
   Iconmenu(bt::Application &app, unsigned int screen, BScreen *bscreen);
 
 protected:
-  void itemClicked(unsigned int id, unsigned int) override;
+  virtual void itemClicked(unsigned int id, unsigned int);
 
 private:
   BScreen *_bscreen;

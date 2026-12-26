@@ -38,8 +38,8 @@ namespace bt {
   public:
     explicit EWMH(const Display &_display);
 
-    using AtomList = std::vector<Atom>;
-    using WindowList = std::vector<Window>;
+    typedef std::vector<Atom> AtomList;
+    typedef std::vector<Window> WindowList;
 
     struct Strut {
       unsigned int left, right, top, bottom;

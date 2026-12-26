@@ -42,7 +42,7 @@ public:
   };
 
 private:
-  using SlitClientList = std::list<SlitClient*>;
+  typedef std::list<SlitClient*> SlitClientList;
 
   bool hidden;
   Display *display;
@@ -71,7 +71,7 @@ public:
   bool isHidden(void) const { return hidden; }
 
   // StackEntity interface
-  Window windowID(void) const override { return frame.window; }
+  Window windowID(void) const { return frame.window; }
 
   unsigned int exposedWidth(void) const;
   unsigned int exposedHeight(void) const;
@@ -86,15 +86,15 @@ public:
   void toggleAutoHide(void);
 
   // EventHandler interface
-  void buttonPressEvent(const XButtonEvent * const event) override;
-  void enterNotifyEvent(const XCrossingEvent * const /*unused*/) override;
-  void leaveNotifyEvent(const XCrossingEvent * const /*unused*/) override;
+  void buttonPressEvent(const XButtonEvent * const event);
+  void enterNotifyEvent(const XCrossingEvent * const /*unused*/);
+  void leaveNotifyEvent(const XCrossingEvent * const /*unused*/);
   void configureRequestEvent(const XConfigureRequestEvent * const event);
-  void unmapNotifyEvent(const XUnmapEvent * const event) override;
-  void reparentNotifyEvent(const XReparentEvent * const event) override;
-  void exposeEvent(const XExposeEvent * const event) override;
+  void unmapNotifyEvent(const XUnmapEvent * const event);
+  void reparentNotifyEvent(const XReparentEvent * const event);
+  void exposeEvent(const XExposeEvent * const event);
 
-  void timeout(bt::Timer *) override;
+  virtual void timeout(bt::Timer *);
 
   enum Direction { Vertical = 1, Horizontal };
   enum Placement { TopLeft = 1, CenterLeft, BottomLeft,

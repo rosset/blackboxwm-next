@@ -99,6 +99,21 @@ enum {
   IgnoreShadedWindows
 };
 
+// ConfigPlacementmenu item IDs must match BlackboxResource's
+// WindowPlacementPolicy values (400+), not the anonymous enum above:
+// itemClicked() receives the id passed to insertItem(), and the
+// switch cases below compare against WindowPlacementPolicy enumerators.
+enum {
+  PlaceRowSmart = RowSmartPlacement,
+  PlaceColSmart = ColSmartPlacement,
+  PlaceCenter = CenterPlacement,
+  PlaceCascade = CascadePlacement,
+  PlaceLeftRight = LeftRight,
+  PlaceRightLeft = RightLeft,
+  PlaceTopBottom = TopBottom,
+  PlaceBottomTop = BottomTop
+};
+
 Configmenu::Configmenu(bt::Application &app, unsigned int screen,
                        BScreen *bscreen)
   : bt::Menu(app, screen), _bscreen(bscreen)
@@ -290,24 +305,24 @@ ConfigPlacementmenu::ConfigPlacementmenu(bt::Application &app,
   showTitle();
 
 // TRANS Arrange windows intelligently in rows.
-  insertItem(bt::toUnicode(gettext("Smart Placement (Rows)")), RowSmartPlacement);
+  insertItem(bt::toUnicode(gettext("Smart Placement (Rows)")), PlaceRowSmart);
 // TRANS Arrange windows intelligently in columns.
-  insertItem(bt::toUnicode(gettext("Smart Placement (Columns)")), ColSmartPlacement);
+  insertItem(bt::toUnicode(gettext("Smart Placement (Columns)")), PlaceColSmart);
 // TRANS Center windows.
-  insertItem(bt::toUnicode(gettext("Center Placement")), CenterPlacement);
+  insertItem(bt::toUnicode(gettext("Center Placement")), PlaceCenter);
 // TRANS Arrange windows in a cascade.
-  insertItem(bt::toUnicode(gettext("Cascade Placement")), CascadePlacement);
+  insertItem(bt::toUnicode(gettext("Cascade Placement")), PlaceCascade);
 
   insertSeparator();
 
 // TRANS When arranging windows, arrange from left to right.
-  insertItem(bt::toUnicode(gettext("Left to Right")), LeftRight);
+  insertItem(bt::toUnicode(gettext("Left to Right")), PlaceLeftRight);
 // TRANS When arranging windows, arrange from right to left.
-  insertItem(bt::toUnicode(gettext("Right to Left")), RightLeft);
+  insertItem(bt::toUnicode(gettext("Right to Left")), PlaceRightLeft);
 // TRANS When arranging windows, arrange from top to bottom.
-  insertItem(bt::toUnicode(gettext("Top to Bottom")), TopBottom);
+  insertItem(bt::toUnicode(gettext("Top to Bottom")), PlaceTopBottom);
 // TRANS When arranging windows, arrange from bottom to top.
-  insertItem(bt::toUnicode(gettext("Bottom to Top")), BottomTop);
+  insertItem(bt::toUnicode(gettext("Bottom to Top")), PlaceBottomTop);
 
   insertSeparator();
 
@@ -325,22 +340,22 @@ void ConfigPlacementmenu::refresh(void) {
              rl = res.rowPlacementDirection() == LeftRight,
              tb = res.colPlacementDirection() == TopBottom;
 
-  setItemChecked(RowSmartPlacement, rowsmart);
-  setItemChecked(ColSmartPlacement, colsmart);
-  setItemChecked(CenterPlacement, center);
-  setItemChecked(CascadePlacement, cascade);
+  setItemChecked(PlaceRowSmart, rowsmart);
+  setItemChecked(PlaceColSmart, colsmart);
+  setItemChecked(PlaceCenter, center);
+  setItemChecked(PlaceCascade, cascade);
 
-  setItemEnabled(LeftRight, !center && !cascade);
-  setItemChecked(LeftRight, !center && (cascade || rl));
+  setItemEnabled(PlaceLeftRight, !center && !cascade);
+  setItemChecked(PlaceLeftRight, !center && (cascade || rl));
 
-  setItemEnabled(RightLeft, !center && !cascade);
-  setItemChecked(RightLeft, !center && (!cascade && !rl));
+  setItemEnabled(PlaceRightLeft, !center && !cascade);
+  setItemChecked(PlaceRightLeft, !center && (!cascade && !rl));
 
-  setItemEnabled(TopBottom, !center && !cascade);
-  setItemChecked(TopBottom, !center && (cascade || tb));
+  setItemEnabled(PlaceTopBottom, !center && !cascade);
+  setItemChecked(PlaceTopBottom, !center && (cascade || tb));
 
-  setItemEnabled(BottomTop, !center && !cascade);
-  setItemChecked(BottomTop, !center && (!cascade && !tb));
+  setItemEnabled(PlaceBottomTop, !center && !cascade);
+  setItemChecked(PlaceBottomTop, !center && (!cascade && !tb));
 
   setItemEnabled(IgnoreShadedWindows, !center);
   setItemChecked(IgnoreShadedWindows, !center && res.placementIgnoresShaded());

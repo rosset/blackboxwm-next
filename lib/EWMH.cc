@@ -829,7 +829,7 @@ void bt::EWMH::setStartupId(Window target, Window root) const {
     // just PropertyChange mask in the spec doesn't work :(
     XSendEvent(display.XDisplay(), root, False, StructureNotifyMask |
                SubstructureNotifyMask | SubstructureRedirectMask |
-               PropertyChangeMask, reinterpret_cast<XEvent *>(&info));
+               PropertyChangeMask, (XEvent *)&info);
     info.message_type = net_startup_info;
   }
   XSync(display.XDisplay(), False);

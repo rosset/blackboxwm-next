@@ -106,7 +106,7 @@ namespace bt {
 #endif
     };
 
-    using Cache = std::map<FontName,FontRef>;
+    typedef std::map<FontName,FontRef> Cache;
     typedef Cache::value_type CacheItem;
     Cache cache;
   };
@@ -147,7 +147,7 @@ namespace bt {
   };
 
 
-  using xlfd_vector = std::vector<std::string>;
+  typedef std::vector<std::string> xlfd_vector;
   xlfd_vector parse_xlfd(const std::string &xlfd) {
     std::string::const_iterator it = xlfd.begin(), end = xlfd.end(), save;
     if (it == end || !*it || *it != '-')
