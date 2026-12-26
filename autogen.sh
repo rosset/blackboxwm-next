@@ -2,6 +2,17 @@
 
 cd "$(dirname "$0")"
 
+for prog in autoconf automake autopoint; do
+	command -v "$prog" >/dev/null 2>&1 || {
+		echo "$0: required program '$prog' not found." >&2
+		echo "Install autoconf, automake and gettext (Debian/Ubuntu:" >&2
+		echo "  sudo apt install autoconf automake gettext" >&2
+		echo "Fedora: sudo dnf install autoconf automake gettext" >&2
+		echo "macOS:  brew install autoconf automake gettext)" >&2
+		exit 1
+	}
+done
+
 PACKAGE=$(grep AC_INIT configure.ac|head -1|sed -r 's,AC_INIT[(][[],,;s,[]].*,,')
 
 GTVERSION=$(gettext --version|head -1|awk '{print$NF}'|sed -r 's,(^[^\.]*\.[^\.]*)\.[^\.]*$,\1,;s,(^[^\.]*\.[^\.]*\.[^\.]*)\.[^\.]*$,\1,')
