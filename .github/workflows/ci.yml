@@ -51,6 +51,12 @@ jobs:
       - name: Configure
         run: ${{ matrix.configure }}
 
+      # gettext >= 0.22 emits ".NOTPARALLEL:" followed by a literal "-e "
+      # line in po/Makefile.in (GNU-make-only != syntax leaks through).
+      # GNU make 3.81 (Ubuntu 20.04 default) chokes on it: drop that line.
+      - name: Fix po/Makefile parallel directive
+        run: sed -i '/^-e $/d' po/Makefile.in po/Makefile
+
       - name: Make
         run: make -j$(nproc 2>/dev/null || sysctl -n hw.ncpu)
 
