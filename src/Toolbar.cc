@@ -258,7 +258,7 @@ void Toolbar::reconfigure(void) {
 
   updateStrut();
 
-  time_t ttmp = time(NULL);
+  time_t ttmp = time(nullptr);
 
   unsigned int clock_w = 0u, label_w = 0u;
 
@@ -456,7 +456,7 @@ void Toolbar::redrawClockLabel(void) {
   time_t tmp = 0;
   struct tm *tt = 0;
   char str[1024];
-  if ((tmp = time(NULL)) == -1)
+  if ((tmp = time(nullptr)) == -1)
     return; // should not happen
   tt = localtime(&tmp);
   if (! tt)

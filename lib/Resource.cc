@@ -34,12 +34,12 @@
 
 
 bt::Resource::Resource(void)
-  : db(NULL)
+  : db(nullptr)
 { }
 
 
 bt::Resource::Resource(const std::string &filename)
-  : db(NULL)
+  : db(nullptr)
 { load(filename); }
 
 
@@ -53,7 +53,7 @@ void bt::Resource::load(const std::string &filename)
   if (!filename.empty())
     db = XrmGetFileDatabase(expandTilde(filename).c_str());
   else
-    db = NULL;
+    db = nullptr;
 }
 
 

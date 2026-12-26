@@ -106,14 +106,14 @@ bt::Application::Application(const std::string &app_name, const char *dpy_name,
   action.sa_flags = SA_NOCLDSTOP;
 
   // non-fatal signals
-  sigaction(SIGHUP,  &action, NULL);
-  sigaction(SIGINT,  &action, NULL);
-  sigaction(SIGQUIT, &action, NULL);
-  sigaction(SIGTERM, &action, NULL);
-  sigaction(SIGPIPE, &action, NULL);
-  sigaction(SIGCHLD, &action, NULL);
-  sigaction(SIGUSR1, &action, NULL);
-  sigaction(SIGUSR2, &action, NULL);
+  sigaction(SIGHUP,  &action, nullptr);
+  sigaction(SIGINT,  &action, nullptr);
+  sigaction(SIGQUIT, &action, nullptr);
+  sigaction(SIGTERM, &action, nullptr);
+  sigaction(SIGPIPE, &action, nullptr);
+  sigaction(SIGCHLD, &action, nullptr);
+  sigaction(SIGUSR1, &action, nullptr);
+  sigaction(SIGUSR2, &action, nullptr);
 
   kbd.major = 1;
   kbd.minor = 0;

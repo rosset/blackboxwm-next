@@ -303,7 +303,7 @@ void Blackbox::process_event(XEvent *e) {
     XEvent event;
 
     XSync(XDisplay(), False);
-    if (XCheckIfEvent(XDisplay(), &event, scanForFocusIn, NULL)) {
+    if (XCheckIfEvent(XDisplay(), &event, scanForFocusIn, nullptr)) {
       process_event(&event);
 
       if (event.xfocus.window == None)
@@ -417,7 +417,7 @@ Blackbox::Blackbox(char **m_argv, int m_argc, const char *dpy_name,
   if (! XSupportsLocale())
     fprintf(stderr, gettext("X server does not support locale\n"));
 
-  if (XSetLocaleModifiers("") == NULL)
+  if (XSetLocaleModifiers("") == nullptr)
     fprintf(stderr, gettext("cannot set locale modifiers\n"));
 
   setsid();
@@ -596,7 +596,7 @@ void Blackbox::restart(const std::string &prog) {
     cmd += prog;
     putenv(const_cast<char *>
            (display().screenInfo(0).displayString().c_str()));
-    execl("/bin/sh", "/bin/sh", "-c", cmd.c_str(), NULL);
+    execl("/bin/sh", "/bin/sh", "-c", cmd.c_str(), nullptr);
     perror("blackbox: restart");
   }
 

@@ -176,7 +176,7 @@ bt::FontCache::FontCache(const Display &dpy)
   : _display(dpy)
 {
 #ifdef XFT
-  xft_initialized = XftInit(NULL) && XftInitFtLibrary();
+  xft_initialized = XftInit(nullptr) && XftInitFtLibrary();
 #endif
 }
 
@@ -296,7 +296,7 @@ XftFont *bt::FontCache::findXftFont(const std::string &fontname,
   int unused = 0;
   char **list =
     XListFonts(_display.XDisplay(), fontname.c_str(), 1, &unused);
-  if (list != NULL) {
+  if (list != nullptr) {
     // if fontname is a valid XLFD or alias, use a fontset instead of Xft
     use_xft = false;
     XFreeFontNames(list);
@@ -314,13 +314,13 @@ XftFont *bt::FontCache::findXftFont(const std::string &fontname,
       n += ":antialias=false";
 
     ret = XftFontOpenName(_display.XDisplay(), screen, n.c_str());
-    if (ret == NULL) {
-      // Xft will never return NULL, but it doesn't hurt to be cautious
+    if (ret == nullptr) {
+      // Xft will never return nullptr, but it doesn't hurt to be cautious
       fprintf(stderr, gettext("bt::Font: couldn't load Xft%u '%s'\n"),
               screen, fontname.c_str());
       ret = XftFontOpenName(_display.XDisplay(), screen, defaultXftFont);
     }
-    assert(ret != NULL);
+    assert(ret != nullptr);
 
 #ifdef FONTCACHE_DEBUG
     fprintf(stderr, gettext("bt::FontCache: add Xft%u '%s'\n"),

@@ -43,7 +43,7 @@ namespace bt {
     ~Resource(void);
 
     inline bool valid(void) const
-    { return db != NULL; }
+    { return db != nullptr; }
 
     void load(const std::string &filename);
     void save(const std::string &filename);

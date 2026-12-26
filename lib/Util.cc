@@ -135,7 +135,7 @@ std::string bt::expandTilde(const std::string& s) {
   if (s[0] != '~')
     return s;
   const char* const home = getenv("HOME");
-  if (home == NULL)
+  if (home == nullptr)
     return s;
   return std::string(home + s.substr(s.find('/')));
 }
@@ -151,11 +151,11 @@ void bt::bexec(const std::string& command, const std::string& displaystring) {
     assert(ret != -1);
     std::string cmd = "exec ";
     cmd += command;
-    ret = execl("/bin/sh", "/bin/sh", "-c", cmd.c_str(), NULL);
+    ret = execl("/bin/sh", "/bin/sh", "-c", cmd.c_str(), nullptr);
     exit(ret);
   }
 #else //   __EMX__
-  spawnlp(P_NOWAIT, "cmd.exe", "cmd.exe", "/c", command.c_str(), NULL);
+  spawnlp(P_NOWAIT, "cmd.exe", "cmd.exe", "/c", command.c_str(), nullptr);
 #endif // !__EMX__
 }
 

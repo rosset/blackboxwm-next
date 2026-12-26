@@ -123,14 +123,14 @@ BScreen::BScreen(Blackbox *bb, unsigned int scrn) :
   static char wm_class[] = "Blackbox";
 
   XClassHint class_hint = {
-    .res_name = NULL,
+    .res_name = nullptr,
     .res_class = wm_class
   };
 
   static char wm_name[] = "Blackbox " __blackbox_version;
 
-  Xutf8SetWMProperties(_blackbox->XDisplay(), select_window, wm_name, NULL,
-      _blackbox->argV(), _blackbox->argC(), NULL, NULL, &class_hint);
+  Xutf8SetWMProperties(_blackbox->XDisplay(), select_window, wm_name, nullptr,
+      _blackbox->argV(), _blackbox->argC(), nullptr, nullptr, &class_hint);
   XSetWMClientMachine(_blackbox->XDisplay(), select_window, &hname);
 
   XClientMessageEvent manager_event;
