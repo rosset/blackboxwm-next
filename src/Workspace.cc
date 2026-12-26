@@ -58,7 +58,7 @@ void Workspace::setName(const bt::ustring &new_name) {
   } else {
     char default_name[80];
 // TRANS The default name for a workspace with workspace number %u.
-    sprintf(default_name, gettext("Workspace %u"), _id + 1);
+    snprintf(default_name, sizeof(default_name), gettext("Workspace %u"), _id + 1);
     the_name = bt::toUnicode(default_name);
   }
 

@@ -1903,10 +1903,10 @@ void BScreen::showGeometry(GeometryType type, const bt::Rect &rect) {
   char label[80];
   switch (type) {
   case Position:
-    sprintf(label, "X:%4d    Y:%4d", rect.x(), rect.y());
+    snprintf(label, sizeof(label), "X:%4d    Y:%4d", rect.x(), rect.y());
     break;
   case Size:
-    sprintf(label, "W:%4u    H:%4u", rect.width(), rect.height());
+    snprintf(label, sizeof(label), "W:%4u    H:%4u", rect.width(), rect.height());
     break;
   default:
     assert(0);

@@ -77,27 +77,27 @@ void ScreenResource::save(bt::Resource& res, BScreen* screen) {
   case Slit::CenterRight: default: placement = const_cast<char *>("CenterRight"); break;
   }
 
-  sprintf(rc_string, "session.screen%u.slit.placement", number);
+  snprintf(rc_string, sizeof(rc_string), "session.screen%u.slit.placement", number);
   res.write(rc_string, placement);
 
-  sprintf(rc_string, "session.screen%u.slit.direction", number);
+  snprintf(rc_string, sizeof(rc_string), "session.screen%u.slit.direction", number);
   res.write(rc_string, (_slitOptions.direction == Slit::Horizontal) ?
             "Horizontal" : "Vertical");
 
-  sprintf(rc_string, "session.screen%u.slit.onTop", number);
+  snprintf(rc_string, sizeof(rc_string), "session.screen%u.slit.onTop", number);
   res.write(rc_string, _slitOptions.always_on_top);
 
-  sprintf(rc_string, "session.screen%u.slit.autoHide", number);
+  snprintf(rc_string, sizeof(rc_string), "session.screen%u.slit.autoHide", number);
   res.write(rc_string, _slitOptions.auto_hide);
 
 
-  sprintf(rc_string,  "session.screen%u.enableToolbar", number);
+  snprintf(rc_string, sizeof(rc_string),  "session.screen%u.enableToolbar", number);
   res.write(rc_string, _toolbarOptions.enabled);
 
-  sprintf(rc_string, "session.screen%u.toolbar.onTop", number);
+  snprintf(rc_string, sizeof(rc_string), "session.screen%u.toolbar.onTop", number);
   res.write(rc_string, _toolbarOptions.always_on_top);
 
-  sprintf(rc_string, "session.screen%u.toolbar.autoHide", number);
+  snprintf(rc_string, sizeof(rc_string), "session.screen%u.toolbar.autoHide", number);
   res.write(rc_string, _toolbarOptions.auto_hide);
 
   switch (_toolbarOptions.placement) {
@@ -109,10 +109,10 @@ void ScreenResource::save(bt::Resource& res, BScreen* screen) {
   case Toolbar::BottomCenter: default: placement = const_cast<char *>("BottomCenter"); break;
   }
 
-  sprintf(rc_string, "session.screen%u.toolbar.placement", number);
+  snprintf(rc_string, sizeof(rc_string), "session.screen%u.toolbar.placement", number);
   res.write(rc_string, placement);
 
-  sprintf(rc_string, "session.screen%u.workspaces", number);
+  snprintf(rc_string, sizeof(rc_string), "session.screen%u.workspaces", number);
   res.write(rc_string, workspace_count);
 
   std::vector<bt::ustring>::const_iterator it = workspace_names.begin(),
@@ -123,15 +123,15 @@ void ScreenResource::save(bt::Resource& res, BScreen* screen) {
     save_string += *it;
   }
 
-  sprintf(rc_string, "session.screen%u.workspaceNames", number);
+  snprintf(rc_string, sizeof(rc_string), "session.screen%u.workspaceNames", number);
   res.write(rc_string, bt::toLocale(save_string).c_str());
 
   // these options can not be modified at runtime currently
 
-  sprintf(rc_string, "session.screen%u.toolbar.widthPercent", number);
+  snprintf(rc_string, sizeof(rc_string), "session.screen%u.toolbar.widthPercent", number);
   res.write(rc_string, _toolbarOptions.width_percent);
 
-  sprintf(rc_string, "session.screen%u.strftimeFormat", number);
+  snprintf(rc_string, sizeof(rc_string), "session.screen%u.strftimeFormat", number);
   res.write(rc_string, _toolbarOptions.strftime_format.c_str());
 }
 
@@ -140,16 +140,16 @@ void ScreenResource::load(bt::Resource& res, unsigned int screen) {
   std::string str;
 
   // toolbar settings
-  sprintf(name_lookup,  "session.screen%u.enableToolbar", screen);
-  sprintf(class_lookup, "Session.screen%u.enableToolbar", screen);
+  snprintf(name_lookup, sizeof(name_lookup),  "session.screen%u.enableToolbar", screen);
+  snprintf(class_lookup, sizeof(class_lookup), "Session.screen%u.enableToolbar", screen);
   _toolbarOptions.enabled = res.read(name_lookup, class_lookup, true);
 
-  sprintf(name_lookup,  "session.screen%u.toolbar.widthPercent", screen);
-  sprintf(class_lookup, "Session.screen%u.Toolbar.WidthPercent", screen);
+  snprintf(name_lookup, sizeof(name_lookup),  "session.screen%u.toolbar.widthPercent", screen);
+  snprintf(class_lookup, sizeof(class_lookup), "Session.screen%u.Toolbar.WidthPercent", screen);
   _toolbarOptions.width_percent = res.read(name_lookup, class_lookup, 66);
 
-  sprintf(name_lookup, "session.screen%u.toolbar.placement", screen);
-  sprintf(class_lookup, "Session.screen%u.Toolbar.Placement", screen);
+  snprintf(name_lookup, sizeof(name_lookup), "session.screen%u.toolbar.placement", screen);
+  snprintf(class_lookup, sizeof(class_lookup), "Session.screen%u.Toolbar.Placement", screen);
   str = res.read(name_lookup, class_lookup, "BottomCenter");
   if (! strcasecmp(str.c_str(), "TopLeft"))
     _toolbarOptions.placement = Toolbar::TopLeft;
@@ -164,22 +164,22 @@ void ScreenResource::load(bt::Resource& res, unsigned int screen) {
   else
     _toolbarOptions.placement = Toolbar::BottomCenter;
 
-  sprintf(name_lookup,  "session.screen%u.toolbar.onTop", screen);
-  sprintf(class_lookup, "Session.screen%u.Toolbar.OnTop", screen);
+  snprintf(name_lookup, sizeof(name_lookup),  "session.screen%u.toolbar.onTop", screen);
+  snprintf(class_lookup, sizeof(class_lookup), "Session.screen%u.Toolbar.OnTop", screen);
   _toolbarOptions.always_on_top = res.read(name_lookup, class_lookup, false);
 
-  sprintf(name_lookup,  "session.screen%u.toolbar.autoHide", screen);
-  sprintf(class_lookup, "Session.screen%u.Toolbar.autoHide", screen);
+  snprintf(name_lookup, sizeof(name_lookup),  "session.screen%u.toolbar.autoHide", screen);
+  snprintf(class_lookup, sizeof(class_lookup), "Session.screen%u.Toolbar.autoHide", screen);
   _toolbarOptions.auto_hide = res.read(name_lookup, class_lookup, false);
 
-  sprintf(name_lookup,  "session.screen%u.strftimeFormat", screen);
-  sprintf(class_lookup, "Session.screen%u.StrftimeFormat", screen);
+  snprintf(name_lookup, sizeof(name_lookup),  "session.screen%u.strftimeFormat", screen);
+  snprintf(class_lookup, sizeof(class_lookup), "Session.screen%u.StrftimeFormat", screen);
   _toolbarOptions.strftime_format =
     res.read(name_lookup, class_lookup, "%I:%M %p");
 
   // slit settings
-  sprintf(name_lookup, "session.screen%u.slit.placement", screen);
-  sprintf(class_lookup, "Session.screen%u.Slit.Placement", screen);
+  snprintf(name_lookup, sizeof(name_lookup), "session.screen%u.slit.placement", screen);
+  snprintf(class_lookup, sizeof(class_lookup), "Session.screen%u.Slit.Placement", screen);
   str = res.read(name_lookup, class_lookup, "CenterRight");
   if (! strcasecmp(str.c_str(), "TopLeft"))
     _slitOptions.placement = Slit::TopLeft;
@@ -198,33 +198,33 @@ void ScreenResource::load(bt::Resource& res, unsigned int screen) {
   else
     _slitOptions.placement = Slit::CenterRight;
 
-  sprintf(name_lookup, "session.screen%u.slit.direction", screen);
-  sprintf(class_lookup, "Session.screen%u.Slit.Direction", screen);
+  snprintf(name_lookup, sizeof(name_lookup), "session.screen%u.slit.direction", screen);
+  snprintf(class_lookup, sizeof(class_lookup), "Session.screen%u.Slit.Direction", screen);
   str = res.read(name_lookup, class_lookup, "Vertical");
   if (! strcasecmp(str.c_str(), "Horizontal"))
     _slitOptions.direction = Slit::Horizontal;
   else
     _slitOptions.direction = Slit::Vertical;
 
-  sprintf(name_lookup, "session.screen%u.slit.onTop", screen);
-  sprintf(class_lookup, "Session.screen%u.Slit.OnTop", screen);
+  snprintf(name_lookup, sizeof(name_lookup), "session.screen%u.slit.onTop", screen);
+  snprintf(class_lookup, sizeof(class_lookup), "Session.screen%u.Slit.OnTop", screen);
   _slitOptions.always_on_top = res.read(name_lookup, class_lookup, false);
 
-  sprintf(name_lookup, "session.screen%u.slit.autoHide", screen);
-  sprintf(class_lookup, "Session.screen%u.Slit.AutoHide", screen);
+  snprintf(name_lookup, sizeof(name_lookup), "session.screen%u.slit.autoHide", screen);
+  snprintf(class_lookup, sizeof(class_lookup), "Session.screen%u.Slit.AutoHide", screen);
   _slitOptions.auto_hide = res.read(name_lookup, class_lookup, false);
 
   // general screen settings
 
-  sprintf(name_lookup,  "session.screen%u.workspaces", screen);
-  sprintf(class_lookup, "Session.screen%u.Workspaces", screen);
+  snprintf(name_lookup, sizeof(name_lookup),  "session.screen%u.workspaces", screen);
+  snprintf(class_lookup, sizeof(class_lookup), "Session.screen%u.Workspaces", screen);
   workspace_count = res.read(name_lookup, class_lookup, 4);
 
   if (! workspace_names.empty())
     workspace_names.clear();
 
-  sprintf(name_lookup,  "session.screen%u.workspaceNames", screen);
-  sprintf(class_lookup, "Session.screen%u.WorkspaceNames", screen);
+  snprintf(name_lookup, sizeof(name_lookup),  "session.screen%u.workspaceNames", screen);
+  snprintf(class_lookup, sizeof(class_lookup), "Session.screen%u.WorkspaceNames", screen);
   bt::ustring ustr = bt::toUnicode(res.read(name_lookup, class_lookup));
   if (!ustr.empty()) {
     bt::ustring::const_iterator it = ustr.begin();
