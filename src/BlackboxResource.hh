@@ -96,7 +96,13 @@ public:
   void save(Blackbox& blackbox);
 
   inline ScreenResource &screenResource(unsigned int screen)
-  { return *screen_resources[screen]; }
+  {
+    // screen_resources is sized in load(); BScreen's ctor runs before
+    // screen_list is populated, so grow lazily to be safe.
+    while (screen_resources.size() <= screen)
+      screen_resources.push_back(std::make_unique<ScreenResource>());
+    return *screen_resources[screen];
+  }
 
   inline const Cursors &cursors(void) const
   { return _cursors; }
