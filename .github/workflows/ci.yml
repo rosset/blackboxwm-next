@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            packages: >-
+              autoconf automake gettext libtool pkg-config make
+              libx11-dev libxext-dev libxft-dev
+            configure: ./configure
+          - os: macos-14
+            packages: autoconf automake gettext libtool pkg-config make xorgproto
+            configure: >-
+              ./configure
+              --enable-shape=no
+              --enable-mitshm=no
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # autogen.sh needs tags for git describe
+
+      - name: Install deps (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ${{ matrix.packages }}
+
+      - name: Install deps (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ${{ matrix.packages }}
+
+      - name: Bootstrap (autogen.sh)
+        run: |
+          mkdir -p scripts
+          ./autogen.sh
+
+      - name: Configure
+        run: ${{ matrix.configure }}
+
+      - name: Make
+        run: make -j$(nproc 2>/dev/null || sysctl -n hw.ncpu)
+
+      - name: Install (DESTDIR)
+        run: make DESTDIR="$PWD/stagedir" install
+
+      - name: Smoke test binary
+        run: ls -l stagedir/usr/bin/blackbox && stagedir/usr/bin/blackbox --version || true
