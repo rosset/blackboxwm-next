@@ -43,6 +43,9 @@ jobs:
         run: |
           mkdir -p scripts
           ./autogen.sh
+          # autogen.sh appends a catch-all rule to po/Makefile.in.in only when
+          # the file exists; autopoint generates it during autogen, so append now.
+          printf '\n%%:\n\t@:\n\n' >> po/Makefile.in.in
 
       - name: Configure
         run: ${{ matrix.configure }}
