@@ -179,6 +179,6 @@ void ToolbarPlacementmenu::itemClicked(unsigned int id, unsigned int button) {
 
   options.placement = id;
   if (toolbar)
-    toolbar->setPlacement((Toolbar::Placement) id);
+    toolbar->setPlacement(static_cast<Toolbar::Placement>(id));
   _bscreen->saveResource();
 }

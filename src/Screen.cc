@@ -68,7 +68,7 @@ extern "C" {
 static Bool selectionReleased(Display *d, XEvent *e, XPointer arg) {
   (void) d;
   if (e->type == DestroyNotify) {
-    if (e->xdestroywindow.window == (Window)arg) {
+    if (e->xdestroywindow.window == reinterpret_cast<Window>(arg)) {
       return True;
     }
   }
@@ -107,7 +107,7 @@ BScreen::BScreen(Blackbox *bb, unsigned int scrn) :
   if (wm_sn_owner != None) {
     XEvent event_return;
     XIfEvent(_blackbox->XDisplay(), &event_return, &selectionReleased,
-             (XPointer) wm_sn_owner);
+             reinterpret_cast<XPointer>(wm_sn_owner));
     wm_sn_owner = None;
   }
 
@@ -117,7 +117,7 @@ BScreen::BScreen(Blackbox *bb, unsigned int scrn) :
   gethostname(hostname, 64);
 
   XTextProperty hname = {
-    .value = (unsigned char*) hostname,
+    .value = reinterpret_cast<unsigned char *>(hostname),
     .encoding = XA_STRING,
     .format = 8,
     .nitems = strnlen(hostname,64)
@@ -147,14 +147,14 @@ BScreen::BScreen(Blackbox *bb, unsigned int scrn) :
   manager_event.data.l[3] = 2;
   manager_event.data.l[4] = 0;
   XSendEvent(_blackbox->XDisplay(), screen_info.rootWindow(), False,
-      StructureNotifyMask, (XEvent *)&manager_event);
+      StructureNotifyMask, reinterpret_cast<XEvent *>(&manager_event));
   XSync(_blackbox->XDisplay(), False);
 
   // We own the WM_Sn selection at this point, but a running window manager
   // might not be ICCCM compliant....
 
   running = true;
-  XErrorHandler old = XSetErrorHandler((XErrorHandler) anotherWMRunning);
+  XErrorHandler old = XSetErrorHandler(static_cast<XErrorHandler>(anotherWMRunning));
   XSelectInput(screen_info.display().XDisplay(),
                screen_info.rootWindow(),
                PropertyChangeMask |
@@ -163,7 +163,7 @@ BScreen::BScreen(Blackbox *bb, unsigned int scrn) :
 	       ButtonPressMask);
 
   XSync(screen_info.display().XDisplay(), False);
-  XSetErrorHandler((XErrorHandler) old);
+  XSetErrorHandler(static_cast<XErrorHandler>(old));
 
   managed = running;
   if (! managed) {
