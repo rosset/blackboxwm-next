@@ -124,11 +124,11 @@ void BlackboxResource::load(Blackbox& blackbox) {
                           "Session.Screen0.FocusModel",
                           "ClickToFocus"));
   if (str.find("ClickToFocus") != std::string::npos) {
-    focus_model = ClickToFocusModel;
+    focus_model = FocusModel::ClickToFocus;
     auto_raise = false;
     click_raise = false;
   } else {
-    focus_model = SloppyFocusModel;
+    focus_model = FocusModel::Sloppy;
     auto_raise = (str.find("AutoRaise") != std::string::npos);
     click_raise = (str.find("ClickRaise") != std::string::npos);
   }
@@ -264,7 +264,7 @@ void BlackboxResource::save(Blackbox& blackbox) {
 
   // window options
   switch (focus_model) {
-  case SloppyFocusModel:
+  case FocusModel::Sloppy:
   default:
     str = "SloppyFocus";
     if (auto_raise)
@@ -272,7 +272,7 @@ void BlackboxResource::save(Blackbox& blackbox) {
     if (click_raise)
       str += " ClickRaise";
     break;
-  case ClickToFocusModel:
+  case FocusModel::ClickToFocus:
     str = "ClickToFocus";
     break;
   }

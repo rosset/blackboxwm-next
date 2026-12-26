@@ -1833,7 +1833,7 @@ void BlackboxWindow::reconfigure(void) {
 
 
 void BlackboxWindow::grabButtons(void) {
-  if (blackbox->resource().focusModel() == ClickToFocusModel
+  if (blackbox->resource().focusModel() == FocusModel::ClickToFocus
       || blackbox->resource().clickRaise())
     // grab button 1 for changing focus/raising
     blackbox->grabButton(Button1, 0, frame.plate, True, ButtonPressMask,
@@ -3736,7 +3736,7 @@ void BlackboxWindow::enterNotifyEvent(const XCrossingEvent * const event) {
   if (event->window != frame.window || event->mode != NotifyNormal)
     return;
 
-  if (blackbox->resource().focusModel() == ClickToFocusModel || !isVisible())
+  if (blackbox->resource().focusModel() == FocusModel::ClickToFocus || !isVisible())
     return;
 
   switch (windowType()) {
@@ -3775,7 +3775,7 @@ void BlackboxWindow::enterNotifyEvent(const XCrossingEvent * const event) {
 
 void
 BlackboxWindow::leaveNotifyEvent(const XCrossingEvent * const /*unused*/) {
-  if (!(blackbox->resource().focusModel() == SloppyFocusModel
+  if (!(blackbox->resource().focusModel() == FocusModel::Sloppy
         && blackbox->resource().autoRaise()))
     return;
 

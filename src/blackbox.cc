@@ -113,7 +113,7 @@ void Blackbox::init_icccm(void) {
   xa_wm_take_focus = atoms_return[11];
   xa_wm_window_role = atoms_return[12];
 
-  _ewmh = new bt::EWMH(display());
+  _ewmh.reset(new bt::EWMH(display()));
 }
 
 
@@ -131,8 +131,8 @@ void Blackbox::shutdown(void) {
 
   XSetInputFocus(XDisplay(), PointerRoot, RevertToPointerRoot, XTime());
 
-  std::for_each(screen_list, screen_list + screen_list_count,
-                std::mem_fn(&BScreen::shutdown));
+  for (auto &screen : screen_list)
+    screen->shutdown();
 
   XSync(XDisplay(), false);
 
@@ -343,8 +343,8 @@ void Blackbox::process_event(XEvent *e) {
   case SelectionClear: {
     // shutdown if lost WM_S[n] selection
     Atom selection = e->xselectionclear.selection;
-    for (unsigned int i = 0; i < screen_list_count; ++i)
-      if (selection == screen_list[i]->wmSelection())
+    for (auto &screen : screen_list)
+      if (selection == screen->wmSelection())
         setRunState(RunState::Shutdown);
     break;
   }
@@ -396,12 +396,10 @@ void Blackbox::timeout(bt::Timer *) {
   XrmPutFileDatabase(old_blackboxrc, _resource.rcFilename());
   if (old_blackboxrc) XrmDestroyDatabase(old_blackboxrc);
 
-  std::for_each(menuTimestamps.begin(), menuTimestamps.end(),
-                bt::PointerAssassin());
   menuTimestamps.clear();
 
-  std::for_each(screen_list, screen_list + screen_list_count,
-                std::mem_fn(&BScreen::reconfigure));
+  for (auto &screen : screen_list)
+    screen->reconfigure();
 
   bt::Color::clearCache();
   bt::Font::clearCache();
@@ -432,61 +430,42 @@ Blackbox::Blackbox(char **m_argv, int m_argc, const char *dpy_name,
 
   active_screen = 0;
   focused_window = (BlackboxWindow *) 0;
-  _ewmh = (bt::EWMH*) 0;
 
   init_icccm();
 
-  if (! multi_head || display().screenCount() == 1)
-    screen_list_count = 1;
-  else
-    screen_list_count = display().screenCount();
+  const unsigned int screen_count =
+    (! multi_head || display().screenCount() == 1)
+    ? 1 : display().screenCount();
 
   _resource.load(*this);
 
-  screen_list = new BScreen*[screen_list_count];
-  unsigned int managed = 0;
-  for (unsigned int i = 0; i < screen_list_count; ++i) {
-    BScreen *screen = new BScreen(this, i);
+  for (unsigned int i = 0; i < screen_count; ++i) {
+    std::unique_ptr<BScreen> screen(new BScreen(this, i));
 
-    if (! screen->isScreenManaged()) {
-      delete screen;
+    if (! screen->isScreenManaged())
       continue;
-    }
 
-    screen_list[i] = screen;
-    ++managed;
+    screen_list.push_back(std::move(screen));
   }
 
-  if (managed == 0) {
+  if (screen_list.empty()) {
     fprintf(stderr, gettext("%s: no manageable screens found, exiting...\n"),
             applicationName().c_str());
     ::exit(3);
   }
 
-  screen_list_count = managed;
-
   // start with the first managed screen as the active screen
-  setActiveScreen(screen_list[0]);
+  setActiveScreen(screen_list[0].get());
 
   XSynchronize(XDisplay(), false);
   XSync(XDisplay(), false);
 
-  timer = new bt::Timer(this, this);
+  timer.reset(new bt::Timer(this, this));
   timer->setTimeout(0l);
 }
 
 
-Blackbox::~Blackbox(void) {
-  std::for_each(screen_list, screen_list + screen_list_count,
-                bt::PointerAssassin());
-
-  delete [] screen_list;
-  std::for_each(menuTimestamps.begin(), menuTimestamps.end(),
-                bt::PointerAssassin());
-
-  delete timer;
-  delete _ewmh;
-}
+Blackbox::~Blackbox(void) = default;
 
 
 void Blackbox::XGrabServer(void) {
@@ -502,10 +481,10 @@ void Blackbox::XUngrabServer(void) {
 
 
 BScreen *Blackbox::findScreen(Window window) const {
-  for (unsigned int i = 0; i < screen_list_count; ++i)
-    if (screen_list[i]->screenInfo().rootWindow() == window)
-      return screen_list[i];
-  return 0;
+  for (const auto &screen : screen_list)
+    if (screen->screenInfo().rootWindow() == window)
+      return screen.get();
+  return nullptr;
 }
 
 
@@ -525,8 +504,8 @@ void Blackbox::setActiveScreen(BScreen *screen) {
 
 
 BScreen* Blackbox::screenNumber(unsigned int n) {
-  assert(n < screen_list_count);
-  return screen_list[n];
+  assert(n < screen_list.size());
+  return screen_list[n].get();
 }
 
 
@@ -617,9 +596,8 @@ void Blackbox::saveMenuFilename(const std::string& filename) {
   assert(!filename.empty());
   bool found = false;
 
-  MenuTimestampList::iterator it = menuTimestamps.begin();
-  for (; it != menuTimestamps.end() && !found; ++it)
-    found = (*it)->filename == filename;
+  for (const auto &ts : menuTimestamps)
+    found = ts->filename == filename;
   if (found)
     return;
 
@@ -627,22 +605,20 @@ void Blackbox::saveMenuFilename(const std::string& filename) {
   if (stat(filename.c_str(), &buf) != 0)
     return; // file doesn't exist
 
-  MenuTimestamp *ts = new MenuTimestamp;
+  auto ts = std::make_unique<MenuTimestamp>();
   ts->filename = filename;
   ts->timestamp = buf.st_ctime;
-  menuTimestamps.push_back(ts);
+  menuTimestamps.push_back(std::move(ts));
 }
 
 
 void Blackbox::checkMenu(void) {
   bool reread = false;
-  MenuTimestampList::iterator it = menuTimestamps.begin();
-  for(; it != menuTimestamps.end(); ++it) {
-    MenuTimestamp *tmp = *it;
+  for (const auto &ts : menuTimestamps) {
     struct stat buf;
 
-    if (! stat(tmp->filename.c_str(), &buf)) {
-      if (tmp->timestamp != buf.st_ctime)
+    if (! stat(ts->filename.c_str(), &buf)) {
+      if (ts->timestamp != buf.st_ctime)
         reread = true;
     } else {
       reread = true;
@@ -655,10 +631,8 @@ void Blackbox::checkMenu(void) {
 
 
 void Blackbox::rereadMenu(void) {
-  std::for_each(menuTimestamps.begin(), menuTimestamps.end(),
-                bt::PointerAssassin());
   menuTimestamps.clear();
 
-  std::for_each(screen_list, screen_list + screen_list_count,
-                std::mem_fn(&BScreen::rereadMenu));
+  for (auto &screen : screen_list)
+    screen->rereadMenu();
 }

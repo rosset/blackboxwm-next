@@ -32,9 +32,9 @@
 
 class Blackbox;
 
-enum FocusModel {
-  SloppyFocusModel,
-  ClickToFocusModel
+enum class FocusModel {
+  Sloppy,
+  ClickToFocus
 };
 
 enum WindowPlacementPolicy {

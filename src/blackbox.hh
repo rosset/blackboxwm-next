@@ -35,6 +35,8 @@ extern "C" {
 #include "BlackboxResource.hh"
 
 #include <list>
+#include <memory>
+#include <vector>
 
 // forward declarations
 class BlackboxWindow;
@@ -57,8 +59,7 @@ private:
 
   BlackboxResource _resource;
 
-  BScreen** screen_list;
-  size_t screen_list_count;
+  std::vector<std::unique_ptr<BScreen>> screen_list;
   BScreen *active_screen;
 
   typedef std::map<Window, BlackboxWindow*> WindowLookup;
@@ -69,13 +70,13 @@ private:
   typedef GroupLookup::value_type GroupLookupPair;
   GroupLookup groupSearchList;
 
-  bt::EWMH* _ewmh;
+  std::unique_ptr<bt::EWMH> _ewmh;
 
   BlackboxWindow *focused_window;
 
-  bt::Timer *timer;
+  std::unique_ptr<bt::Timer> timer;
 
-  typedef std::list<MenuTimestamp*> MenuTimestampList;
+  typedef std::list<std::unique_ptr<MenuTimestamp>> MenuTimestampList;
   MenuTimestampList menuTimestamps;
 
   char **argv;
@@ -124,7 +125,7 @@ public:
   void setActiveScreen(BScreen *screen);
 
   inline unsigned int screenCount(void) const
-  { return screen_list_count; }
+  { return screen_list.size(); }
   BScreen* screenNumber(unsigned int n);
 
   // window functions

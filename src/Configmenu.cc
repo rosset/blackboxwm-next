@@ -242,13 +242,13 @@ ConfigFocusmenu::ConfigFocusmenu(bt::Application &app, unsigned int screen,
 void ConfigFocusmenu::refresh(void) {
   const BlackboxResource &res = _bscreen->blackbox()->resource();
 
-  setItemChecked(ClickToFocus, res.focusModel() == ClickToFocusModel);
-  setItemChecked(SloppyFocus, res.focusModel() == SloppyFocusModel);
+  setItemChecked(ClickToFocus, res.focusModel() == FocusModel::ClickToFocus);
+  setItemChecked(SloppyFocus, res.focusModel() == FocusModel::Sloppy);
 
-  setItemEnabled(AutoRaise, res.focusModel() == SloppyFocusModel);
+  setItemEnabled(AutoRaise, res.focusModel() == FocusModel::Sloppy);
   setItemChecked(AutoRaise, res.autoRaise());
 
-  setItemEnabled(ClickRaise, res.focusModel() == SloppyFocusModel);
+  setItemEnabled(ClickRaise, res.focusModel() == FocusModel::Sloppy);
   setItemChecked(ClickRaise, res.clickRaise());
 }
 
@@ -257,11 +257,11 @@ void ConfigFocusmenu::itemClicked(unsigned int id, unsigned int) {
   BlackboxResource &res = _bscreen->blackbox()->resource();
   switch (id) {
   case ClickToFocus:
-    _bscreen->toggleFocusModel(ClickToFocusModel);
+    _bscreen->toggleFocusModel(FocusModel::ClickToFocus);
     break;
 
   case SloppyFocus:
-    _bscreen->toggleFocusModel(SloppyFocusModel);
+    _bscreen->toggleFocusModel(FocusModel::Sloppy);
     break;
 
   case AutoRaise: // auto raise with sloppy focus
@@ -271,7 +271,7 @@ void ConfigFocusmenu::itemClicked(unsigned int id, unsigned int) {
   case ClickRaise: // click raise with sloppy focus
     res.setClickRaise(!res.clickRaise());
     // make sure the appropriate mouse buttons are grabbed on the windows
-    _bscreen->toggleFocusModel(SloppyFocusModel);
+    _bscreen->toggleFocusModel(FocusModel::Sloppy);
     break;
 
   default: return;
