@@ -188,9 +188,6 @@ BScreen::BScreen(Blackbox *bb, unsigned int scrn) :
 
   cascade_x = cascade_y = ~0;
 
-  _rootmenu = 0;
-  _windowmenu = 0;
-
   XDefineCursor(_blackbox->XDisplay(), screen_info.rootWindow(),
                 _blackbox->resource().cursors().pointer);
 
@@ -217,38 +214,35 @@ BScreen::BScreen(Blackbox *bb, unsigned int scrn) :
   XSelectInput(_blackbox->XDisplay(), no_focus_window, NoEventMask);
   XMapWindow(_blackbox->XDisplay(), no_focus_window);
 
-  _iconmenu =
-    new Iconmenu(*_blackbox, screen_info.screenNumber(), this);
-  _slitmenu =
-    new Slitmenu(*_blackbox, screen_info.screenNumber(), this);
-  _toolbarmenu =
-    new Toolbarmenu(*_blackbox, screen_info.screenNumber(), this);
-  _workspacemenu =
-    new Workspacemenu(*_blackbox, screen_info.screenNumber(), this);
+  _iconmenu.reset(
+    new Iconmenu(*_blackbox, screen_info.screenNumber(), this));
+  _slitmenu.reset(
+    new Slitmenu(*_blackbox, screen_info.screenNumber(), this));
+  _toolbarmenu.reset(
+    new Toolbarmenu(*_blackbox, screen_info.screenNumber(), this));
+  _workspacemenu.reset(
+    new Workspacemenu(*_blackbox, screen_info.screenNumber(), this));
 
-  configmenu =
-    new Configmenu(*_blackbox, screen_info.screenNumber(), this);
+  configmenu.reset(
+    new Configmenu(*_blackbox, screen_info.screenNumber(), this));
 
   if (_resource.workspaceCount() == 0) // there is always 1 workspace
     _resource.setWorkspaceCount(1);
 
-  _workspacemenu->insertIconMenu(_iconmenu);
+  _workspacemenu->insertIconMenu(_iconmenu.get());
   for (unsigned int i = 0; i < _resource.workspaceCount(); ++i) {
-    Workspace *wkspc = new Workspace(this, i);
-    workspacesList.push_back(wkspc);
-    _workspacemenu->insertWorkspace(wkspc);
+    workspacesList.push_back(std::make_unique<Workspace>(this, i));
+    _workspacemenu->insertWorkspace(workspacesList.back().get());
   }
 
   current_workspace = workspacesList.front()->id();
   _workspacemenu->setWorkspaceChecked(current_workspace, true);
 
   // the Slit will be created on demand
-  _slit = 0;
 
-  _toolbar = 0;
   if (_resource.toolbarOptions().enabled) {
-    _toolbar = new Toolbar(this);
-    _stackingList.insert(_toolbar);
+    _toolbar.reset(new Toolbar(this));
+    _stackingList.insert(_toolbar.get());
   }
 
   InitMenu();
@@ -444,20 +438,6 @@ BScreen::~BScreen(void) {
   if (empty_window != None)
     XDestroyWindow(_blackbox->XDisplay(), empty_window);
 
-  std::for_each(workspacesList.begin(), workspacesList.end(),
-                bt::PointerAssassin());
-
-  delete _rootmenu;
-  delete configmenu;
-
-  delete _workspacemenu;
-  delete _iconmenu;
-
-  delete _windowmenu;
-
-  delete _slit;
-  delete _toolbar;
-
   _blackbox->ewmh().removeProperty(screen_info.rootWindow(),
                                    _blackbox->ewmh().supportingWMCheck());
   _blackbox->ewmh().removeProperty(screen_info.rootWindow(),
@@ -524,12 +504,8 @@ void BScreen::reconfigure(void) {
   if (_toolbar) _toolbar->reconfigure();
   if (_slit) _slit->reconfigure();
 
-  {
-    BlackboxWindowList::iterator it = windowList.begin(),
-                                end = windowList.end();
-    for (; it != end; ++it)
-      if (*it) (*it)->reconfigure();
-  }
+  for (auto &win : windowList)
+    win->reconfigure();
 
   InitMenu();
 
@@ -539,12 +515,8 @@ void BScreen::reconfigure(void) {
   if (_windowmenu)
     _windowmenu->reconfigure();
 
-  {
-    WorkspaceList::iterator it = workspacesList.begin(),
-                           end = workspacesList.end();
-    for (; it != end; ++it)
-      (*it)->menu()->reconfigure();
-  }
+  for (auto &wkspc : workspacesList)
+    wkspc->menu()->reconfigure();
 }
 
 
@@ -563,9 +535,8 @@ void BScreen::LoadStyle(void) {
 
 
 void BScreen::addWorkspace(void) {
-  Workspace *wkspc = new Workspace(this, workspacesList.size());
-  workspacesList.push_back(wkspc);
-  _workspacemenu->insertWorkspace(wkspc);
+  workspacesList.push_back(std::make_unique<Workspace>(this, workspacesList.size()));
+  _workspacemenu->insertWorkspace(workspacesList.back().get());
 
   _blackbox->ewmh().setNumberOfDesktops(screen_info.rootWindow(),
                                          workspacesList.size());
@@ -577,12 +548,9 @@ void BScreen::removeLastWorkspace(void) {
   if (workspacesList.size() == 1)
     return;
 
-  Workspace *workspace = workspacesList.back();
+  Workspace *workspace = workspacesList.back().get();
 
-  BlackboxWindowList::iterator it = windowList.begin();
-  const BlackboxWindowList::iterator end = windowList.end();
-  for (; it != end; ++it) {
-    BlackboxWindow * const win = *it;
+  for (auto &win : windowList) {
     if (win->workspace() == workspace->id())
       win->setWorkspace(workspace->id() - 1);
   }
@@ -592,7 +560,6 @@ void BScreen::removeLastWorkspace(void) {
 
   _workspacemenu->removeWorkspace(workspace->id());
   workspacesList.pop_back();
-  delete workspace;
 
   _blackbox->ewmh().setNumberOfDesktops(screen_info.rootWindow(),
                                          workspacesList.size());
@@ -747,10 +714,10 @@ void BScreen::manageWindow(Window w) {
     return;
   }
 
-  (void) new BlackboxWindow(_blackbox, w, this);
+  auto win_ptr = std::make_unique<BlackboxWindow>(_blackbox, w, this);
+  BlackboxWindow *win = win_ptr.get();
   // verify that we have managed the window
-  BlackboxWindow *win = _blackbox->findWindow(w);
-  if (! win) return;
+  if (_blackbox->findWindow(w) != win) return;
 
   if (win->workspace() >= workspaceCount() &&
       win->workspace() != bt::BSENTINEL)
@@ -767,7 +734,7 @@ void BScreen::manageWindow(Window w) {
   if (!_blackbox->startingUp())
     placeWindow(win);
 
-  windowList.push_back(win);
+  windowList.push_back(std::move(win_ptr));
 
   // insert window at the top of the stack
   (void) _stackingList.insert(win);
@@ -826,13 +793,13 @@ void BScreen::unmanageWindow(BlackboxWindow *win) {
     }
   }
 
-  windowList.remove(win);
+  windowList.remove_if([win](const std::unique_ptr<BlackboxWindow> &w) {
+    return w.get() == win;
+  });
   _stackingList.remove(win);
 
   if (_windowmenu && _windowmenu->window() == win)
     _windowmenu->hide();
-
-  delete win;
 }
 
 
@@ -1373,30 +1340,32 @@ void BScreen::propagateWindowName(const BlackboxWindow * const win) {
 
 void BScreen::nextFocus(void) {
   BlackboxWindow *focused = _blackbox->focusedWindow(),
-                    *next = 0;
-  BlackboxWindowList::iterator it, end = windowList.end();
+                    *next = nullptr;
 
   if (focused && focused->workspace() == current_workspace &&
       focused->screen()->screen_info.screenNumber() ==
       screen_info.screenNumber()) {
-    it = std::find(windowList.begin(), end, focused);
-    assert(it != end);
-    for (; it != end; ++it) {
-      next = *it;
-      if (next && next != focused && next->workspace() == current_workspace &&
+    auto it = std::find_if(windowList.begin(), windowList.end(),
+                           [focused](const std::unique_ptr<BlackboxWindow> &w) {
+                             return w.get() == focused;
+                           });
+    assert(it != windowList.end());
+    for (; it != windowList.end(); ++it) {
+      next = it->get();
+      if (next != focused && next->workspace() == current_workspace &&
           next->setInputFocus()) {
         // we found our new focus target
         next->setInputFocus();
         raiseWindow(next);
         break;
       }
-      next = 0;
+      next = nullptr;
     }
   }
   if (!next) {
-    for (it = windowList.begin(); it != end; ++it) {
-      next = *it;
-      if (next && next->workspace() == current_workspace &&
+    for (auto it = windowList.begin(); it != windowList.end(); ++it) {
+      next = it->get();
+      if (next->workspace() == current_workspace &&
           next->setInputFocus()) {
         // we found our new focus target
         raiseWindow(next);
@@ -1409,30 +1378,32 @@ void BScreen::nextFocus(void) {
 
 void BScreen::prevFocus(void) {
   BlackboxWindow *focused = _blackbox->focusedWindow(),
-                    *next = 0;
-  BlackboxWindowList::reverse_iterator it, end = windowList.rend();
+                    *next = nullptr;
 
   if (focused && focused->workspace() == current_workspace &&
       focused->screen()->screen_info.screenNumber() ==
       screen_info.screenNumber()) {
-    it = std::find(windowList.rbegin(), end, focused);
-    assert(it != end);
-    for (; it != end; ++it) {
-      next = *it;
-      if (next && next != focused && next->workspace() == current_workspace &&
+    auto it = std::find_if(windowList.rbegin(), windowList.rend(),
+                           [focused](const std::unique_ptr<BlackboxWindow> &w) {
+                             return w.get() == focused;
+                           });
+    assert(it != windowList.rend());
+    for (; it != windowList.rend(); ++it) {
+      next = it->get();
+      if (next != focused && next->workspace() == current_workspace &&
           next->setInputFocus()) {
         // we found our new focus target
         next->setInputFocus();
         raiseWindow(next);
         break;
       }
-      next = 0;
+      next = nullptr;
     }
   }
   if (!next) {
-    for (it = windowList.rbegin(); it != end; ++it) {
-      next = *it;
-      if (next && next->workspace() == current_workspace &&
+    for (auto it = windowList.rbegin(); it != windowList.rend(); ++it) {
+      next = it->get();
+      if (next->workspace() == current_workspace &&
           next->setInputFocus()) {
         // we found our new focus target
         raiseWindow(next);
@@ -1456,7 +1427,7 @@ void BScreen::InitMenu(void) {
   if (_rootmenu) {
     _rootmenu->clear();
   } else {
-    _rootmenu = new Rootmenu(*_blackbox, screen_info.screenNumber(), this);
+    _rootmenu.reset(new Rootmenu(*_blackbox, screen_info.screenNumber(), this));
     _rootmenu->showTitle();
   }
   bool defaultMenu = True;
@@ -1509,7 +1480,7 @@ void BScreen::InitMenu(void) {
             }
             *p = '\0';
             _rootmenu->setTitle(bt::toUnicode(b));
-            defaultMenu = parseMenuFile(menu_file, _rootmenu);
+            defaultMenu = parseMenuFile(menu_file, _rootmenu.get());
             break;
           }
         }
@@ -1671,7 +1642,7 @@ bool BScreen::parseMenuFile(FILE *file, Rootmenu *menu) {
         continue;
       }
 
-      menu->insertItem(bt::toUnicode(label), configmenu);
+      menu->insertItem(bt::toUnicode(label), configmenu.get());
       break;
 
     case 740: { // include
@@ -1851,7 +1822,7 @@ bool BScreen::parseMenuFile(FILE *file, Rootmenu *menu) {
         continue;
       }
 
-      menu->insertItem(bt::toUnicode(label), _workspacemenu);
+      menu->insertItem(bt::toUnicode(label), _workspacemenu.get());
       break;
     }
     } // switch
@@ -1879,7 +1850,7 @@ void BScreen::shutdown(void) {
   }
 
   while(! windowList.empty())
-    unmanageWindow(windowList.back());
+    unmanageWindow(windowList.back().get());
 
   if (!stack.empty())
     XRestackWindows(_blackbox->XDisplay(), &stack[0], stack.size());
@@ -1939,13 +1910,15 @@ void BScreen::hideGeometry(void) {
 
 
 void BScreen::addStrut(bt::EWMH::Strut *strut) {
-  strutList.push_back(strut);
+  strutList.push_back(std::unique_ptr<bt::EWMH::Strut>(strut));
   updateAvailableArea();
 }
 
 
 void BScreen::removeStrut(bt::EWMH::Strut *strut) {
-  strutList.remove(strut);
+  strutList.remove_if([strut](const std::unique_ptr<bt::EWMH::Strut> &s) {
+    return s.get() == strut;
+  });
   updateAvailableArea();
 }
 
@@ -1972,10 +1945,8 @@ void BScreen::updateAvailableArea(void) {
    */
   bt::EWMH::Strut current;
 
-  StrutList::const_iterator sit = strutList.begin(), send = strutList.end();
-
-  for(; sit != send; ++sit) {
-    const bt::EWMH::Strut* const strut = *sit;
+  for (const auto &sptr : strutList) {
+    const bt::EWMH::Strut* const strut = sptr.get();
     if (strut->left > current.left)
       current.left = strut->left;
     if (strut->top > current.top)
@@ -1992,10 +1963,8 @@ void BScreen::updateAvailableArea(void) {
 
   if (new_area != usableArea) {
     usableArea = new_area;
-    BlackboxWindowList::iterator wit = windowList.begin(),
-                                wend = windowList.end();
-    for (; wit != wend; ++wit)
-      if ((*wit)->isMaximized()) (*wit)->reMaximize();
+    for (auto &win : windowList)
+      if (win->isMaximized()) win->reMaximize();
 
     updateWorkareaHint();
   }
@@ -2004,9 +1973,9 @@ void BScreen::updateAvailableArea(void) {
 
 Workspace* BScreen::findWorkspace(unsigned int index) const {
   if (index == bt::BSENTINEL)
-    return 0;
+    return nullptr;
   assert(index < workspacesList.size());
-  return workspacesList[index];
+  return workspacesList[index].get();
 }
 
 
@@ -2080,20 +2049,19 @@ void BScreen::unmapNotifyEvent(const XUnmapEvent * const event) {
 
 
 void BScreen::toggleFocusModel(FocusModel model) {
-  std::for_each(windowList.begin(), windowList.end(),
-                std::mem_fn(&BlackboxWindow::ungrabButtons));
+  for (auto &win : windowList)
+    win->ungrabButtons();
 
   _blackbox->resource().setFocusModel(model);
 
-  std::for_each(windowList.begin(), windowList.end(),
-                std::mem_fn(&BlackboxWindow::grabButtons));
+  for (auto &win : windowList)
+    win->grabButtons();
 }
 
 
 void BScreen::updateWorkareaHint(void) const {
-  unsigned long *workarea, *tmp;
-
-  tmp = workarea = new unsigned long[workspaceCount() * 4];
+  std::vector<unsigned long> workarea(workspaceCount() * 4);
+  unsigned long *tmp = workarea.data();
 
   for (unsigned int i = 0; i < workspaceCount(); ++i) {
     tmp[0] = usableArea.x();
@@ -2104,18 +2072,14 @@ void BScreen::updateWorkareaHint(void) const {
   }
 
   _blackbox->ewmh().setWorkarea(screen_info.rootWindow(),
-                                 workarea, workspaceCount());
-
-  delete [] workarea;
+                                 workarea.data(), workspaceCount());
 }
 
 
 void BScreen::updateDesktopNamesHint(void) const {
   std::vector<bt::ustring> names;
-  WorkspaceList::const_iterator it = workspacesList.begin();
-  const WorkspaceList::const_iterator end = workspacesList.end();
-  for (; it != end; ++it)
-    names.push_back((*it)->name());
+  for (const auto &wkspc : workspacesList)
+    names.push_back(wkspc->name());
   _blackbox->ewmh().setDesktopNames(screen_info.rootWindow(), names);
 }
 
@@ -2130,7 +2094,9 @@ void BScreen::updateClientListHint(void) const {
   bt::EWMH::WindowList clientList(windowList.size());
 
   std::transform(windowList.begin(), windowList.end(), clientList.begin(),
-                 std::mem_fn(&BlackboxWindow::clientWindow));
+                 [](const std::unique_ptr<BlackboxWindow> &w) {
+                   return w->clientWindow();
+                 });
 
   _blackbox->ewmh().setClientList(screen_info.rootWindow(), clientList);
 }
@@ -2163,14 +2129,13 @@ void BScreen::readDesktopNames(void) {
   if(! _blackbox->ewmh().readDesktopNames(screen_info.rootWindow(), names))
     return;
 
-  std::vector<bt::ustring>::const_iterator it = names.begin();
-  const std::vector<bt::ustring>::const_iterator end = names.end();
-  WorkspaceList::iterator wit = workspacesList.begin();
-  const WorkspaceList::iterator wend = workspacesList.end();
-
-  for (; wit != wend && it != end; ++wit, ++it) {
-    if ((*wit)->name() != *it)
-      (*wit)->setName(*it);
+  auto wit = workspacesList.begin();
+  for (const auto &name : names) {
+    if (wit == workspacesList.end())
+      break;
+    if ((*wit)->name() != name)
+      (*wit)->setName(name);
+    ++wit;
   }
 
   if (names.size() < workspacesList.size())
@@ -2552,46 +2517,44 @@ bool BScreen::smartPlacement(unsigned int workspace, bt::Rect& rect,
 
 
 void BScreen::createSlit(void) {
-  assert(_slit == 0);
+  assert(!_slit);
 
-  _slit = new Slit(this);
-  _stackingList.insert(_slit);
+  _slit.reset(new Slit(this));
+  _stackingList.insert(_slit.get());
   restackWindows();
 }
 
 
 void BScreen::destroySlit(void) {
-  assert(_slit != 0);
+  assert(_slit);
 
-  _stackingList.remove(_slit);
-  delete _slit;
-  _slit = 0;
+  _stackingList.remove(_slit.get());
+  _slit.reset();
 }
 
 
 void BScreen::createToolbar(void) {
-  assert(_toolbar == 0);
+  assert(!_toolbar);
 
-  _toolbar = new Toolbar(this);
-  _stackingList.insert(_toolbar);
+  _toolbar.reset(new Toolbar(this));
+  _stackingList.insert(_toolbar.get());
   restackWindows();
 }
 
 
 void BScreen::destroyToolbar(void) {
-  assert(_toolbar != 0);
+  assert(_toolbar);
 
-  _stackingList.remove(_toolbar);
-  delete _toolbar;
-  _toolbar = 0;
+  _stackingList.remove(_toolbar.get());
+  _toolbar.reset();
 }
 
 
 Windowmenu *BScreen::windowmenu(BlackboxWindow *win) {
   if (!_windowmenu)
-    _windowmenu = new Windowmenu(*_blackbox, screen_info.screenNumber());
+    _windowmenu.reset(new Windowmenu(*_blackbox, screen_info.screenNumber()));
   _windowmenu->setWindow(win);
-  return _windowmenu;
+  return _windowmenu.get();
 }
 
 

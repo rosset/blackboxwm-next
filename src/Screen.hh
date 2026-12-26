@@ -35,6 +35,7 @@
 #include <cstdio>
 
 #include <list>
+#include <memory>
 #include <vector>
 
 // forward declarations
@@ -69,28 +70,29 @@ private:
 
   const bt::ScreenInfo& screen_info;
   Blackbox *_blackbox;
-  Configmenu *configmenu;
-  Iconmenu *_iconmenu;
-  Rootmenu *_rootmenu;
-  Slitmenu *_slitmenu;
-  Toolbarmenu *_toolbarmenu;
-  Windowmenu *_windowmenu;
-  Workspacemenu *_workspacemenu;
+  std::unique_ptr<Configmenu> configmenu;
+  std::unique_ptr<Iconmenu> _iconmenu;
+  std::unique_ptr<Rootmenu> _rootmenu;
+  std::unique_ptr<Slitmenu> _slitmenu;
+  std::unique_ptr<Toolbarmenu> _toolbarmenu;
+  std::unique_ptr<Windowmenu> _windowmenu;
+  std::unique_ptr<Workspacemenu> _workspacemenu;
 
-  BlackboxWindowList windowList;
+  typedef std::list<std::unique_ptr<BlackboxWindow>> WindowList;
+  WindowList windowList;
   StackingList _stackingList;
   unsigned int current_workspace;
 
-  Slit *_slit;
-  Toolbar *_toolbar;
+  std::unique_ptr<Slit> _slit;
+  std::unique_ptr<Toolbar> _toolbar;
 
   unsigned int geom_w, geom_h;
 
   bt::Rect usableArea;
 
-  typedef std::list<bt::EWMH::Strut*> StrutList;
+  typedef std::list<std::unique_ptr<bt::EWMH::Strut>> StrutList;
   StrutList strutList;
-  typedef std::vector<Workspace*> WorkspaceList;
+  typedef std::vector<std::unique_ptr<Workspace>> WorkspaceList;
   WorkspaceList workspacesList;
 
   ScreenResource& _resource;
@@ -147,25 +149,25 @@ public:
   { return _blackbox; }
 
   inline Rootmenu *rootmenu(void) const
-  { return _rootmenu; }
+  { return _rootmenu.get(); }
   inline Workspacemenu *workspacemenu(void) const
-  { return _workspacemenu; }
+  { return _workspacemenu.get(); }
   inline Iconmenu *iconmenu(void) const
-  { return _iconmenu; }
+  { return _iconmenu.get(); }
   inline Slitmenu *slitmenu(void) const
-  { return _slitmenu; }
+  { return _slitmenu.get(); }
   inline Toolbarmenu *toolbarmenu(void) const
-  { return _toolbarmenu; }
+  { return _toolbarmenu.get(); }
 
   Windowmenu *windowmenu(BlackboxWindow *win);
 
   inline Slit *slit(void) const
-  { return _slit; }
+  { return _slit.get(); }
   void createSlit(void);
   void destroySlit(void);
 
   inline Toolbar *toolbar(void) const
-  { return _toolbar; }
+  { return _toolbar.get(); }
   void createToolbar(void);
   void destroyToolbar(void);
 

@@ -30,6 +30,8 @@
 
 #include <EWMH.hh>
 
+#include <memory>
+
 
 enum class WindowType {
   Normal,
@@ -138,7 +140,7 @@ class BlackboxWindow : public StackEntity, public bt::TimeoutHandler,
                        public bt::EventHandler, public bt::NoCopy {
   Blackbox *blackbox;
   BScreen *_screen;
-  bt::Timer *timer;
+  std::unique_ptr<bt::Timer> timer;
 
   Time lastButtonPressTime;  // used for double clicks, when were we clicked
 
@@ -167,7 +169,7 @@ class BlackboxWindow : public StackEntity, public bt::TimeoutHandler,
 
     unsigned long current_state;
 
-    bt::EWMH::Strut *strut;
+    std::unique_ptr<bt::EWMH::Strut> strut;
 
     unsigned short functions;
     unsigned char decorations;

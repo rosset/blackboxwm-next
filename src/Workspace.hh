@@ -28,6 +28,8 @@
 #include <Unicode.hh>
 #include <Util.hh>
 
+#include <memory>
+
 // forward declarations
 class BlackboxWindow;
 class BScreen;
@@ -41,7 +43,7 @@ public:
   { return _screen; }
 
   inline Clientmenu *menu(void) const
-  { return clientmenu; }
+  { return clientmenu.get(); }
 
   inline unsigned int id(void) const
   { return _id; }
@@ -61,7 +63,7 @@ public:
 
 private:
   BScreen *_screen;
-  Clientmenu *clientmenu;
+  std::unique_ptr<Clientmenu> clientmenu;
   unsigned int _id;
   BlackboxWindow *focused_window;
 };

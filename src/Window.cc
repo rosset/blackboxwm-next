@@ -1000,7 +1000,6 @@ BlackboxWindow::BlackboxWindow(Blackbox *b, Window w, BScreen *s) {
     if timer is zero in the destructor, and assume that the window is not
     fully constructed if timer is zero...
   */
-  timer = (bt::Timer*) 0;
   blackbox = b;
   client.window = w;
   _screen = s;
@@ -1053,7 +1052,6 @@ BlackboxWindow::BlackboxWindow(Blackbox *b, Window w, BScreen *s) {
 
   client.colormap = wattrib.colormap;
   window_number = bt::BSENTINEL;
-  client.strut = 0;
   /*
     set the initial size and location of client window (relative to the
     _root window_). This position is the reference point used with the
@@ -1071,7 +1069,7 @@ BlackboxWindow::BlackboxWindow(Blackbox *b, Window w, BScreen *s) {
   frame.ulabel = frame.flabel = frame.ubutton = frame.fbutton = None;
   frame.pbutton = frame.ugrip = frame.fgrip = None;
 
-  timer = new bt::Timer(blackbox, this);
+  timer.reset(new bt::Timer(blackbox, this));
   timer->setTimeout(blackbox->resource().autoRaiseDelay());
 
   client.title = ::readWMName(blackbox, client.window);
@@ -1160,18 +1158,17 @@ BlackboxWindow::BlackboxWindow(Blackbox *b, Window w, BScreen *s) {
 
   bt::EWMH::StrutPartial partial;
   if (blackbox->ewmh().readWMStrutPartial(client.window, &partial)) {
-    client.strut = new bt::EWMH::Strut;
+    client.strut = std::make_unique<bt::EWMH::Strut>();
     client.strut->left = partial.left;
     client.strut->right = partial.right;
     client.strut->top = partial.top;
     client.strut->bottom = partial.bottom;
-    _screen->addStrut(client.strut);
+    _screen->addStrut(client.strut.get());
   } else {
     bt::EWMH::Strut strut;
     if (blackbox->ewmh().readWMStrut(client.window, &strut)) {
-      client.strut = new bt::EWMH::Strut;
-      *client.strut = strut;
-      _screen->addStrut(client.strut);
+      client.strut = std::make_unique<bt::EWMH::Strut>(strut);
+      _screen->addStrut(client.strut.get());
     }
   }
 
@@ -1298,12 +1295,9 @@ BlackboxWindow::~BlackboxWindow(void) {
     XUngrabPointer(blackbox->XDisplay(), blackbox->XTime());
   }
 
-  delete timer;
-
   if (client.strut) {
-    _screen->removeStrut(client.strut);
-    delete client.strut;
-    client.strut = 0;
+    _screen->removeStrut(client.strut.get());
+    client.strut.reset();
   }
 
   BWindowGroup *group = findWindowGroup();
@@ -3477,23 +3471,22 @@ void BlackboxWindow::propertyNotifyEvent(const XPropertyEvent * const event) {
       reconfigure();
     } else if (event->atom == blackbox->ewmh().wmStrut()) {
       if (! client.strut) {
-        client.strut = new bt::EWMH::Strut;
-        _screen->addStrut(client.strut);
+        client.strut = std::make_unique<bt::EWMH::Strut>();
+        _screen->addStrut(client.strut.get());
       }
 
-      blackbox->ewmh().readWMStrut(client.window, client.strut);
+      blackbox->ewmh().readWMStrut(client.window, client.strut.get());
       if (client.strut->left || client.strut->right ||
           client.strut->top || client.strut->bottom) {
         _screen->updateStrut();
       } else {
-        _screen->removeStrut(client.strut);
-        delete client.strut;
-        client.strut = 0;
+        _screen->removeStrut(client.strut.get());
+        client.strut.reset();
       }
     } else if (event->atom == blackbox->ewmh().wmStrutPartial()) {
       if (! client.strut) {
-        client.strut = new bt::EWMH::Strut;
-        _screen->addStrut(client.strut);
+        client.strut = std::make_unique<bt::EWMH::Strut>();
+        _screen->addStrut(client.strut.get());
       }
 
       bt::EWMH::StrutPartial partial;
@@ -3506,9 +3499,8 @@ void BlackboxWindow::propertyNotifyEvent(const XPropertyEvent * const event) {
           client.strut->top || client.strut->bottom) {
         _screen->updateStrut();
       } else {
-        _screen->removeStrut(client.strut);
-        delete client.strut;
-        client.strut = 0;
+        _screen->removeStrut(client.strut.get());
+        client.strut.reset();
       }
     }
 

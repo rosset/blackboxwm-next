@@ -38,7 +38,7 @@ Workspace::Workspace(BScreen *scrn, unsigned int i) {
   _screen = scrn;
   _id = i;
 
-  clientmenu = new Clientmenu(*_screen->blackbox(), *_screen, _id);
+  clientmenu.reset(new Clientmenu(*_screen->blackbox(), *_screen, _id));
 
   setName(_screen->resource().workspaceName(i));
 

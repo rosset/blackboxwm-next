@@ -30,6 +30,9 @@
 #include <Timer.hh>
 #include <Util.hh>
 
+#include <memory>
+#include <vector>
+
 class Blackbox;
 
 enum class FocusModel {
@@ -59,7 +62,7 @@ struct Cursors {
 
 class BlackboxResource: public bt::NoCopy {
 private:
-  ScreenResource *screen_resources;
+  std::vector<std::unique_ptr<ScreenResource>> screen_resources;
 
   Cursors _cursors;
 
@@ -93,7 +96,7 @@ public:
   void save(Blackbox& blackbox);
 
   inline ScreenResource &screenResource(unsigned int screen)
-  { return screen_resources[screen]; }
+  { return *screen_resources[screen]; }
 
   inline const Cursors &cursors(void) const
   { return _cursors; }

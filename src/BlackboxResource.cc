@@ -37,18 +37,17 @@
 
 
 BlackboxResource::BlackboxResource(const std::string& rc): rc_file(rc) {
-  screen_resources = 0;
   auto_raise_delay.tv_sec = auto_raise_delay.tv_usec = 0;
 }
 
 
-BlackboxResource::~BlackboxResource(void)
-{ delete [] screen_resources; }
+BlackboxResource::~BlackboxResource(void) = default;
 
 
 void BlackboxResource::load(Blackbox& blackbox) {
-  if (screen_resources == 0) {
-    screen_resources = new ScreenResource[blackbox.screenCount()];
+  if (screen_resources.empty()) {
+    for (unsigned int i = 0; i < blackbox.screenCount(); ++i)
+      screen_resources.push_back(std::make_unique<ScreenResource>());
   }
 
   bt::Resource res(rc_file);
@@ -224,7 +223,7 @@ void BlackboxResource::load(Blackbox& blackbox) {
              0);
 
   for (unsigned int i = 0; i < blackbox.screenCount(); ++i)
-    screen_resources[i].load(res, i);
+    screen_resources[i]->load(res, i);
 }
 
 
@@ -321,7 +320,7 @@ void BlackboxResource::save(Blackbox& blackbox) {
   res.write("session.windowSnapThreshold", window_snap_threshold);
 
   for (unsigned int i = 0; i < blackbox.screenCount(); ++i)
-    screen_resources[i].save(res, blackbox.screenNumber(i));
+    screen_resources[i]->save(res, blackbox.screenNumber(i));
 
   res.save(rc_file);
 }
