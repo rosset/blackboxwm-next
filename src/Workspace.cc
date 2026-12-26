@@ -59,7 +59,12 @@ void Workspace::setName(const bt::ustring &new_name) {
     the_name = new_name;
   } else {
 // TRANS The default name for a workspace with workspace number %u.
-    the_name = bt::toUnicode(std::format(gettext("Workspace %u"), _id + 1));
+    // std::format()'s format-string parameter is consteval (GCC 16+),
+    // and P2510 runtime string::format() is not available in libc++ yet;
+    // gettext() keeps the printf-style format, so use snprintf.
+    char default_name[80];
+    snprintf(default_name, sizeof(default_name), gettext("Workspace %u"), _id + 1);
+    the_name = bt::toUnicode(default_name);
   }
 
   _screen->resource().setWorkspaceName(_id, the_name);
