@@ -41,6 +41,25 @@ AC_PROG_EGREP
 AC_PROG_CC
 AC_PROG_CPP
 AC_PROG_CXX
+
+# Select -std=c++23 (falling back to -std=gnu++23 for compilers that only
+# know the GNU dialect) and require it; fail loudly on ancient compilers
+# rather than silently building as C++98.
+AC_LANG_PUSH([C++])
+ax_cxx23_std=
+for ax_cxx_std in c++23 gnu++23; do
+  save_CXXFLAGS="$CXXFLAGS"
+  CXXFLAGS="$CXXFLAGS -std=$ax_cxx_std"
+  AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])],
+    [ax_cxx23_std="$ax_cxx_std"; CXXFLAGS="$save_CXXFLAGS -std=$ax_cxx_std"; break], [])
+  CXXFLAGS="$save_CXXFLAGS"
+done
+AC_LANG_POP([C++])
+AS_IF([test -z "$ax_cxx23_std"],
+  [AC_MSG_ERROR([a C++23 capable compiler is required])])
+AC_MSG_CHECKING([for C++23 mode])
+AC_MSG_RESULT([-std=$ax_cxx23_std])
+
 AC_PROG_INSTALL
 AC_PROG_LN_S
 AC_PROG_MAKE_SET
