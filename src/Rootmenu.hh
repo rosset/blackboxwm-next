@@ -44,7 +44,7 @@ public:
   void clear(void);
 
 protected:
-  void itemClicked(unsigned int id, unsigned int);
+  void itemClicked(unsigned int id, unsigned int) override;
 
 private:
   BScreen *_bscreen;

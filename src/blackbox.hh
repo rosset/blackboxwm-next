@@ -96,12 +96,12 @@ private:
   void updateActiveWindow() const;
 
   // reimplemented virtual functions
-  void shutdown(void);
+  void shutdown(void) override;
 
-  void process_event(XEvent *e);
-  bool process_signal(int sig);
+  void process_event(XEvent *e) override;
+  bool process_signal(int sig) override;
 
-  void timeout(bt::Timer *);
+  void timeout(bt::Timer *) override;
 
 public:
   Blackbox(char **m_argv, int argc, const char *dpy_name, const std::string& rc,

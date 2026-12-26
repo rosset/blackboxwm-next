@@ -35,7 +35,7 @@ public:
   Clientmenu(bt::Application &app, BScreen& screen, unsigned int workspace);
 
 protected:
-  virtual void itemClicked(unsigned int id, unsigned int button);
+  void itemClicked(unsigned int id, unsigned int button) override;
 
 private:
   unsigned int _workspace;
