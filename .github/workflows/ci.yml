@@ -42,10 +42,11 @@ jobs:
       - name: Bootstrap (autogen.sh)
         run: |
           mkdir -p scripts
+          # autopoint generates po/Makefile.in.in during autogen; autogen.sh's
+          # catch-all-rule append runs before that and gets skipped. Create the
+          # file first so autogen.sh sees it and appends the rule.
+          : > po/Makefile.in.in
           ./autogen.sh
-          # autogen.sh appends a catch-all rule to po/Makefile.in.in only when
-          # the file exists; autopoint generates it during autogen, so append now.
-          printf '\n%%:\n\t@:\n\n' >> po/Makefile.in.in
 
       - name: Configure
         run: ${{ matrix.configure }}
