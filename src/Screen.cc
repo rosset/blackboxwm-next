@@ -43,6 +43,7 @@
 #include <PixmapCache.hh>
 #include <Unicode.hh>
 
+#include <algorithm>
 #include <format>
 #include <string>
 
@@ -796,7 +797,7 @@ void BScreen::unmanageWindow(BlackboxWindow *win) {
     }
   }
 
-  windowList.remove_if([win](const std::unique_ptr<BlackboxWindow> &w) {
+  std::erase_if(windowList, [win](const std::unique_ptr<BlackboxWindow> &w) {
     return w.get() == win;
   });
   _stackingList.remove(win);
@@ -924,16 +925,12 @@ void raiseGroup(StackingList &stackingList, BWindowGroup *group) {
         continue;
       }
 
-      const BlackboxWindowList::iterator wend = windows.end();
-      BlackboxWindowList::iterator wit;
-      if ((wit = std::find(windows.begin(), wend, tmp)) == wend)
-          continue;
+      if (! std::erase(windows, tmp))
+        continue;
 
       // found a window in this layer, raise it
       ++it;
       stackingList.raise(tmp);
-      // don't bother looking at this window again
-      windows.erase(wit);
     }
   }
 }
@@ -959,15 +956,10 @@ void raiseTransients(StackingList::iterator top,
     BlackboxWindow *tmp = dynamic_cast<BlackboxWindow *>(*it);
     if (!tmp)
       continue;
-    BlackboxWindowList::iterator wit = transients.begin(),
-                                wend = transients.end();
-    wit = std::find(wit, wend, tmp);
-    if (wit != wend) {
+    if (std::erase(transients, tmp)) {
       // found a transient in this layer, raise it
       ++it;
       stackingList.raise(tmp);
-      // don't bother looking at this window again
-      transients.erase(wit);
     }
   }
 }
@@ -1144,16 +1136,12 @@ void lowerGroup(StackingList &stackingList, BWindowGroup *group) {
         continue;
       }
 
-      const BlackboxWindowList::iterator wend = windows.end();
-      BlackboxWindowList::iterator wit;
-      if ((wit = std::find(windows.begin(), wend, tmp)) == wend)
-          continue;
+      if (! std::erase(windows, tmp))
+        continue;
 
       // found a window in this layer, lower it
       --it;
       (void) stackingList.lower(tmp);
-      // don't bother looking at this window again
-      windows.erase(wit);
     }
   }
 }
@@ -1172,16 +1160,12 @@ static void lowerTransients(StackingList::iterator it,
     if (!tmp)
       continue;
 
-    const BlackboxWindowList::iterator wend = transients.end();
-    BlackboxWindowList::iterator wit;
-    if ((wit = std::find(transients.begin(), wend, tmp)) == wend)
+    if (! std::erase(transients, tmp))
       continue;
 
     // found a transient in this layer, lower it
     --it;
     stackingList.lower(tmp);
-    // don't bother looking at this window again
-    transients.erase(wit);
   }
 }
 
@@ -1919,7 +1903,7 @@ void BScreen::addStrut(bt::EWMH::Strut *strut) {
 
 
 void BScreen::removeStrut(bt::EWMH::Strut *strut) {
-  strutList.remove_if([strut](const std::unique_ptr<bt::EWMH::Strut> &s) {
+  std::erase_if(strutList, [strut](const std::unique_ptr<bt::EWMH::Strut> &s) {
     return s.get() == strut;
   });
   updateAvailableArea();

@@ -130,8 +130,7 @@ namespace bt {
     { }
 
     inline void release(const _Tp& value) {
-      _Base::c.erase(std::remove(_Base::c.begin(), _Base::c.end(), value),
-                     _Base::c.end());
+      std::erase(_Base::c, value);
       // after removing the item we need to make the heap again
       std::make_heap(_Base::c.begin(), _Base::c.end(), _Base::comp);
     }

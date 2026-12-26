@@ -160,7 +160,7 @@ void Slit::addClient(Window w) {
 void Slit::removeClient(SlitClient *client, bool remap) {
   blackbox->removeEventHandler(client->client_window);
   blackbox->removeEventHandler(client->icon_window);
-  clientList.remove(client);
+  std::erase(clientList, client);
 
   if (remap) {
     blackbox->XGrabServer();

@@ -43,6 +43,7 @@
 #  include <X11/extensions/shape.h>
 #endif
 
+#include <algorithm>
 #include <assert.h>
 
 /*
@@ -2036,7 +2037,7 @@ void BlackboxWindow::addTransient(BlackboxWindow *win)
 
 
 void BlackboxWindow::removeTransient(BlackboxWindow *win)
-{ client.transientList.remove(win); }
+{ std::erase(client.transientList, win); }
 
 
 BlackboxWindow *BlackboxWindow::findTransientFor(void) const {
