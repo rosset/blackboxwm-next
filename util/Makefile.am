@@ -23,6 +23,7 @@
 
 AM_CPPFLAGS		= -include config.h \
 			  -I$(top_srcdir) -I$(top_srcdir)/lib \
+			  $(X11_CFLAGS) $(XFT_CFLAGS) \
 			  -DLOCDIR=\"$(LOCDIR)\"
 
 dist_bin_SCRIPTS	= bsetbg

@@ -57,7 +57,8 @@ bt::timeval &bt::timeval::operator=(const ::timeval &t)
 
 
 bt::timeval::operator ::timeval() const {
-  ::timeval ret = { tv_sec, tv_usec };
+  ::timeval ret = { static_cast<decltype(ret.tv_sec)>(tv_sec),
+                    static_cast<decltype(ret.tv_usec)>(tv_usec) };
   return ret;
 }
 
