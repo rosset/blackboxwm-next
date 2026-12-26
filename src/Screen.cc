@@ -717,7 +717,9 @@ void BScreen::manageWindow(Window w) {
     return;
   }
 
-  auto win_ptr = std::make_unique<BlackboxWindow>(_blackbox, w, this);
+  auto win_ptr = BlackboxWindow::create(_blackbox, w, this);
+  if (! win_ptr)
+    return;
   BlackboxWindow *win = win_ptr.get();
   // verify that we have managed the window
   if (_blackbox->findWindow(w) != win) return;
@@ -796,10 +798,13 @@ void BScreen::unmanageWindow(BlackboxWindow *win) {
     }
   }
 
+  // Remove from the stacking list BEFORE destroying the window: the
+  // focusFallback() above still reads win->layer(), and destroying first
+  // would leave a dangling pointer that the next unmanageWindow() reads.
+  _stackingList.remove(win);
   windowList.remove_if([win](const std::unique_ptr<BlackboxWindow> &w) {
     return w.get() == win;
   });
-  _stackingList.remove(win);
 
   if (_windowmenu && _windowmenu->window() == win)
     _windowmenu->hide();

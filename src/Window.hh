@@ -293,6 +293,10 @@ class BlackboxWindow : public StackEntity, public bt::TimeoutHandler,
   void showGeometry(const bt::Rect &r) const;
 
 public:
+  // Factory: returns nullptr when the client window cannot be managed
+  // (XGetWindowAttributes failure), instead of the old delete-this-in-ctor
+  // pattern that left a dangling pointer in BScreen::windowList.
+  static std::unique_ptr<BlackboxWindow> create(Blackbox *b, Window w, BScreen *s);
   BlackboxWindow(Blackbox *b, Window w, BScreen *s);
   virtual ~BlackboxWindow(void);
 

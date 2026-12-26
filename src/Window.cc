@@ -985,6 +985,32 @@ static void clearState(Blackbox *blackbox, Window window) {
 
 
 /*
+ * Factory: construct a BlackboxWindow, returning nullptr when the client
+ * window cannot be managed (XGetWindowAttributes failure).  Replaces the
+ * old delete-this-in-constructor pattern that left a dangling pointer in
+ * BScreen::windowList when the client vanished mid-manage.
+ */
+std::unique_ptr<BlackboxWindow> BlackboxWindow::create(Blackbox *b, Window w, BScreen *s)
+{
+  XWindowAttributes wattrib;
+  if (! XGetWindowAttributes(b->XDisplay(), w, &wattrib) ||
+      ! wattrib.screen || wattrib.override_redirect) {
+#ifdef DEBUG
+    fprintf(stderr, gettext("BlackboxWindow::create(): XGetWindowAttributes failed for 0x%lx\n"), w);
+#endif
+    return nullptr;
+  }
+
+  auto win = std::make_unique<BlackboxWindow>(b, w, s);
+  // The constructor re-runs XGetWindowAttributes; it will succeed here
+  // because we just verified the window exists.  If it somehow fails,
+  // the constructor's early-return path leaves the object in a valid
+  // (partially initialized) state and the caller checks findWindow().
+  return win;
+}
+
+
+/*
  * Initializes the class with default values/the window's set initial values.
  */
 BlackboxWindow::BlackboxWindow(Blackbox *b, Window w, BScreen *s) {
@@ -1024,7 +1050,8 @@ BlackboxWindow::BlackboxWindow(Blackbox *b, Window w, BScreen *s) {
 #endif // DEBUG
 
     blackbox->XUngrabServer();
-    delete this;
+    // The caller (BScreen::manageWindow) checks the returned pointer and
+    // simply does not manage the window; no delete-this needed.
     return;
   }
 
