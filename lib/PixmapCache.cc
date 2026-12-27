@@ -253,7 +253,8 @@ void bt::RealPixmapCache::release(Pixmap pixmap) {
     return;
 
   auto pit = pixmapToKey.find(pixmap);
-  assert(pit != pixmapToKey.end());
+  if (pit == pixmapToKey.end())
+    return; // pixmap was already freed by clear() or never cached
 
   Cache::iterator it = cache.find(pit->second);
   assert(it != cache.end() && it->second.count > 0);
