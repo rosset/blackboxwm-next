@@ -27,6 +27,9 @@
 
 #include <Util.hh>
 
+#include <list>
+#include <memory>
+
 #include "BlackboxResource.hh"
 #include "Screen.hh"
 
@@ -42,14 +45,14 @@ public:
   };
 
 private:
-  using SlitClientList = std::list<SlitClient*>;
+  using SlitClientList = std::list<std::unique_ptr<SlitClient>>;
 
   bool hidden;
   Display *display;
 
   Blackbox *blackbox;
   BScreen *screen;
-  bt::Timer *timer;
+  std::unique_ptr<bt::Timer> timer;
   bt::EWMH::Strut strut;
 
   SlitClientList clientList;

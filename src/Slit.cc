@@ -50,7 +50,7 @@ Slit::Slit(BScreen *scr) {
   display = screen->screenInfo().display().XDisplay();
   frame.window = frame.pixmap = None;
 
-  timer = new bt::Timer(blackbox, this);
+  timer.reset(new bt::Timer(blackbox, this));
   timer->setTimeout(blackbox->resource().autoRaiseDelay());
 
   XSetWindowAttributes attrib;
@@ -83,7 +83,7 @@ Slit::~Slit(void) {
 
   XDestroyWindow(display, frame.window);
 
-  delete timer;
+  timer.reset();
 }
 
 
@@ -104,7 +104,7 @@ unsigned int Slit::exposedHeight(void) const {
 
 
 void Slit::addClient(Window w) {
-  SlitClient *client = new SlitClient;
+  auto client = std::make_unique<SlitClient>();
   client->client_window = w;
 
   XWMHints *wmhints = XGetWMHints(display, w);
@@ -149,10 +149,9 @@ void Slit::addClient(Window w) {
                SubstructureNotifyMask | EnterWindowMask);
   blackbox->XUngrabServer();
 
-  clientList.push_back(client);
-
   blackbox->insertEventHandler(client->client_window, this);
   blackbox->insertEventHandler(client->icon_window, this);
+  clientList.push_back(std::move(client));
   reconfigure();
 }
 
@@ -160,7 +159,9 @@ void Slit::addClient(Window w) {
 void Slit::removeClient(SlitClient *client, bool remap) {
   blackbox->removeEventHandler(client->client_window);
   blackbox->removeEventHandler(client->icon_window);
-  std::erase(clientList, client);
+  std::erase_if(clientList, [client](const std::unique_ptr<SlitClient> &c) {
+    return c.get() == client;
+  });
 
   if (remap) {
     blackbox->XGrabServer();
@@ -171,15 +172,13 @@ void Slit::removeClient(SlitClient *client, bool remap) {
     XChangeSaveSet(display, client->window, SetModeDelete);
     blackbox->XUngrabServer();
   }
-
-  delete client;
 }
 
 
 struct SlitClientMatch {
   Window window;
   SlitClientMatch(Window w): window(w) {}
-  inline bool operator()(const Slit::SlitClient* client) const {
+  inline bool operator()(const std::unique_ptr<Slit::SlitClient> &client) const {
     return (client->window == window);
   }
 };
@@ -191,7 +190,7 @@ void Slit::removeClient(Window w, bool remap) {
 
   it = std::find_if(it, end, SlitClientMatch(w));
   if (it != end)
-    removeClient(*it, remap);
+    removeClient(it->get(), remap);
 
   if (clientList.empty())
     screen->destroySlit();
@@ -206,6 +205,7 @@ void Slit::reconfigure(void) {
   SlitClientList::iterator it = clientList.begin();
   const SlitClientList::iterator end = clientList.end();
   SlitClient *client;
+  // reconfigure() iterates clientList; *it is a unique_ptr<SlitClient>.
 
   unsigned int width = 0, height = 0;
 
@@ -215,7 +215,7 @@ void Slit::reconfigure(void) {
   switch (options.direction) {
   case static_cast<int>(Slit::Direction::Vertical):
     for (; it != end; ++it) {
-      client = *it;
+      client = it->get();
       height += client->rect.height();
       width = std::max(width, client->rect.width());
     }
@@ -227,7 +227,7 @@ void Slit::reconfigure(void) {
 
   case static_cast<int>(Slit::Direction::Horizontal):
     for (; it != end; ++it) {
-      client = *it;
+      client = it->get();
       width += client->rect.width();
       height = std::max(height, client->rect.height());
     }
@@ -266,7 +266,7 @@ void Slit::reconfigure(void) {
   switch (options.direction) {
   case static_cast<int>(Slit::Direction::Vertical):
     for (; it != end; ++it) {
-      client = *it;
+      client = it->get();
       x = (frame.rect.width() - client->rect.width()) / 2;
 
       XMoveResizeWindow(display, client->window, x, y,
@@ -299,7 +299,7 @@ void Slit::reconfigure(void) {
 
   case static_cast<int>(Slit::Direction::Horizontal):
     for (; it != end; ++it) {
-      client = *it;
+      client = it->get();
       y = (frame.rect.height() - client->rect.height()) / 2;
 
       XMoveResizeWindow(display, client->window, x, y,
@@ -476,7 +476,7 @@ void Slit::reposition(void) {
 void Slit::shutdown(void) {
   for (;;) {
     bool done = clientList.size() == 1;
-    removeClient(clientList.front());
+    removeClient(clientList.front().get());
     if (done) break;
   }
 }
@@ -542,7 +542,7 @@ void Slit::configureRequestEvent(const XConfigureRequestEvent * const event) {
   SlitClientList::iterator it = clientList.begin();
   const SlitClientList::iterator end = clientList.end();
   for (; it != end; ++it) {
-    SlitClient *client = *it;
+    SlitClient *client = it->get();
     if (client->window == event->window &&
         (static_cast<signed>(client->rect.width()) != event->width ||
          static_cast<signed>(client->rect.height()) != event->height)) {
