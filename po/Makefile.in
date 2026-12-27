@@ -25,7 +25,7 @@ GETTEXT_MACRO_VERSION = 0.24
 #   - On AIX, use /opt/freeware/bin/make.
 
 PACKAGE = blackbox
-VERSION = 0.77.42
+VERSION = 0.77.44
 PACKAGE_BUGREPORT = http://github.com/bbidulock/blackboxwm
 
 SED = /usr/bin/sed
@@ -324,7 +324,7 @@ $(DOMAIN).pot-update: $(POTFILES_DEPS) $(srcdir)/POTFILES.in
 	      --files-from=$(srcdir)/POTFILES.in \
 	      --copyright-holder='$(COPYRIGHT_HOLDER)' \
 	      --package-name="$${package_prefix}blackbox" \
-	      --package-version='0.77.42' \
+	      --package-version='0.77.44' \
 	      --msgid-bugs-address="$$msgid_bugs_address" \
 	      $(XGETTEXT_OPTIONS)  \
 	    ;; \
