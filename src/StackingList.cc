@@ -73,10 +73,13 @@ StackingList::iterator StackingList::append(StackEntity *entity) {
 StackingList::iterator StackingList::remove(StackEntity *entity) {
   assert(entity);
 
-  iterator& pos = layer(entity->layer());
-  iterator it = std::find(pos, stack.end(), entity);
+  // Search the whole stack, not just the entity's recorded layer: the
+  // layer marker can diverge from where the entity is actually stored
+  // (e.g. a StackEntity whose setLayer() was called after insertion),
+  // and a layer-local find would then assert or erase the wrong entry.
+  iterator it = std::find(stack.begin(), stack.end(), entity);
   assert(it != stack.end());
-  if (it == pos) ++pos;
+  if (it == layer(entity->layer())) ++layer(entity->layer());
   it = stack.erase(it);
   assert(stack.size() >= 5);
   return it;
@@ -105,7 +108,12 @@ StackingList::iterator& StackingList::layer(Layer which) {
 void StackingList::changeLayer(StackEntity *entity, Layer new_layer) {
   assert(entity);
 
-  (void) remove(entity);
+  // Only remove if the entity is actually in the stack.  changeLayer may
+  // be called on an entity that was removed earlier (e.g. during cleanup
+  // or stress testing); remove() would assert on a missing entity.
+  if (std::find(stack.begin(), stack.end(), entity) != stack.end()) {
+    (void) remove(entity);
+  }
   entity->setLayer(new_layer);
   (void) insert(entity);
 }

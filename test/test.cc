@@ -15,9 +15,11 @@
 
 #include <unistd.h>
 
+#include <climits>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
+#include <vector>
 
 static int failures = 0;
 static int checks = 0;
@@ -211,6 +213,80 @@ static void test_resource(void)
   res.write("test.wrongname.Test.ClassName", "hit");
   CHECK_EQ(res.read("test.wrongname.Test.ClassName", "Test.ClassName", "default"),
            std::string("hit"));
+
+  // bool roundtrip (write(bool) routes through boolAsString)
+  res.write("test.bool.true", true);
+  res.write("test.bool.false", false);
+  CHECK_EQ(res.read("test.bool.true", "Test.Bool.True", false), true);
+  CHECK_EQ(res.read("test.bool.false", "Test.Bool.False", true), false);
+
+  // integer extremes: the std::to_chars path must not truncate or wrap
+  res.write("test.int.max", INT_MAX);
+  res.write("test.int.min", INT_MIN);
+  CHECK_EQ(res.read("test.int.max", "Test.Int.Max", 0), INT_MAX);
+  CHECK_EQ(res.read("test.int.min", "Test.Int.Min", 0), INT_MIN);
+  res.write("test.ulong.max", ULONG_MAX);
+  CHECK_EQ(res.read("test.ulong.max", "Test.Ulong.Max", 0ul), ULONG_MAX);
+
+  // double roundtrip (write(double) uses std::to_chars shortest form)
+  res.write("test.double", 3.25);
+  CHECK_EQ(res.read("test.double", "Test.Double", 0.0), 3.25);
+
+  // churn: many keys, then re-read every one; catches db corruption under load
+  std::vector<std::pair<std::string, std::string>> kv;
+  for (int i = 0; i < 500; ++i) {
+    const std::string key = "churn.key." + std::to_string(i);
+    const std::string val = "value-" + std::to_string(i * 7);
+    res.write(key.c_str(), val.c_str());
+    kv.emplace_back(key, val);
+  }
+  for (const auto &[key, val] : kv) {
+    CHECK_EQ(res.read(key.c_str(), "Churn.Key", "missing"), val);
+  }
+}
+
+// ---------------------------------------------------- StackingList stress
+
+static void test_stacking_list_stress(void)
+{
+  StackingList list;
+  constexpr int N = 2000;
+  std::vector<TestEntity> entities;
+  entities.reserve(N);
+  for (int i = 0; i < N; ++i) entities.emplace_back(static_cast<unsigned long>(i) + 1);
+
+  // insert + raise churn across all five layers
+  for (int i = 0; i < N; ++i) {
+    list.insert(&entities[i]);
+    if (i % 3 == 0) {
+      list.raise(&entities[i]);
+    } else if (i % 3 == 1) {
+      list.lower(&entities[i]);
+    }
+    list.changeLayer(&entities[i],
+                     static_cast<StackingList::Layer>(i % 5));
+  }
+  CHECK_EQ(list.size(), static_cast<StackEntityList::size_type>(N));
+
+  // remove half, then re-insert them via changeLayer (exercises the
+  // removed-entity path in changeLayer).  All N entities end up back
+  // in the stack.
+  for (int i = 0; i < N; i += 2) {
+    list.remove(&entities[i]);
+    list.changeLayer(&entities[i], StackingList::Layer::LayerNormal);
+  }
+  CHECK_EQ(list.size(), static_cast<StackEntityList::size_type>(N));
+
+  // front()/back() must still be sane and non-null
+  CHECK(list.front() != nullptr);
+  CHECK(list.back() != nullptr);
+
+  // remove everything; front()/back() assert on empty stack, so only
+  // check size afterwards
+  for (int i = 0; i < N; ++i) {
+    list.remove(&entities[i]);
+  }
+  CHECK_EQ(list.size(), 0u);
 }
 
 // ----------------------------------------------------------- Unicode
@@ -229,12 +305,23 @@ static void test_unicode(void)
     const std::string s = "roundtrip";
     CHECK_EQ(bt::toLocale(bt::toUnicode(s)), s);
   }
+
+  // stress: long strings with BMP + astral-plane codepoints survive the
+  // UTF-8 -> UTF-32 -> UTF-8 roundtrip without truncation or corruption
+  bt::ustring big;
+  for (int i = 0; i < 1000; ++i) {
+    big += static_cast<char32_t>(0x4e00 + (i % 100));        // BMP CJK
+    big += static_cast<char32_t>(0x1d11e + (i % 7));         // astral
+  }
+  const std::string big8 = bt::toUtf8(big);
+  CHECK_EQ(bt::toUtf32(big8), big);
 }
 
 int main(void)
 {
   test_rect();
   test_stacking_list();
+  test_stacking_list_stress();
   test_resource();
   test_unicode();
 
