@@ -59,6 +59,13 @@ private:
 
   BlackboxResource _resource;
 
+  // _ewmh must be declared before screen_list: members are destroyed in
+  // reverse declaration order, and ~BScreen() calls _blackbox->ewmh()
+  // (which dereferences *_ewmh).  If _ewmh were destroyed first, the
+  // screens' destructors would dereference a dead EWMH -> SEGV in
+  // XDeleteProperty at shutdown.
+  std::unique_ptr<bt::EWMH> _ewmh;
+
   std::vector<std::unique_ptr<BScreen>> screen_list;
   BScreen *active_screen;
 
@@ -69,8 +76,6 @@ private:
   using GroupLookup = std::map<Window, BWindowGroup*>;
   typedef GroupLookup::value_type GroupLookupPair;
   GroupLookup groupSearchList;
-
-  std::unique_ptr<bt::EWMH> _ewmh;
 
   BlackboxWindow *focused_window;
 

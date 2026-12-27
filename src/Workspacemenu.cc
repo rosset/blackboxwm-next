@@ -58,6 +58,9 @@ Workspacemenu::Workspacemenu(bt::Application &app, unsigned int screen,
 
 
 void Workspacemenu::insertWorkspace(Workspace *workspace) {
+  // The workspace's clientmenu is owned by Workspace (unique_ptr member);
+  // disable auto-delete so this menu's ~Menu()/clear() doesn't double-delete it.
+  workspace->menu()->setAutoDelete(false);
   insertItem(workspace->name(), workspace->menu(),
              workspace->id() + WorkspaceIDDelta, count() - 3);
 }
@@ -74,6 +77,9 @@ void Workspacemenu::setWorkspaceChecked(unsigned int id, bool checked)
 void Workspacemenu::insertIconMenu(Iconmenu *iconmenu) {
 // TRANS A menu of the window that are iconified and would otherwise appear
 // TRANS on the workspace.
+  // The iconmenu is owned by BScreen (unique_ptr member); disable
+  // auto-delete so this menu's ~Menu()/clear() doesn't double-delete it.
+  iconmenu->setAutoDelete(false);
   insertItem(bt::toUnicode(gettext("Iconified Windows")), iconmenu, Icons, 0);
   insertSeparator(1);
 }

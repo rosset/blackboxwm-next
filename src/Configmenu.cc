@@ -163,9 +163,14 @@ Configmenu::Configmenu(bt::Application &app, unsigned int screen,
              DisableBindings);
   insertSeparator();
 // TRANS The name of the submenu for controlling toolbar options.
+  // These submenus are owned by BScreen (unique_ptr members), not by this
+  // menu's item list — disable auto-delete so ~Menu()/clear() doesn't
+  // double-delete them (BScreen destroys them separately).
+  bscreen->toolbarmenu()->setAutoDelete(false);
   insertItem(bt::toUnicode(gettext("Toolbar Options")),
              bscreen->toolbarmenu(), ToolbarOptions);
 // TRANS The name of the submenu for controlling slit options.
+  bscreen->slitmenu()->setAutoDelete(false);
   insertItem(bt::toUnicode(gettext("Slit Options")), bscreen->slitmenu(), SlitOptions);
 }
 

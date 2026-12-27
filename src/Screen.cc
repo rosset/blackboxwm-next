@@ -1637,6 +1637,9 @@ bool BScreen::parseMenuFile(FILE *file, Rootmenu *menu) {
         continue;
       }
 
+      // configmenu is owned by BScreen (unique_ptr member); disable
+      // auto-delete so the rootmenu's ~Menu()/clear() doesn't double-delete it.
+      configmenu->setAutoDelete(false);
       menu->insertItem(bt::toUnicode(label), configmenu.get());
       break;
 
@@ -1817,6 +1820,9 @@ bool BScreen::parseMenuFile(FILE *file, Rootmenu *menu) {
         continue;
       }
 
+      // _workspacemenu is owned by BScreen (unique_ptr member); disable
+      // auto-delete so the rootmenu's ~Menu()/clear() doesn't double-delete it.
+      _workspacemenu->setAutoDelete(false);
       menu->insertItem(bt::toUnicode(label), _workspacemenu.get());
       break;
     }
