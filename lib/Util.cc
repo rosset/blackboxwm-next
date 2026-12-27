@@ -174,7 +174,7 @@ std::string bt::itostring(unsigned long i) {
 
 
 std::string bt::itostring(long i) {
-  std::string tmp = bt::itostring(static_cast<unsigned long>(abs(i)));
+  std::string tmp = bt::itostring(static_cast<unsigned long>(std::abs(i)));
   if (i < 0)
     tmp.insert(tmp.begin(), '-');
   return tmp;
