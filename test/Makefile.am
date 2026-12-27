@@ -9,8 +9,8 @@ AM_CPPFLAGS =		-include config.h \
 
 AM_CXXFLAGS =		-Wall -Wextra -Werror
 
-TESTS = smoke.sh
 TEST_SCRIPTS = smoke.sh
+TESTS = $(TEST_SCRIPTS)
 noinst_PROGRAMS =	test
 check_PROGRAMS =	test
 # test/ comes first so the stub Window.hh shadows src/Window.hh for
