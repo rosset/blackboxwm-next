@@ -23,6 +23,12 @@ BLACKBOX=${BLACKBOX:-$HERE/../src/blackbox}
 
 fail() { echo "smoke: FAIL: $*" >&2; exit 1; }
 
+# No X server available (e.g. headless CI runner): skip instead of fail.
+if ! xdpyinfo -display "$DISPLAY_NUM" >/dev/null 2>&1; then
+  echo "smoke: SKIP: no X server on $DISPLAY_NUM"
+  exit 0
+fi
+
 [ -x "$BLACKBOX" ] || fail "blackbox binary not found: $BLACKBOX (run make first)"
 command -v xterm >/dev/null || fail "xterm not found"
 command -v xprop >/dev/null || fail "xprop not found"

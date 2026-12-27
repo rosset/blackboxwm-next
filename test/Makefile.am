@@ -9,6 +9,7 @@ AM_CPPFLAGS =		-include config.h \
 
 AM_CXXFLAGS =		-Wall -Wextra -Werror
 
+TESTS = smoke.sh
 TEST_SCRIPTS = smoke.sh
 noinst_PROGRAMS =	test
 check_PROGRAMS =	test
