@@ -44,7 +44,9 @@
 #endif
 
 #include <algorithm>
-#include <assert.h>
+#include <cassert>
+#include <utility>
+#include <utility>
 
 /*
   sometimes C++ is a pain in the ass... it gives us stuff like the
@@ -126,15 +128,15 @@ static void update_decorations(unsigned char &decorations,
 
   // transients should be kept on the same workspace are their parents
   if (transient)
-    functions &= ~static_cast<unsigned short>(WindowFunction::ChangeWorkspace);
+    functions &= ~std::to_underlying(WindowFunction::ChangeWorkspace);
 
   // modify the window decorations/functions based on window type
   switch (ewmh.window_type) {
   case WindowType::Dialog:
-    decorations &= ~(static_cast<unsigned char>(WindowDecoration::Iconify) | static_cast<unsigned char>(WindowDecoration::Maximize));
-    functions   &= ~(static_cast<unsigned short>(WindowFunction::Shade) | static_cast<unsigned short>(WindowFunction::Iconify) |
-                     static_cast<unsigned short>(WindowFunction::Maximize) | static_cast<unsigned short>(WindowFunction::ChangeLayer) |
-                     static_cast<unsigned short>(WindowFunction::FullScreen) | static_cast<unsigned short>(WindowFunction::Stick));
+    decorations &= ~(std::to_underlying(WindowDecoration::Iconify) | std::to_underlying(WindowDecoration::Maximize));
+    functions   &= ~(std::to_underlying(WindowFunction::Shade) | std::to_underlying(WindowFunction::Iconify) |
+                     std::to_underlying(WindowFunction::Maximize) | std::to_underlying(WindowFunction::ChangeLayer) |
+                     std::to_underlying(WindowFunction::FullScreen) | std::to_underlying(WindowFunction::Stick));
     break;
 
   case WindowType::Desktop:
@@ -152,15 +154,15 @@ static void update_decorations(unsigned char &decorations,
 
   case WindowType::Toolbar:
   case WindowType::Menu:
-    decorations &= ~(static_cast<unsigned char>(WindowDecoration::Handle) | static_cast<unsigned char>(WindowDecoration::Grip) |
-                     static_cast<unsigned char>(WindowDecoration::Border) | static_cast<unsigned char>(WindowDecoration::Iconify) | static_cast<unsigned char>(WindowDecoration::Maximize));
-    functions   &= ~(static_cast<unsigned short>(WindowFunction::Resize) | static_cast<unsigned short>(WindowFunction::Shade) |
-                     static_cast<unsigned short>(WindowFunction::Iconify) | static_cast<unsigned short>(WindowFunction::Maximize) | static_cast<unsigned short>(WindowFunction::FullScreen));
+    decorations &= ~(std::to_underlying(WindowDecoration::Handle) | std::to_underlying(WindowDecoration::Grip) |
+                     std::to_underlying(WindowDecoration::Border) | std::to_underlying(WindowDecoration::Iconify) | std::to_underlying(WindowDecoration::Maximize));
+    functions   &= ~(std::to_underlying(WindowFunction::Resize) | std::to_underlying(WindowFunction::Shade) |
+                     std::to_underlying(WindowFunction::Iconify) | std::to_underlying(WindowFunction::Maximize) | std::to_underlying(WindowFunction::FullScreen));
     break;
 
   case WindowType::Utility:
-    decorations &= ~(static_cast<unsigned char>(WindowDecoration::Iconify) | static_cast<unsigned char>(WindowDecoration::Maximize));
-    functions   &= ~(static_cast<unsigned short>(WindowFunction::Shade) | static_cast<unsigned short>(WindowFunction::Iconify) | static_cast<unsigned short>(WindowFunction::Maximize));
+    decorations &= ~(std::to_underlying(WindowDecoration::Iconify) | std::to_underlying(WindowDecoration::Maximize));
+    functions   &= ~(std::to_underlying(WindowFunction::Shade) | std::to_underlying(WindowFunction::Iconify) | std::to_underlying(WindowFunction::Maximize));
     break;
 
   default:
@@ -172,27 +174,27 @@ static void update_decorations(unsigned char &decorations,
   functions   &= motifhints.functions;
 
   // disable shade if we do not have a titlebar
-  if (!(decorations  & static_cast<unsigned char>(WindowDecoration::Titlebar)))
-    functions &= ~static_cast<unsigned short>(WindowFunction::Shade);
+  if (!(decorations  & std::to_underlying(WindowDecoration::Titlebar)))
+    functions &= ~std::to_underlying(WindowFunction::Shade);
   
   // Remove decorations for windows in fullscreen mode
   if (ewmh.fullscreen) {
     decorations = NoWindowDecorations;
-    functions &= ~(static_cast<unsigned short>(WindowFunction::Move) | static_cast<unsigned short>(WindowFunction::Resize) | static_cast<unsigned short>(WindowFunction::Shade));
+    functions &= ~(std::to_underlying(WindowFunction::Move) | std::to_underlying(WindowFunction::Resize) | std::to_underlying(WindowFunction::Shade));
   }
 
   // disable grips and maximize if we have a fixed size window
   if ((wmnormal.flags & (PMinSize|PMaxSize)) == (PMinSize|PMaxSize)
       && wmnormal.max_width <= wmnormal.min_width
       && wmnormal.max_height <= wmnormal.min_height) {
-    decorations &= ~(static_cast<unsigned char>(WindowDecoration::Maximize) | static_cast<unsigned char>(WindowDecoration::Grip));
-    functions   &= ~(static_cast<unsigned short>(WindowFunction::Resize) | static_cast<unsigned short>(WindowFunction::Maximize));
+    decorations &= ~(std::to_underlying(WindowDecoration::Maximize) | std::to_underlying(WindowDecoration::Grip));
+    functions   &= ~(std::to_underlying(WindowFunction::Resize) | std::to_underlying(WindowFunction::Maximize));
   }
 
   // cannot close if client doesn't understand WM_DELETE_WINDOW
   if (!wmprotocols.wm_delete_window) {
-    decorations &= ~static_cast<unsigned char>(WindowDecoration::Close);
-    functions   &= ~static_cast<unsigned short>(WindowFunction::Close);
+    decorations &= ~std::to_underlying(WindowDecoration::Close);
+    functions   &= ~std::to_underlying(WindowFunction::Close);
   }
 }
 
@@ -206,15 +208,15 @@ bt::EWMH::Strut update_margin(unsigned char decorations,
                               const WindowStyle &style) {
   bt::EWMH::Strut margin;
 
-  const unsigned int bw = ((decorations  & static_cast<unsigned char>(WindowDecoration::Border))
+  const unsigned int bw = ((decorations  & std::to_underlying(WindowDecoration::Border))
                            ? style.frame_border_width
                            : 0u);
   margin.top = margin.bottom = margin.left = margin.right = bw;
 
-  if (decorations  & static_cast<unsigned char>(WindowDecoration::Titlebar))
+  if (decorations  & std::to_underlying(WindowDecoration::Titlebar))
     margin.top += style.title_height - bw;
 
-  if (decorations  & static_cast<unsigned char>(WindowDecoration::Handle))
+  if (decorations  & std::to_underlying(WindowDecoration::Handle))
     margin.bottom += style.handle_height - bw;
 
   return margin;
@@ -706,19 +708,19 @@ static MotifHints readMotifWMHints(Blackbox *blackbox, Window window) {
     } else {
       // default to the functions that cannot be set through
       // _MOTIF_WM_HINTS
-      motif.functions = (static_cast<unsigned short>(WindowFunction::Shade) | static_cast<unsigned short>(WindowFunction::ChangeWorkspace)
-                         | static_cast<unsigned short>(WindowFunction::ChangeLayer) | static_cast<unsigned short>(WindowFunction::FullScreen));
+      motif.functions = (std::to_underlying(WindowFunction::Shade) | std::to_underlying(WindowFunction::ChangeWorkspace)
+                         | std::to_underlying(WindowFunction::ChangeLayer) | std::to_underlying(WindowFunction::FullScreen));
 
       if (prop->functions & MWM_FUNC_RESIZE)
-        motif.functions  |= static_cast<unsigned short>(WindowFunction::Resize);
+        motif.functions  |= std::to_underlying(WindowFunction::Resize);
       if (prop->functions & MWM_FUNC_MOVE)
-        motif.functions  |= static_cast<unsigned short>(WindowFunction::Move);
+        motif.functions  |= std::to_underlying(WindowFunction::Move);
       if (prop->functions & MWM_FUNC_MINIMIZE)
-        motif.functions  |= static_cast<unsigned short>(WindowFunction::Iconify);
+        motif.functions  |= std::to_underlying(WindowFunction::Iconify);
       if (prop->functions & MWM_FUNC_MAXIMIZE)
-        motif.functions  |= static_cast<unsigned short>(WindowFunction::Maximize);
+        motif.functions  |= std::to_underlying(WindowFunction::Maximize);
       if (prop->functions & MWM_FUNC_CLOSE)
-        motif.functions  |= static_cast<unsigned short>(WindowFunction::Close);
+        motif.functions  |= std::to_underlying(WindowFunction::Close);
     }
   }
 
@@ -729,30 +731,30 @@ static MotifHints readMotifWMHints(Blackbox *blackbox, Window window) {
       motif.decorations = NoWindowDecorations;
 
       if (prop->decorations & MWM_DECOR_BORDER)
-        motif.decorations  |= static_cast<unsigned char>(WindowDecoration::Border);
+        motif.decorations  |= std::to_underlying(WindowDecoration::Border);
       if (prop->decorations & MWM_DECOR_RESIZEH)
-        motif.decorations  |= static_cast<unsigned char>(WindowDecoration::Handle);
+        motif.decorations  |= std::to_underlying(WindowDecoration::Handle);
       if (prop->decorations & MWM_DECOR_TITLE)
-        motif.decorations  |= static_cast<unsigned char>(WindowDecoration::Titlebar);
+        motif.decorations  |= std::to_underlying(WindowDecoration::Titlebar);
       if (prop->decorations & MWM_DECOR_MINIMIZE)
-        motif.decorations  |= static_cast<unsigned char>(WindowDecoration::Iconify);
+        motif.decorations  |= std::to_underlying(WindowDecoration::Iconify);
       if (prop->decorations & MWM_DECOR_MAXIMIZE)
-        motif.decorations  |= static_cast<unsigned char>(WindowDecoration::Maximize);
+        motif.decorations  |= std::to_underlying(WindowDecoration::Maximize);
     }
   }
 
-  if (motif.decorations  & static_cast<unsigned char>(WindowDecoration::Handle)) {
-    if (motif.functions  & static_cast<unsigned short>(WindowFunction::Resize))
-      motif.decorations  |= static_cast<unsigned char>(WindowDecoration::Grip);
+  if (motif.decorations  & std::to_underlying(WindowDecoration::Handle)) {
+    if (motif.functions  & std::to_underlying(WindowFunction::Resize))
+      motif.decorations  |= std::to_underlying(WindowDecoration::Grip);
     else
-      motif.decorations &= ~static_cast<unsigned char>(WindowDecoration::Grip);
+      motif.decorations &= ~std::to_underlying(WindowDecoration::Grip);
   }
 
-  if (motif.decorations  & static_cast<unsigned char>(WindowDecoration::Titlebar)) {
-    if (motif.functions  & static_cast<unsigned short>(WindowFunction::Close))
-      motif.decorations  |= static_cast<unsigned char>(WindowDecoration::Close);
+  if (motif.decorations  & std::to_underlying(WindowDecoration::Titlebar)) {
+    if (motif.functions  & std::to_underlying(WindowFunction::Close))
+      motif.decorations  |= std::to_underlying(WindowDecoration::Close);
     else
-      motif.decorations &= ~static_cast<unsigned char>(WindowDecoration::Close);
+      motif.decorations &= ~std::to_underlying(WindowDecoration::Close);
   }
 
   XFree(prop);
@@ -1255,10 +1257,10 @@ BlackboxWindow::BlackboxWindow(Blackbox *b, Window w, BScreen *s,
 
   // create visible decor windows
 
-  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Titlebar))
+  if (client.decorations  & std::to_underlying(WindowDecoration::Titlebar))
     createTitlebar();
 
-  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Handle))
+  if (client.decorations  & std::to_underlying(WindowDecoration::Handle))
     createHandle();
 
   // apply the size and gravity to the frame
@@ -1483,7 +1485,7 @@ void BlackboxWindow::associateClientWindow(void) {
 
 void BlackboxWindow::decorate(void) {
   const WindowStyle &style = _screen->resource().windowStyle();
-  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Titlebar)) {
+  if (client.decorations  & std::to_underlying(WindowDecoration::Titlebar)) {
     // render focused button texture
     frame.fbutton =
       bt::PixmapCache::find(_screen->screenNumber(),
@@ -1541,7 +1543,7 @@ void BlackboxWindow::decorate(void) {
                             frame.ulabel);
   }
 
-  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Handle)) {
+  if (client.decorations  & std::to_underlying(WindowDecoration::Handle)) {
     frame.fhandle =
       bt::PixmapCache::find(_screen->screenNumber(),
                             style.focus.handle,
@@ -1557,7 +1559,7 @@ void BlackboxWindow::decorate(void) {
                             frame.uhandle);
   }
 
-  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Grip)) {
+  if (client.decorations  & std::to_underlying(WindowDecoration::Grip)) {
     frame.fgrip =
       bt::PixmapCache::find(_screen->screenNumber(),
                             style.focus.grip,
@@ -1581,7 +1583,7 @@ void BlackboxWindow::createHandle(void) {
                                    ButtonMotionMask | ExposureMask);
   blackbox->insertEventHandler(frame.handle, this);
 
-  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Grip))
+  if (client.decorations  & std::to_underlying(WindowDecoration::Grip))
     createGrips();
 }
 
@@ -1643,9 +1645,9 @@ void BlackboxWindow::createTitlebar(void) {
   blackbox->insertEventHandler(frame.title, this);
   blackbox->insertEventHandler(frame.label, this);
 
-  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Iconify)) createIconifyButton();
-  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Maximize)) createMaximizeButton();
-  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Close)) createCloseButton();
+  if (client.decorations  & std::to_underlying(WindowDecoration::Iconify)) createIconifyButton();
+  if (client.decorations  & std::to_underlying(WindowDecoration::Maximize)) createMaximizeButton();
+  if (client.decorations  & std::to_underlying(WindowDecoration::Close)) createCloseButton();
 }
 
 
@@ -1745,7 +1747,7 @@ void BlackboxWindow::positionButtons(bool redecorate_label) {
                     style.focus.title.borderWidth();
   int lx = by, lw = frame.rect.width() - by;
 
-  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Iconify)) {
+  if (client.decorations  & std::to_underlying(WindowDecoration::Iconify)) {
     if (frame.iconify_button == None) createIconifyButton();
 
     XMoveResizeWindow(blackbox->XDisplay(), frame.iconify_button, by, by,
@@ -1761,7 +1763,7 @@ void BlackboxWindow::positionButtons(bool redecorate_label) {
   int bx = frame.rect.width() - bw
            - style.focus.title.borderWidth() - extra;
 
-  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Close)) {
+  if (client.decorations  & std::to_underlying(WindowDecoration::Close)) {
     if (frame.close_button == None) createCloseButton();
 
     XMoveResizeWindow(blackbox->XDisplay(), frame.close_button, bx, by,
@@ -1774,7 +1776,7 @@ void BlackboxWindow::positionButtons(bool redecorate_label) {
     destroyCloseButton();
   }
 
-  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Maximize)) {
+  if (client.decorations  & std::to_underlying(WindowDecoration::Maximize)) {
     if (frame.maximize_button == None) createMaximizeButton();
 
     XMoveResizeWindow(blackbox->XDisplay(), frame.maximize_button, bx, by,
@@ -1930,7 +1932,7 @@ void BlackboxWindow::positionWindows(void) {
   client.rect.setPos(frame.rect.left() + frame.margin.left,
                      frame.rect.top() + frame.margin.top);
 
-  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Titlebar)) {
+  if (client.decorations  & std::to_underlying(WindowDecoration::Titlebar)) {
     if (frame.title == None) createTitlebar();
 
     XMoveResizeWindow(blackbox->XDisplay(), frame.title,
@@ -1943,7 +1945,7 @@ void BlackboxWindow::positionWindows(void) {
     destroyTitlebar();
   }
 
-  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Handle)) {
+  if (client.decorations  & std::to_underlying(WindowDecoration::Handle)) {
     if (frame.handle == None) createHandle();
 
     // use client.rect here so the value is correct even if shaded
@@ -1951,7 +1953,7 @@ void BlackboxWindow::positionWindows(void) {
                       0, client.rect.height() + frame.margin.top,
                       frame.rect.width(), style.handle_height);
 
-    if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Grip)) {
+    if (client.decorations  & std::to_underlying(WindowDecoration::Grip)) {
       if (frame.left_grip == None || frame.right_grip == None) createGrips();
 
       XMoveResizeWindow(blackbox->XDisplay(), frame.left_grip, 0, 0,
@@ -2055,14 +2057,14 @@ void BlackboxWindow::configureShape(void) {
   XRectangle xrect[2];
 
   const WindowStyle &style = _screen->resource().windowStyle();
-  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Titlebar)) {
+  if (client.decorations  & std::to_underlying(WindowDecoration::Titlebar)) {
     xrect[0].x = xrect[0].y = 0;
     xrect[0].width = frame.rect.width();
     xrect[0].height = style.title_height;
     ++num;
   }
 
-  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Handle)) {
+  if (client.decorations  & std::to_underlying(WindowDecoration::Handle)) {
     xrect[1].x = 0;
     xrect[1].y = client.rect.height() + frame.margin.top;
     xrect[1].width = frame.rect.width();
@@ -2585,8 +2587,7 @@ void BlackboxWindow::buttonMaximize(unsigned int button) {
     break;
 
   default:
-    assert(0);
-    break;
+    std::unreachable();
   }
 
 }
@@ -2680,7 +2681,7 @@ void BlackboxWindow::setFullScreen(bool b) {
 
     // modify decorations, functions and frame margin
     client.decorations = NoWindowDecorations;
-    client.functions &= ~(static_cast<unsigned short>(WindowFunction::Move) | static_cast<unsigned short>(WindowFunction::Resize) | static_cast<unsigned short>(WindowFunction::Shade));
+    client.functions &= ~(std::to_underlying(WindowFunction::Move) | std::to_underlying(WindowFunction::Resize) | std::to_underlying(WindowFunction::Shade));
     const WindowStyle &style = _screen->resource().windowStyle();
     frame.margin = ::update_margin(client.decorations, style);
     blackbox->ewmh().setFrameExtents(client.window, frame.margin);
@@ -2767,13 +2768,13 @@ void BlackboxWindow::setUrgent(bool b) {
 
 
 void BlackboxWindow::redrawWindowFrame(void) const {
-  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Titlebar)) {
+  if (client.decorations  & std::to_underlying(WindowDecoration::Titlebar)) {
     redrawTitle();
     redrawLabel();
     redrawAllButtons();
   }
 
-  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Border)) {
+  if (client.decorations  & std::to_underlying(WindowDecoration::Border)) {
     const WindowStyle &style = _screen->resource().windowStyle();
     const bt::Color &c = (isFocused()
                           ? style.focus.frame_border
@@ -2798,10 +2799,10 @@ void BlackboxWindow::redrawWindowFrame(void) const {
     }
   }
 
-  if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Handle)) {
+  if (client.decorations  & std::to_underlying(WindowDecoration::Handle)) {
     redrawHandle();
 
-    if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Grip))
+    if (client.decorations  & std::to_underlying(WindowDecoration::Grip))
       redrawGrips();
   }
 }
@@ -2957,7 +2958,7 @@ void BlackboxWindow::redrawLabel(void) const {
     const bt::Texture &texture =
       (isFocused() ? style.focus.title : style.unfocus.title);
     int offset = texture.borderWidth();
-    if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Iconify))
+    if (client.decorations  & std::to_underlying(WindowDecoration::Iconify))
       offset += style.button_width + style.title_margin;
 
     const bt::Rect t(-(style.title_margin + offset),
@@ -3034,7 +3035,7 @@ void BlackboxWindow::redrawMaximizeButton(bool pressed) const {
       (isFocused() ? style.focus.title : style.unfocus.title);
     int button_w = style.button_width
                    + style.title_margin + texture.borderWidth();
-    if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Close))
+    if (client.decorations  & std::to_underlying(WindowDecoration::Close))
       button_w *= 2;
     const bt::Rect t(-(frame.rect.width() - button_w),
                      -(style.title_margin + texture.borderWidth()),
@@ -3460,7 +3461,7 @@ void BlackboxWindow::propertyNotifyEvent(const XPropertyEvent * const event) {
                      _screen->resource().windowStyle().font);
     blackbox->ewmh().setWMVisibleName(client.window, client.visible_title);
 
-    if (client.decorations  & static_cast<unsigned char>(WindowDecoration::Titlebar))
+    if (client.decorations  & std::to_underlying(WindowDecoration::Titlebar))
       redrawLabel();
 
     _screen->propagateWindowName(this);

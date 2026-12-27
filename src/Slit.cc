@@ -33,6 +33,7 @@
 
 #include <X11/Xutil.h>
 #include <assert.h>
+#include <utility>
 
 
 Slit::Slit(BScreen *scr) {
@@ -249,9 +250,9 @@ void Slit::reconfigure(void) {
                           frame.rect.width(), frame.rect.height(),
                           frame.pixmap);
 /*** START: BBDOCK PATCH FOR DOCK APPS THAT USE ParentRelative **************/
-  if (((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Gradient))) && frame.pixmap)
+  if (((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::Gradient))) && frame.pixmap)
     XSetWindowBackgroundPixmap(display, frame.window, frame.pixmap);
-  else if (((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Solid))))
+  else if (((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::Solid))))
     XSetWindowBackground(display, frame.window, 
       texture.color1().pixel(screen->screenNumber()));
 /*** STOP: BBDOCK PATCH FOR DOCK APPS THAT USE ParentRelative ***************/

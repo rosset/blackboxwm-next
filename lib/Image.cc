@@ -47,6 +47,7 @@
 #include <cstdlib>
 
 #include <cstring>
+#include <utility>
 
 // #define COLORTABLE_DEBUG
 // #define MITSHM_DEBUG
@@ -588,46 +589,46 @@ bt::Image::~Image(void) {
 
 Pixmap bt::Image::render(const Display &display, unsigned int screen,
                          const bt::Texture &texture) {
-  if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Parent_Relative)))
+  if ((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::Parent_Relative)))
     return ParentRelative;
-  if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Solid)))
+  if ((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::Solid)))
     return None;
-  if (!((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Gradient))))
+  if (!((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::Gradient))))
     return None;
 
   const Color from = texture.color1(), to = texture.color2();
-  const bool interlaced = (static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Interlaced));
+  const bool interlaced = (static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::Interlaced));
 
   data = new RGB[width * height];
 
-  if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Diagonal)))
+  if ((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::Diagonal)))
     dgradient(from, to, interlaced);
-  else if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Elliptic)))
+  else if ((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::Elliptic)))
     egradient(from, to, interlaced);
-  else if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Horizontal)))
+  else if ((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::Horizontal)))
     hgradient(from, to, interlaced);
-  else if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Pyramid)))
+  else if ((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::Pyramid)))
     pgradient(from, to, interlaced);
-  else if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Rectangle)))
+  else if ((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::Rectangle)))
     rgradient(from, to, interlaced);
-  else if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Vertical)))
+  else if ((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::Vertical)))
     partial_vgradient(from, to, interlaced, 0, height);
-  else if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::CrossDiagonal)))
+  else if ((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::CrossDiagonal)))
     cdgradient(from, to, interlaced);
-  else if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::PipeCross)))
+  else if ((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::PipeCross)))
     pcgradient(from, to, interlaced);
-  else if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::SplitVertical)))
+  else if ((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::SplitVertical)))
     svgradient(from, to, interlaced);
 
-  if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Raised)))
+  if ((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::Raised)))
     raisedBevel(texture.borderWidth());
-  else if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Sunken)))
+  else if ((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::Sunken)))
     sunkenBevel(texture.borderWidth());
 
   Pixmap pixmap = renderPixmap(display, screen);
 
   unsigned int bw = 0;
-  if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Border))) {
+  if ((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::Border))) {
     Pen penborder(screen, texture.borderColor());
     bw = texture.borderWidth();
 

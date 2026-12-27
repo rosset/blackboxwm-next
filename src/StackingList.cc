@@ -100,8 +100,7 @@ StackingList::iterator& StackingList::layer(Layer which) {
     return desktop;
   }
 
-  assert(0);
-  return normal;
+  std::unreachable();
 }
 
 
@@ -179,10 +178,7 @@ StackEntity *StackingList::front(void) const {
   if (*normal) return *normal;
   if (*below) return *below;
   // we do not return desktop entities
-  assert(0);
-
-  // this point is never reached, but the compiler doesn't know that.
-  return zero;
+  std::unreachable();
 }
 
 
@@ -194,8 +190,7 @@ StackEntity *StackingList::back(void) const {
     if (*it) return *it;
   }
 
-  assert(0);
-  return zero;
+  std::unreachable();
 }
 
 

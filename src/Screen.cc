@@ -51,7 +51,8 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include <sys/stat.h>
-#include <assert.h>
+#include <cassert>
+#include <utility>
 #include <cctype>
 #include <dirent.h>
 
@@ -1421,6 +1422,22 @@ void BScreen::raiseFocus(void) {
 }
 
 
+// read one line from a FILE into line, stripping a trailing '\n'
+// (and '\r' for CRLF input); returns false at EOF. Unlike the old
+// fixed 1024-byte fgets buffer this handles arbitrarily long lines.
+static bool getlineStripped(std::string &line, FILE *f) {
+  line.clear();
+  int c;
+  while ((c = fgetc(f)) != EOF && c != '\n')
+    line.push_back(static_cast<char>(c));
+  if (c == EOF && line.empty())
+    return false;
+  if (! line.empty() && line.back() == '\r')
+    line.pop_back();
+  return true;
+}
+
+
 void BScreen::InitMenu(void) {
   if (_rootmenu) {
     _rootmenu->clear();
@@ -1444,15 +1461,8 @@ void BScreen::InitMenu(void) {
                 _blackbox->applicationName().c_str(),
                 _blackbox->resource().menuFilename());
       } else {
-        while (true) {
-          std::string line(1024, '\0');
-          if (! fgets(line.data(), line.size(), menu_file))
-            break;
-          line.resize(strnlen(line.data(), line.size()));
-
-          /* Remove the newline character if necessary */
-          if (! line.empty() && line.back() == '\n')
-            line.pop_back();
+        std::string line;
+        while (getlineStripped(line, menu_file)) {
 
           size_t p = 0;
           size_t e = line.size();
@@ -1541,15 +1551,10 @@ std::string string_within(char begin, char end,
 bool BScreen::parseMenuFile(FILE *file, Rootmenu *menu) {
   bool done = false;
 
-  while (! (done || feof(file))) {
-    std::string line(1024, '\0');
-    if (! fgets(line.data(), line.size(), file))
-      continue;
-    line.resize(strnlen(line.data(), line.size()));
-
-    /* Remove the newline character if necessary */
-    if (! line.empty() && line.back() == '\n')
-      line.pop_back();
+  while (! done) {
+    std::string line;
+    if (! getlineStripped(line, file))
+      break;
 
     size_t pos = 0;
     for (; pos < line.size(); pos++)
@@ -1886,7 +1891,7 @@ void BScreen::showGeometry(GeometryType type, const bt::Rect &rect) {
     label = std::format("W:{:4}    H:{:4}", rect.width(), rect.height());
     break;
   default:
-    assert(0);
+    std::unreachable();
   }
 
   const WindowStyle &style = _resource.windowStyle();

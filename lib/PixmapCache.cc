@@ -37,6 +37,7 @@
 #include <cstddef>
 #include <functional>
 #include <unordered_map>
+#include <utility>
 
 // #define PIXMAPCACHE_DEBUG
 
@@ -186,7 +187,7 @@ Pixmap bt::RealPixmapCache::find(unsigned int screen,
                                  Pixmap old_pixmap) {
   release(old_pixmap);
 
-  if (static_cast<unsigned long>(texture.texture()) == (static_cast<unsigned long>(Texture::Type::Flat) | static_cast<unsigned long>(Texture::Type::Solid)))
+  if (static_cast<unsigned long>(texture.texture()) == (std::to_underlying(Texture::Type::Flat) | std::to_underlying(Texture::Type::Solid)))
     return None;
 
   if (texture.texture() == Texture::Type::Parent_Relative)

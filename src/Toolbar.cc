@@ -39,7 +39,8 @@
 
 #include <X11/Xutil.h>
 #include <sys/time.h>
-#include <assert.h>
+#include <cassert>
+#include <utility>
 #include <time.h>
 
 
@@ -782,7 +783,7 @@ void Toolbar::timeout(bt::Timer *timer) {
                   frame.rect.x(), frame.rect.y());
   } else {
     // this should not happen
-    assert(0);
+    std::unreachable();
   }
 }
 

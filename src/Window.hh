@@ -33,6 +33,7 @@
 #include <X11/Xutil.h>
 
 #include <memory>
+#include <utility>
 
 
 enum class WindowType {
@@ -66,16 +67,16 @@ enum class WindowFunction : unsigned short {
 };
 constexpr unsigned short NoWindowFunctions   = 0;
 constexpr unsigned short AllWindowFunctions  =
-  static_cast<unsigned short>(WindowFunction::Resize) |
-  static_cast<unsigned short>(WindowFunction::Move) |
-  static_cast<unsigned short>(WindowFunction::Shade) |
-  static_cast<unsigned short>(WindowFunction::Iconify) |
-  static_cast<unsigned short>(WindowFunction::Maximize) |
-  static_cast<unsigned short>(WindowFunction::Close) |
-  static_cast<unsigned short>(WindowFunction::ChangeWorkspace) |
-  static_cast<unsigned short>(WindowFunction::ChangeLayer) |
-  static_cast<unsigned short>(WindowFunction::FullScreen) |
-  static_cast<unsigned short>(WindowFunction::Stick);
+  std::to_underlying(WindowFunction::Resize) |
+  std::to_underlying(WindowFunction::Move) |
+  std::to_underlying(WindowFunction::Shade) |
+  std::to_underlying(WindowFunction::Iconify) |
+  std::to_underlying(WindowFunction::Maximize) |
+  std::to_underlying(WindowFunction::Close) |
+  std::to_underlying(WindowFunction::ChangeWorkspace) |
+  std::to_underlying(WindowFunction::ChangeLayer) |
+  std::to_underlying(WindowFunction::FullScreen) |
+  std::to_underlying(WindowFunction::Stick);
 
 enum class WindowDecoration : unsigned char {
   Titlebar = 1<<0,
@@ -88,13 +89,13 @@ enum class WindowDecoration : unsigned char {
 };
 constexpr unsigned char NoWindowDecorations  = 0;
 constexpr unsigned char AllWindowDecorations =
-  static_cast<unsigned char>(WindowDecoration::Titlebar) |
-  static_cast<unsigned char>(WindowDecoration::Handle) |
-  static_cast<unsigned char>(WindowDecoration::Grip) |
-  static_cast<unsigned char>(WindowDecoration::Border) |
-  static_cast<unsigned char>(WindowDecoration::Iconify) |
-  static_cast<unsigned char>(WindowDecoration::Maximize) |
-  static_cast<unsigned char>(WindowDecoration::Close);
+  std::to_underlying(WindowDecoration::Titlebar) |
+  std::to_underlying(WindowDecoration::Handle) |
+  std::to_underlying(WindowDecoration::Grip) |
+  std::to_underlying(WindowDecoration::Border) |
+  std::to_underlying(WindowDecoration::Iconify) |
+  std::to_underlying(WindowDecoration::Maximize) |
+  std::to_underlying(WindowDecoration::Close);
 
 struct EWMH {
   WindowType window_type;

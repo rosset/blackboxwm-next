@@ -31,6 +31,7 @@
 
 #include <X11/Xlib.h>
 #include <cctype>
+#include <utility>
 
 
 void bt::Texture::setColor1(const bt::Color &new_color) {
@@ -151,8 +152,8 @@ bt::Texture bt::textureResource(const Display &display,
 
   texture.setDescription(description);
 
-  if (((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Gradient)))
-      || ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Interlaced)))) {
+  if (((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::Gradient)))
+      || ((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::Interlaced)))) {
     std::string color1, color2;
     color1 = resource.read(name + ".color1",
                            className + ".Color1",
@@ -176,7 +177,7 @@ bt::Texture bt::textureResource(const Display &display,
     texture.setColor1(Color::namedColor(display, screen, color1));
   }
 
-  if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Border))) {
+  if ((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::Border))) {
     Color borderColor =
       Color::namedColor(display, screen,
                         resource.read(name + ".borderColor",
@@ -221,12 +222,12 @@ void bt::drawTexture(unsigned int screen,
                      Pixmap pixmap) {
   Pen pen(screen, texture.color1());
 
-  if (((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Gradient))) && pixmap) {
+  if (((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::Gradient))) && pixmap) {
     XCopyArea(pen.XDisplay(), pixmap, drawable, pen.gc(),
               urect.x() - trect.x(), urect.y() - trect.y(),
               urect.width(), urect.height(), urect.x(), urect.y());
     return;
-  } else if (!((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Solid)))) {
+  } else if (!((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::Solid)))) {
     XClearArea(pen.XDisplay(), drawable,
                urect.x(), urect.y(), urect.width(), urect.height(), False);
     return; // might be Parent_Relative or empty
@@ -236,7 +237,7 @@ void bt::drawTexture(unsigned int screen,
                  urect.x(), urect.y(), urect.width(), urect.height());
 
   int bw = static_cast<int>(texture.borderWidth());
-  if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Border)) &&
+  if ((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::Border)) &&
       (trect.left() == urect.left() || trect.right() == urect.right() ||
        trect.top() == urect.top() || trect.bottom() == urect.bottom())) {
     Pen penborder(screen, texture.borderColor());
@@ -246,7 +247,7 @@ void bt::drawTexture(unsigned int screen,
                    trect.width() - bw, trect.height() - bw);
   }
 
-  if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Interlaced))) {
+  if ((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::Interlaced))) {
     Pen peninterlace(screen, texture.color2());
     int begin = trect.top()    + bw;
     while (begin < urect.top()) begin += 2;
@@ -266,7 +267,7 @@ void bt::drawTexture(unsigned int screen,
     Pen penlight(screen, texture.lightColor());
     Pen penshadow(screen, texture.shadowColor());
 
-    if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Raised))) {
+    if ((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::Raised))) {
       XDrawLine(pen.XDisplay(), drawable, penshadow.gc(),
                 trect.left() + bw,  trect.bottom() - bw,
                 trect.right() - bw, trect.bottom() - bw);
@@ -280,7 +281,7 @@ void bt::drawTexture(unsigned int screen,
       XDrawLine(pen.XDisplay(), drawable, penlight.gc(),
                 trect.left() + bw, trect.bottom() - bw,
                 trect.left() + bw, trect.top() + bw);
-    } else if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Sunken))) {
+    } else if ((static_cast<unsigned long>(texture.texture()) & std::to_underlying(bt::Texture::Type::Sunken))) {
       XDrawLine(pen.XDisplay(), drawable, penlight.gc(),
                 trect.left() + bw,  trect.bottom() - bw,
                 trect.right() - bw, trect.bottom() - bw);
