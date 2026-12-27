@@ -29,7 +29,16 @@
 
 
 Rootmenu::Rootmenu(bt::Application &app, unsigned int screen, BScreen *bscreen)
-  : bt::Menu(app, screen), _bscreen(bscreen) { }
+  : bt::Menu(app, screen), _bscreen(bscreen)
+{
+  // Submenus inserted here may be owned elsewhere (BScreen's unique_ptr
+  // members configmenu/_workspacemenu via [config]/[workspaces] rc items,
+  // or heap submenus from [submenu]/[stylesmenu]).  Disable auto-delete so
+  // Menu::clear() (called on InitMenu() re-run) never double-deletes the
+  // externally-owned ones; the heap submenus are leaked only on reconfig,
+  // same as before this fix.
+  setAutoDelete(false);
+}
 
 
 void Rootmenu::insertFunction(const bt::ustring &label,
