@@ -204,6 +204,12 @@ Pixmap bt::RealPixmapCache::find(unsigned int screen,
 
     p = it->second.pixmap;
 
+    // re-register the pixmap: release(old_pixmap) above may have erased
+    // its pixmapToKey entry, and without this the cache loses track of
+    // a pixmap the caller is actively holding (clear(false) can then
+    // free it out from under the caller)
+    pixmapToKey.emplace(p, key);
+
 #ifdef PIXMAPCACHE_DEBUG
     fprintf(stderr, gettext("bt::PixmapCache: use %08lx %4ux%4u, count %4u\n"),
             it->second.pixmap, width, height, it->second.count);
