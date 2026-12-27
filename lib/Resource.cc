@@ -28,7 +28,9 @@
 #include <X11/Xlib.h>
 #include <X11/Xresource.h>
 
+#include <charconv>
 #include <cstdio>
+#include <string>
 
 #include <cstring>
 
@@ -181,32 +183,33 @@ void bt::Resource::write(const char* resource, const char* value)
 { XrmPutStringResource(&db, resource, value); }
 
 
-void bt::Resource::write(const char* resource, int value) {
-  char tmp[16];
-  snprintf(tmp, 16, "%d", value);
-  write(resource, tmp);
+namespace {
+
+// Format an integer via std::to_chars into a std::string.
+template <typename T>
+std::string to_string_chars(T value) {
+  char buf[64];
+  auto res = std::to_chars(buf, buf + sizeof(buf), value);
+  return std::string(buf, res.ptr);
 }
 
-
-void bt::Resource::write(const char* resource, unsigned int value) {
-  char tmp[16];
-  snprintf(tmp, 16, "%u", value);
-  write(resource, tmp);
-}
+} // namespace
 
 
-void bt::Resource::write(const char* resource, long value) {
-  char tmp[64];
-  snprintf(tmp, 64, "%ld", value);
-  write(resource, tmp);
-}
+void bt::Resource::write(const char* resource, int value)
+{ write(resource, to_string_chars(value)); }
 
 
-void bt::Resource::write(const char* resource, unsigned long value) {
-  char tmp[64];
-  snprintf(tmp, 64, "%lu", value);
-  write(resource, tmp);
-}
+void bt::Resource::write(const char* resource, unsigned int value)
+{ write(resource, to_string_chars(value)); }
+
+
+void bt::Resource::write(const char* resource, long value)
+{ write(resource, to_string_chars(value)); }
+
+
+void bt::Resource::write(const char* resource, unsigned long value)
+{ write(resource, to_string_chars(value)); }
 
 
 void bt::Resource::write(const char* resource, bool value)
@@ -214,7 +217,7 @@ void bt::Resource::write(const char* resource, bool value)
 
 
 void bt::Resource::write(const char* resource, double value) {
-  char tmp[80];
-  snprintf(tmp, 80, "%f", value);
-  write(resource, tmp);
+  char buf[64];
+  auto res = std::to_chars(buf, buf + sizeof(buf), value);
+  write(resource, std::string(buf, res.ptr));
 }

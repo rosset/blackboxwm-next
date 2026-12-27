@@ -35,6 +35,8 @@
 #include <PixmapCache.hh>
 #include <Unicode.hh>
 
+#include <string>
+
 #include <X11/Xutil.h>
 #include <sys/time.h>
 #include <assert.h>
@@ -265,13 +267,14 @@ void Toolbar::reconfigure(void) {
   if (ttmp != -1) {
     struct tm *tt = localtime(&ttmp);
     if (tt) {
-      char t[1024];
-      int len = strftime(t, 1024, options.strftime_format.c_str(), tt);
+      std::string t(1024, '\0');
+      size_t len = strftime(t.data(), t.size(), options.strftime_format.c_str(), tt);
       if (len == 0) { // invalid time format found
         // so use the default
         const_cast<std::string &>(options.strftime_format) = "%I:%M %p";
-        len = strftime(t, 1024, options.strftime_format.c_str(), tt);
+        len = strftime(t.data(), t.size(), options.strftime_format.c_str(), tt);
       }
+      t.resize(len);
       /*
        * find the length of the rendered string and add room for two extra
        * characters to it.  This allows for variable width output of the fonts.
@@ -455,14 +458,16 @@ void Toolbar::redrawClockLabel(void) {
 
   time_t tmp = 0;
   struct tm *tt = 0;
-  char str[1024];
+  std::string str(1024, '\0');
   if ((tmp = time(nullptr)) == -1)
     return; // should not happen
   tt = localtime(&tmp);
   if (! tt)
     return; // ditto
-  if (! strftime(str, sizeof(str), options.strftime_format.c_str(), tt))
+  size_t len = strftime(str.data(), str.size(), options.strftime_format.c_str(), tt);
+  if (len == 0)
     return; // ditto
+  str.resize(len);
 
   bt::Pen pen(_screen->screenNumber(), style.clock_text);
   bt::drawText(style.font, pen, frame.clock, u, style.alignment,

@@ -83,10 +83,9 @@ BScreen::BScreen(Blackbox *bb, unsigned int scrn) :
   screen_info(bb->display().screenInfo(scrn)), _blackbox(bb),
   _resource(bb->resource().screenResource(scrn))
 {
-  char name[32];
+  const std::string name = std::format("WM_S{}", screen_info.screenNumber());
 
-  snprintf(name, 32, "WM_S%d", screen_info.screenNumber());
-  wm_sn = XInternAtom(_blackbox->XDisplay(), name, False);
+  wm_sn = XInternAtom(_blackbox->XDisplay(), name.c_str(), False);
 
   select_window =
     XCreateSimpleWindow(_blackbox->XDisplay(), screen_info.rootWindow(),
@@ -1440,40 +1439,47 @@ void BScreen::InitMenu(void) {
                 _blackbox->applicationName().c_str(),
                 _blackbox->resource().menuFilename());
       } else {
-        char line[1025];
-        memset(line, 0, 1025);
+        while (true) {
+          std::string line(1024, '\0');
+          if (! fgets(line.data(), line.size(), menu_file))
+            break;
+          line.resize(strnlen(line.data(), line.size()));
 
-        while (fgets(line, 1024, menu_file) && ! feof(menu_file)) {
-          char *b = line, *p = b, *e = b + strnlen(line, 1024);
           /* Remove the newline character if necessary */
-          if (e > b && *(e-1) == '\n') {
-            e--;
-            *e = '\0';
-          }
-          for (; p < e && isspace(*p); p++) ;
-          if (*p == '#')
+          if (! line.empty() && line.back() == '\n')
+            line.pop_back();
+
+          size_t p = 0;
+          size_t e = line.size();
+          for (; p < e && isspace(static_cast<unsigned char>(line[p])); p++) ;
+          if (p < e && line[p] == '#')
             continue;
-          for (; p < e && isspace(*p); p++) ;
-          if (!strncasecmp(p, "[begin]", 7)) {
+          for (; p < e && isspace(static_cast<unsigned char>(line[p])); p++) ;
+          if (line.compare(p, 7, "[begin]") == 0) {
             p += 7;
-            for (; p < e && isspace(*p); p++) ;
-            if (*p == '(') {
+            for (; p < e && isspace(static_cast<unsigned char>(line[p])); p++) ;
+            std::string title;
+            if (p < e && line[p] == '(') {
               p++;
-              for (b = p; p < e; p++) {
-                if (*p == ')') {
-                  *p = '\0';
+              size_t b = p;
+              for (; p < e; p++) {
+                if (line[p] == ')') {
+                  line.erase(p);
+                  e = line.size();
                   break;
                 }
-                if (*p == '\\') {
-                  memmove(p, p + 1, strlen(p) + 1);
-                  e--;
+                if (line[p] == '\\') {
+                  line.erase(p, 1);
+                  e = line.size();
                 }
               }
               if (p >= e)
                 p = b;
+              title = line.substr(p, e - p);
+            } else {
+              title = line.substr(p, e - p);
             }
-            *p = '\0';
-            _rootmenu->setTitle(bt::toUnicode(b));
+            _rootmenu->setTitle(bt::toUnicode(title));
             defaultMenu = parseMenuFile(menu_file, _rootmenu.get());
             break;
           }
@@ -1506,81 +1512,78 @@ void BScreen::InitMenu(void) {
 
 
 static
-size_t string_within(char begin, char end,
-                     const char *input, size_t start_at, size_t length,
-                     char *output) {
-  bool parse = False;
-  size_t index = 0;
+std::string string_within(char begin, char end,
+                          const std::string &input, size_t start_at) {
+  std::string output;
+  bool parse = false;
   size_t i = start_at;
+  const size_t length = input.size();
   for (; i < length; ++i) {
     if (input[i] == begin) {
-      parse = True;
+      parse = true;
     } else if (input[i] == end) {
       break;
     } else if (parse) {
       if (input[i] == '\\' && i < length - 1) i++;
-      output[index++] = input[i];
+      output += input[i];
     }
   }
 
-  if (parse)
-    output[index] = '\0';
-  else
-    output[0] = '\0';
-
-  return i;
+  return output;
 }
 
 
 bool BScreen::parseMenuFile(FILE *file, Rootmenu *menu) {
-  char line[1024], keyword[1024], label[1024], command[1024];
-  bool done = False;
+  bool done = false;
 
   while (! (done || feof(file))) {
-    memset(line, 0, 1024);
-    memset(label, 0, 1024);
-    memset(command, 0, 1024);
-
-    if (! fgets(line, 1024, file))
+    std::string line(1024, '\0');
+    if (! fgets(line.data(), line.size(), file))
       continue;
+    line.resize(strnlen(line.data(), line.size()));
 
     /* Remove the newline character if necessary */
-    if (line[0] != '\0' && line[strlen(line) - 1] == '\n')
-      line[strlen(line) - 1] = '\0';
+    if (! line.empty() && line.back() == '\n')
+      line.pop_back();
 
     size_t pos = 0;
-    size_t line_length = strlen(line);
-
-    for (pos = 0; pos < line_length; pos++)
+    for (; pos < line.size(); pos++)
       if (line[pos] != ' ') break;
 
-    if (line[pos] == '#') // comment, skip it
+    if (pos < line.size() && line[pos] == '#') // comment, skip it
       continue;
 
     unsigned int key = 0;
 
     // get the keyword enclosed in []'s
-    pos = string_within('[', ']', line, 0, line_length, keyword);
+    size_t kpos = line.find('[', pos);
+    std::string keyword = (kpos == std::string::npos)
+                        ? std::string()
+                        : string_within('[', ']', line, kpos);
+    if (kpos != std::string::npos)
+      kpos = line.find(']', kpos);
+    pos = (kpos == std::string::npos) ? pos : kpos + 1;
 
-    if (keyword[0] == '\0') {  // no keyword, no menu entry
+    if (keyword.empty()) {  // no keyword, no menu entry
       continue;
     } else {
-      size_t len = strlen(keyword);
-      for (size_t i = 0; i < len; ++i) {
-        if (keyword[i] != ' ')
-          key += tolower(keyword[i]);
-      }
+      for (char c : keyword)
+        if (c != ' ')
+          key += tolower(static_cast<unsigned char>(c));
     }
 
     // get the label enclosed in ()'s
-    pos = string_within('(', ')', line, pos, line_length, label);
+    size_t lpos = line.find('(', pos);
+    std::string label = string_within('(', ')', line,
+                                      (lpos == std::string::npos) ? pos : lpos);
+    pos = (lpos == std::string::npos) ? pos : lpos + 1;
 
     // get the command enclosed in {}'s
-    pos = string_within('{', '}', line, pos, line_length, command);
+    std::string command = string_within('{', '}', line, pos);
 
     switch (key) {
     case 311: // end
-      done = True;
+      done = true;
 
       break;
 
@@ -1589,24 +1592,22 @@ bool BScreen::parseMenuFile(FILE *file, Rootmenu *menu) {
       break;
 
     case 333: // nop
-      if (! *label)
-        label[0] = '\0';
       menu->setItemEnabled(menu->insertItem(bt::toUnicode(label)), false);
       break;
 
     case 421: // exec
-      if (! (*label && *command)) {
+      if (label.empty() || command.empty()) {
         fprintf(stderr,
                 gettext("%s: [exec] error, no menu label and/or command defined\n"),
                 _blackbox->applicationName().c_str());
         continue;
       }
 
-      menu->insertFunction(bt::toUnicode(label), BScreen::Execute, command);
+      menu->insertFunction(bt::toUnicode(label), BScreen::Execute, command.c_str());
       break;
 
     case 442: // exit
-      if (! *label) {
+      if (label.empty()) {
         fprintf(stderr, gettext("%s: [exit] error, no menu label defined\n"),
                 _blackbox->applicationName().c_str());
         continue;
@@ -1616,7 +1617,7 @@ bool BScreen::parseMenuFile(FILE *file, Rootmenu *menu) {
       break;
 
     case 561: { // style
-      if (! (*label && *command)) {
+      if (label.empty() || command.empty()) {
         fprintf(stderr,
                 gettext("%s: [style] error, no menu label and/or filename defined\n"),
                 _blackbox->applicationName().c_str());
@@ -1630,7 +1631,7 @@ bool BScreen::parseMenuFile(FILE *file, Rootmenu *menu) {
     }
 
     case 630: // config
-      if (! *label) {
+      if (label.empty()) {
         fprintf(stderr, gettext("%s: [config] error, no label defined\n"),
                 _blackbox->applicationName().c_str());
         continue;
@@ -1640,14 +1641,14 @@ bool BScreen::parseMenuFile(FILE *file, Rootmenu *menu) {
       break;
 
     case 740: { // include
-      if (! *label) {
+      if (label.empty()) {
         fprintf(stderr, gettext("%s: [include] error, no filename defined\n"),
                 _blackbox->applicationName().c_str());
         continue;
       }
 
       bool pipe_menu = label[0] == '|';
-      std::string newfile = bt::expandTilde(pipe_menu ? label + 1 : label);
+      std::string newfile = bt::expandTilde(pipe_menu ? label.substr(1) : label);
       FILE *submenufile = pipe_menu
                           ? popen(newfile.c_str(), "r")
                           : fopen(newfile.c_str(), "r");
@@ -1680,7 +1681,7 @@ bool BScreen::parseMenuFile(FILE *file, Rootmenu *menu) {
       break;
 
     case 767: { // submenu
-      if (! *label) {
+      if (label.empty()) {
         fprintf(stderr, gettext("%s: [submenu] error, no menu label defined\n"),
                 _blackbox->applicationName().c_str());
         continue;
@@ -1690,7 +1691,7 @@ bool BScreen::parseMenuFile(FILE *file, Rootmenu *menu) {
         new Rootmenu(*_blackbox, screen_info.screenNumber(), this);
       submenu->showTitle();
 
-      if (*command)
+      if (! command.empty())
         submenu->setTitle(bt::toUnicode(command));
       else
         submenu->setTitle(bt::toUnicode(label));
@@ -1702,15 +1703,15 @@ bool BScreen::parseMenuFile(FILE *file, Rootmenu *menu) {
       break;
 
     case 773: { // restart
-      if (! *label) {
+      if (label.empty()) {
         fprintf(stderr, gettext("%s: [restart] error, no menu label defined\n"),
                 _blackbox->applicationName().c_str());
         continue;
       }
 
-      if (*command) {
+      if (! command.empty()) {
         menu->insertFunction(bt::toUnicode(label),
-                             BScreen::RestartOther, command);
+                             BScreen::RestartOther, command.c_str());
       } else {
         menu->insertFunction(bt::toUnicode(label), BScreen::Restart);
       }
@@ -1718,7 +1719,7 @@ bool BScreen::parseMenuFile(FILE *file, Rootmenu *menu) {
     }
 
     case 845: { // reconfig
-      if (! *label) {
+      if (label.empty()) {
         fprintf(stderr, gettext("%s: [reconfig] error, no menu label defined\n"),
                 _blackbox->applicationName().c_str());
         continue;
@@ -1730,16 +1731,16 @@ bool BScreen::parseMenuFile(FILE *file, Rootmenu *menu) {
 
     case 995:    // stylesdir
     case 1113: { // stylesmenu
-      bool newmenu = ((key == 1113) ? True : False);
+      bool newmenu = ((key == 1113) ? true : false);
 
-      if (! *label || (! *command && newmenu)) {
+      if (label.empty() || (command.empty() && newmenu)) {
         fprintf(stderr,
                 gettext("%s: [stylesdir/stylesmenu] error, no directory defined\n"),
                 _blackbox->applicationName().c_str());
         continue;
       }
 
-      char *directory = ((newmenu) ? command : label);
+      const std::string &directory = ((newmenu) ? command : label);
 
       std::string stylesdir = bt::expandTilde(directory);
 
@@ -1810,7 +1811,7 @@ bool BScreen::parseMenuFile(FILE *file, Rootmenu *menu) {
       break;
 
     case 1090: { // workspaces
-      if (! *label) {
+      if (label.empty()) {
         fprintf(stderr, gettext("%s: [workspaces] error, no menu label defined\n"),
                 _blackbox->applicationName().c_str());
         continue;
