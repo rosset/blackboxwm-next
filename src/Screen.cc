@@ -486,7 +486,7 @@ void BScreen::updateGeomWindow(void) {
   }
 
   const bt::Texture &texture =
-    (style.focus.label.texture() == bt::Texture::Parent_Relative)
+    (style.focus.label.texture() == bt::Texture::Type::Parent_Relative)
     ? style.focus.title
     : style.focus.label;
   geom_w += (texture.borderWidth() * 2);
@@ -1886,7 +1886,7 @@ void BScreen::showGeometry(GeometryType type, const bt::Rect &rect) {
 
   const WindowStyle &style = _resource.windowStyle();
   const bt::Texture &texture =
-    (style.focus.label.texture() == bt::Texture::Parent_Relative)
+    (style.focus.label.texture() == bt::Texture::Type::Parent_Relative)
     ? style.focus.title
     : style.focus.label;
   const bt::Rect u(0, 0, geom_w, geom_h);

@@ -70,11 +70,11 @@ private:
   BScreen *active_screen;
 
   using WindowLookup = std::map<Window, BlackboxWindow*>;
-  typedef WindowLookup::value_type WindowLookupPair;
+  using WindowLookupPair = WindowLookup::value_type;
   WindowLookup windowSearchList;
 
   using GroupLookup = std::map<Window, BWindowGroup*>;
-  typedef GroupLookup::value_type GroupLookupPair;
+  using GroupLookupPair = GroupLookup::value_type;
   GroupLookup groupSearchList;
 
   BlackboxWindow *focused_window;

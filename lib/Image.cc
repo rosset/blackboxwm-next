@@ -588,46 +588,46 @@ bt::Image::~Image(void) {
 
 Pixmap bt::Image::render(const Display &display, unsigned int screen,
                          const bt::Texture &texture) {
-  if (texture.texture() & bt::Texture::Parent_Relative)
+  if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Parent_Relative)))
     return ParentRelative;
-  if (texture.texture() & bt::Texture::Solid)
+  if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Solid)))
     return None;
-  if (!(texture.texture() & bt::Texture::Gradient))
+  if (!((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Gradient))))
     return None;
 
   const Color from = texture.color1(), to = texture.color2();
-  const bool interlaced = texture.texture() & bt::Texture::Interlaced;
+  const bool interlaced = (static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Interlaced));
 
   data = new RGB[width * height];
 
-  if (texture.texture() & bt::Texture::Diagonal)
+  if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Diagonal)))
     dgradient(from, to, interlaced);
-  else if (texture.texture() & bt::Texture::Elliptic)
+  else if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Elliptic)))
     egradient(from, to, interlaced);
-  else if (texture.texture() & bt::Texture::Horizontal)
+  else if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Horizontal)))
     hgradient(from, to, interlaced);
-  else if (texture.texture() & bt::Texture::Pyramid)
+  else if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Pyramid)))
     pgradient(from, to, interlaced);
-  else if (texture.texture() & bt::Texture::Rectangle)
+  else if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Rectangle)))
     rgradient(from, to, interlaced);
-  else if (texture.texture() & bt::Texture::Vertical)
+  else if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Vertical)))
     partial_vgradient(from, to, interlaced, 0, height);
-  else if (texture.texture() & bt::Texture::CrossDiagonal)
+  else if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::CrossDiagonal)))
     cdgradient(from, to, interlaced);
-  else if (texture.texture() & bt::Texture::PipeCross)
+  else if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::PipeCross)))
     pcgradient(from, to, interlaced);
-  else if (texture.texture() & bt::Texture::SplitVertical)
+  else if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::SplitVertical)))
     svgradient(from, to, interlaced);
 
-  if (texture.texture() & bt::Texture::Raised)
+  if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Raised)))
     raisedBevel(texture.borderWidth());
-  else if (texture.texture() & bt::Texture::Sunken)
+  else if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Sunken)))
     sunkenBevel(texture.borderWidth());
 
   Pixmap pixmap = renderPixmap(display, screen);
 
   unsigned int bw = 0;
-  if (texture.texture() & bt::Texture::Border) {
+  if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Border))) {
     Pen penborder(screen, texture.borderColor());
     bw = texture.borderWidth();
 

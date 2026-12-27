@@ -70,46 +70,46 @@ void bt::Texture::setColor1(const bt::Color &new_color) {
 void bt::Texture::setDescription(const std::string &d) {
   descr = tolower(d);
   if (descr.find("parentrelative") != std::string::npos) {
-    setTexture(bt::Texture::Parent_Relative);
+    setTexture(bt::Texture::Type::Parent_Relative);
   } else {
-    setTexture(0);
+    setTexture(static_cast<bt::Texture::Type>(0));
 
     if (descr.find("gradient") != std::string::npos) {
-      addTexture(bt::Texture::Gradient);
+      addTexture(bt::Texture::Type::Gradient);
       if (descr.find("crossdiagonal") != std::string::npos)
-        addTexture(bt::Texture::CrossDiagonal);
+        addTexture(bt::Texture::Type::CrossDiagonal);
       else if (descr.find("rectangle") != std::string::npos)
-        addTexture(bt::Texture::Rectangle);
+        addTexture(bt::Texture::Type::Rectangle);
       else if (descr.find("pyramid") != std::string::npos)
-        addTexture(bt::Texture::Pyramid);
+        addTexture(bt::Texture::Type::Pyramid);
       else if (descr.find("pipecross") != std::string::npos)
-        addTexture(bt::Texture::PipeCross);
+        addTexture(bt::Texture::Type::PipeCross);
       else if (descr.find("elliptic") != std::string::npos)
-        addTexture(bt::Texture::Elliptic);
+        addTexture(bt::Texture::Type::Elliptic);
       else if (descr.find("horizontal") != std::string::npos)
-        addTexture(bt::Texture::Horizontal);
+        addTexture(bt::Texture::Type::Horizontal);
       else if (descr.find("splitvertical") != std::string::npos)
-        addTexture(bt::Texture::SplitVertical);
+        addTexture(bt::Texture::Type::SplitVertical);
       else if (descr.find("vertical") != std::string::npos)
-        addTexture(bt::Texture::Vertical);
+        addTexture(bt::Texture::Type::Vertical);
       else
-        addTexture(bt::Texture::Diagonal);
+        addTexture(bt::Texture::Type::Diagonal);
     } else {
-      addTexture(bt::Texture::Solid);
+      addTexture(bt::Texture::Type::Solid);
     }
 
     if (descr.find("sunken") != std::string::npos)
-      addTexture(bt::Texture::Sunken);
+      addTexture(bt::Texture::Type::Sunken);
     else if (descr.find("flat") != std::string::npos)
-      addTexture(bt::Texture::Flat);
+      addTexture(bt::Texture::Type::Flat);
     else
-      addTexture(bt::Texture::Raised);
+      addTexture(bt::Texture::Type::Raised);
 
     if (descr.find("interlaced") != std::string::npos)
-      addTexture(bt::Texture::Interlaced);
+      addTexture(bt::Texture::Type::Interlaced);
 
     if (descr.find("border") != std::string::npos)
-      addTexture(bt::Texture::Border);
+      addTexture(bt::Texture::Type::Border);
   }
 }
 
@@ -151,8 +151,8 @@ bt::Texture bt::textureResource(const Display &display,
 
   texture.setDescription(description);
 
-  if ((texture.texture() & bt::Texture::Gradient)
-      || (texture.texture() & bt::Texture::Interlaced)) {
+  if (((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Gradient)))
+      || ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Interlaced)))) {
     std::string color1, color2;
     color1 = resource.read(name + ".color1",
                            className + ".Color1",
@@ -176,7 +176,7 @@ bt::Texture bt::textureResource(const Display &display,
     texture.setColor1(Color::namedColor(display, screen, color1));
   }
 
-  if (texture.texture() & bt::Texture::Border) {
+  if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Border))) {
     Color borderColor =
       Color::namedColor(display, screen,
                         resource.read(name + ".borderColor",
@@ -221,12 +221,12 @@ void bt::drawTexture(unsigned int screen,
                      Pixmap pixmap) {
   Pen pen(screen, texture.color1());
 
-  if ((texture.texture() & Texture::Gradient) && pixmap) {
+  if (((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Gradient))) && pixmap) {
     XCopyArea(pen.XDisplay(), pixmap, drawable, pen.gc(),
               urect.x() - trect.x(), urect.y() - trect.y(),
               urect.width(), urect.height(), urect.x(), urect.y());
     return;
-  } else if (!(texture.texture() & Texture::Solid)) {
+  } else if (!((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Solid)))) {
     XClearArea(pen.XDisplay(), drawable,
                urect.x(), urect.y(), urect.width(), urect.height(), False);
     return; // might be Parent_Relative or empty
@@ -236,7 +236,7 @@ void bt::drawTexture(unsigned int screen,
                  urect.x(), urect.y(), urect.width(), urect.height());
 
   int bw = static_cast<int>(texture.borderWidth());
-  if (texture.texture() & bt::Texture::Border &&
+  if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Border)) &&
       (trect.left() == urect.left() || trect.right() == urect.right() ||
        trect.top() == urect.top() || trect.bottom() == urect.bottom())) {
     Pen penborder(screen, texture.borderColor());
@@ -246,7 +246,7 @@ void bt::drawTexture(unsigned int screen,
                    trect.width() - bw, trect.height() - bw);
   }
 
-  if (texture.texture() & bt::Texture::Interlaced) {
+  if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Interlaced))) {
     Pen peninterlace(screen, texture.color2());
     int begin = trect.top()    + bw;
     while (begin < urect.top()) begin += 2;
@@ -266,7 +266,7 @@ void bt::drawTexture(unsigned int screen,
     Pen penlight(screen, texture.lightColor());
     Pen penshadow(screen, texture.shadowColor());
 
-    if (texture.texture() & bt::Texture::Raised) {
+    if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Raised))) {
       XDrawLine(pen.XDisplay(), drawable, penshadow.gc(),
                 trect.left() + bw,  trect.bottom() - bw,
                 trect.right() - bw, trect.bottom() - bw);
@@ -280,7 +280,7 @@ void bt::drawTexture(unsigned int screen,
       XDrawLine(pen.XDisplay(), drawable, penlight.gc(),
                 trect.left() + bw, trect.bottom() - bw,
                 trect.left() + bw, trect.top() + bw);
-    } else if (texture.texture() & bt::Texture::Sunken) {
+    } else if ((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Sunken))) {
       XDrawLine(pen.XDisplay(), drawable, penlight.gc(),
                 trect.left() + bw,  trect.bottom() - bw,
                 trect.right() - bw, trect.bottom() - bw);

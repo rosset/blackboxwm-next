@@ -249,9 +249,9 @@ void Slit::reconfigure(void) {
                           frame.rect.width(), frame.rect.height(),
                           frame.pixmap);
 /*** START: BBDOCK PATCH FOR DOCK APPS THAT USE ParentRelative **************/
-  if ((texture.texture() & bt::Texture::Gradient) && frame.pixmap)
+  if (((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Gradient))) && frame.pixmap)
     XSetWindowBackgroundPixmap(display, frame.window, frame.pixmap);
-  else if ((texture.texture() & bt::Texture::Solid))
+  else if (((static_cast<unsigned long>(texture.texture()) & static_cast<unsigned long>(bt::Texture::Type::Solid))))
     XSetWindowBackground(display, frame.window, 
       texture.color1().pixel(screen->screenNumber()));
 /*** STOP: BBDOCK PATCH FOR DOCK APPS THAT USE ParentRelative ***************/

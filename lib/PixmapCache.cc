@@ -133,10 +133,10 @@ Pixmap bt::RealPixmapCache::find(unsigned int screen,
                                  Pixmap old_pixmap) {
   release(old_pixmap);
 
-  if (texture.texture() == (Texture::Flat | Texture::Solid))
+  if (static_cast<unsigned long>(texture.texture()) == (static_cast<unsigned long>(Texture::Type::Flat) | static_cast<unsigned long>(Texture::Type::Solid)))
     return None;
 
-  if (texture.texture() == Texture::Parent_Relative)
+  if (texture.texture() == Texture::Type::Parent_Relative)
     return ParentRelative;
 
   Pixmap p;

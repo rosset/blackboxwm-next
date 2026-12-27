@@ -47,10 +47,10 @@ public:
     LayerDesktop
   };
 
-  typedef StackEntityList::iterator iterator;
-  typedef StackEntityList::reverse_iterator reverse_iterator;
-  typedef StackEntityList::const_iterator const_iterator;
-  typedef StackEntityList::const_reverse_iterator const_reverse_iterator;
+  using iterator = StackEntityList::iterator;
+  using reverse_iterator = StackEntityList::reverse_iterator;
+  using const_iterator = StackEntityList::const_iterator;
+  using const_reverse_iterator = StackEntityList::const_reverse_iterator;
 
   StackingList(void);
 

@@ -510,23 +510,23 @@ void ScreenResource::loadStyle(BScreen* screen, const std::string& style) {
   flat_black.setDescription("flat solid");
   flat_black.setColor1(bt::Color(0, 0, 0));
 
-  if (_windowStyle.focus.title.texture() == bt::Texture::Parent_Relative)
+  if (_windowStyle.focus.title.texture() == bt::Texture::Type::Parent_Relative)
     _windowStyle.focus.title = flat_black;
-  if (_windowStyle.unfocus.title.texture() == bt::Texture::Parent_Relative)
+  if (_windowStyle.unfocus.title.texture() == bt::Texture::Type::Parent_Relative)
     _windowStyle.unfocus.title = flat_black;
-  if (_windowStyle.focus.handle.texture() == bt::Texture::Parent_Relative)
+  if (_windowStyle.focus.handle.texture() == bt::Texture::Type::Parent_Relative)
     _windowStyle.focus.handle = flat_black;
-  if (_windowStyle.unfocus.handle.texture() == bt::Texture::Parent_Relative)
+  if (_windowStyle.unfocus.handle.texture() == bt::Texture::Type::Parent_Relative)
     _windowStyle.unfocus.handle = flat_black;
-  if (_windowStyle.focus.grip.texture() == bt::Texture::Parent_Relative)
+  if (_windowStyle.focus.grip.texture() == bt::Texture::Type::Parent_Relative)
     _windowStyle.focus.grip = flat_black;
-  if (_windowStyle.unfocus.grip.texture() == bt::Texture::Parent_Relative)
+  if (_windowStyle.unfocus.grip.texture() == bt::Texture::Type::Parent_Relative)
     _windowStyle.unfocus.grip = flat_black;
 
-  if (_toolbarStyle.toolbar.texture() == bt::Texture::Parent_Relative)
+  if (_toolbarStyle.toolbar.texture() == bt::Texture::Type::Parent_Relative)
     _toolbarStyle.toolbar = flat_black;
 
-  if (_slitStyle.slit.texture() == bt::Texture::Parent_Relative)
+  if (_slitStyle.slit.texture() == bt::Texture::Type::Parent_Relative)
     _slitStyle.slit = flat_black;
 }
 

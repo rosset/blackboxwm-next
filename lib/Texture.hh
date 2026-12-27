@@ -70,7 +70,7 @@ namespace bt {
 
   class Texture {
   public:
-    enum Type {
+    enum class Type : unsigned long {
       // bevel options
       Flat                = (1l<<0),
       Sunken              = (1l<<1),
@@ -97,7 +97,7 @@ namespace bt {
     };
 
     inline Texture(void)
-      : t(0ul), bw(0u)
+      : t(static_cast<Type>(0)), bw(0u)
     { }
     inline Texture(const Texture &tt)
     { *this = tt; }
@@ -123,12 +123,12 @@ namespace bt {
     inline const Color &shadowColor(void) const
     { return sc; }
 
-    inline unsigned long texture(void) const
+    inline Type texture(void) const
     { return t; }
-    inline void setTexture(unsigned long _texture)
+    inline void setTexture(Type _texture)
     { t  = _texture; }
-    inline void addTexture(unsigned long _texture)
-    { t |= _texture; }
+    inline void addTexture(Type _texture)
+    { t = static_cast<Type>(static_cast<unsigned long>(t) | static_cast<unsigned long>(_texture)); }
 
     inline unsigned int borderWidth(void) const
     { return bw; }
@@ -146,7 +146,7 @@ namespace bt {
   private:
     std::string descr;
     Color c1, c2, bc, lc, sc;
-    unsigned long t;
+    Type t;
     unsigned int bw;
   };
 
