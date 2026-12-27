@@ -648,11 +648,9 @@ void bt::Menu::hide(void) {
   _active_submenu = nullptr;
   _parent_menu = nullptr;
 
-  const ItemList::iterator &end = _items.end();
-  ItemList::iterator it;
-  for (it = _items.begin(); it != end; ++it) {
-    if (it->active) {
-      it->active = false;
+  for (auto &item : _items) {
+    if (item.active) {
+      item.active = false;
       break;
     }
   }
@@ -676,11 +674,9 @@ void bt::Menu::refresh(void)
 
 
 void bt::Menu::reconfigure(void) {
-  const ItemList::iterator &end = _items.end();
-  ItemList::iterator it;
-  for (it = _items.begin(); it != end; ++it) {
-    if (it->sub)
-      it->sub->reconfigure();
+  for (auto &item : _items) {
+    if (item.sub)
+      item.sub->reconfigure();
   }
 
   invalidateSize();
@@ -702,18 +698,16 @@ void bt::Menu::updateSize(void) {
   unsigned int col_h = 0u, max_col_h = 0u;
   unsigned int row = 0u, cols = 1u;
   _itemw = std::max(20u, _trect.width());
-  const ItemList::iterator &end = _items.end();
-  ItemList::iterator it;
-  for (it= _items.begin(); it != end; ++it) {
-    if (it->isSeparator()) {
+  for (auto &item : _items) {
+    if (item.isSeparator()) {
       _itemw = std::max(_itemw, 20u);
-      it->height = style->separatorHeight();
-      col_h += it->height;
+      item.height = style->separatorHeight();
+      col_h += item.height;
     } else {
-      const Rect &rect = style->itemRect(*it);
+      const Rect &rect = style->itemRect(item);
       _itemw = std::max(_itemw, rect.width());
-      it->height = rect.height();
-      col_h += it->height;
+      item.height = rect.height();
+      col_h += item.height;
     }
 
     ++row;
@@ -787,21 +781,20 @@ void bt::Menu::buttonPressEvent(const XButtonEvent * const event) {
   Rect r(_irect.x(), _irect.y(), _itemw, 0);
   int row = 0, col = 0;
   unsigned int index = 0;
-  const ItemList::iterator &end = _items.end();
-  ItemList::iterator it;
-  for (it = _items.begin(); it != end; ++it, ++index) {
-    r.setHeight(it->height);
+  for (auto &item : _items) {
+    r.setHeight(item.height);
 
-    if (!it->separator) {
-      if (it->enabled && r.contains(event->x, event->y)) {
-        if (!it->active)
-          activateItem(r, *it);
+    if (!item.separator) {
+      if (item.enabled && r.contains(event->x, event->y)) {
+        if (!item.active)
+          activateItem(r, item);
         // ensure the submenu is visible
         showActiveSubmenu();
       }
     }
 
     positionRect(r, row, col);
+    ++index;
   }
 }
 
@@ -885,21 +878,20 @@ void bt::Menu::motionNotifyEvent(const XMotionEvent * const event) {
   int row = 0, col = 0;
   unsigned int index = 0;
   const unsigned int old_active = _active_index;
-  const ItemList::iterator &end = _items.end();
-  ItemList::iterator it;
-  for (it = _items.begin(); it != end; ++it, ++index) {
-    r.setHeight(it->height);
+  for (auto &item : _items) {
+    r.setHeight(item.height);
 
-    if (!it->separator) {
+    if (!item.separator) {
       if (r.contains(event->x, event->y)) {
-        if (!it->active && it->enabled)
-          activateItem(r, *it);
-      } else if (it->active) {
-        deactivateItem(r, *it, false);
+        if (!item.active && item.enabled)
+          activateItem(r, item);
+      } else if (item.active) {
+        deactivateItem(r, item, false);
       }
     }
 
     positionRect(r, row, col);
+    ++index;
   }
 
   if (_active_index != old_active)
@@ -910,15 +902,13 @@ void bt::Menu::motionNotifyEvent(const XMotionEvent * const event) {
 void bt::Menu::leaveNotifyEvent(const XCrossingEvent * const /*unused*/) {
   Rect r(_irect.x(), _irect.y(), _itemw, 0);
   int row = 0, col = 0;
-  const ItemList::iterator &end = _items.end();
-  ItemList::iterator it;
-  for (it = _items.begin(); it != end; ++it) {
-    r.setHeight(it->height);
+  for (auto &item : _items) {
+    r.setHeight(item.height);
 
     // deactivate the item unless its menu is visible
-    if (!it->separator) {
-      if (it->active && !(_current_submenu && _current_submenu == it->sub))
-        deactivateItem(r, *it);
+    if (!item.separator) {
+      if (item.active && !(_current_submenu && _current_submenu == item.sub))
+        deactivateItem(r, item);
     }
 
     positionRect(r, row, col);
@@ -941,15 +931,15 @@ void bt::Menu::leaveNotifyEvent(const XCrossingEvent * const /*unused*/) {
 
     r.setRect(_irect.x(), _irect.y(), _itemw, 0);
     row = col = 0;
-    for (it = _items.begin(); it != end; ++it) {
-      r.setHeight(it->height);
+    for (auto &item : _items) {
+      r.setHeight(item.height);
 
-      if (!it->separator) {
-        if (it->active && (!_current_submenu || it->sub != _current_submenu ||
-                           !_current_submenu->isVisible()))
-          deactivateItem(r, *it);
-        else if (it->sub == _current_submenu)
-          activateItem(r, *it);
+      if (!item.separator) {
+        if (item.active && (!_current_submenu || item.sub != _current_submenu ||
+                            !_current_submenu->isVisible()))
+          deactivateItem(r, item);
+        else if (item.sub == _current_submenu)
+          activateItem(r, item);
       }
 
       positionRect(r, row, col);
@@ -980,14 +970,12 @@ void bt::Menu::exposeEvent(const XExposeEvent * const event) {
   // only draw items that intersect with the needed update rect
   r.setRect(_irect.x(), _irect.y(), _itemw, 0);
   int row = 0, col = 0;
-  const ItemList::const_iterator &end = _items.end();
-  ItemList::const_iterator it;
-  for (it = _items.begin(); it != end; ++it) {
+  for (const auto &item : _items) {
     // note: we are reusing r from above, which is no longer needed now
-    r.setHeight(it->height);
+    r.setHeight(item.height);
 
     if (r.intersects(u))
-      style->drawItem(_window, r, *it, _apixmap);
+      style->drawItem(_window, r, item, _apixmap);
 
     positionRect(r, row, col);
   }
@@ -1275,17 +1263,15 @@ void bt::Menu::activateIndex(unsigned int index) {
 
   Rect r(_irect.x(), _irect.y(), _itemw, 0);
   int row = 0, col = 0;
-  const ItemList::iterator &end = _items.end();
-  ItemList::iterator it;
-  for (it = _items.begin(); it != end; ++it) {
-    r.setHeight(it->height);
+  for (auto &item : _items) {
+    r.setHeight(item.height);
 
-    if (!it->separator) {
-      if (it->indx == index) {
-        if (!it->active && it->enabled)
-          activateItem(r, *it);
-      } else if (it->active) {
-        deactivateItem(r, *it);
+    if (!item.separator) {
+      if (item.indx == index) {
+        if (!item.active && item.enabled)
+          activateItem(r, item);
+      } else if (item.active) {
+        deactivateItem(r, item);
       }
     }
 
