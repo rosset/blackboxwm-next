@@ -28,6 +28,8 @@
 #include <Timer.hh>
 #include <Util.hh>
 
+#include <memory>
+
 #include "Screen.hh"
 
 class Toolbar : public StackEntity, public bt::TimeoutHandler,
@@ -50,7 +52,7 @@ private:
 
   Blackbox *blackbox;
   BScreen *_screen;
-  bt::Timer *clock_timer, *hide_timer;
+  std::unique_ptr<bt::Timer> clock_timer, hide_timer;
   bt::EWMH::Strut strut;
 
   int clock_timer_resolution;

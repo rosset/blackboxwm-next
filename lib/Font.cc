@@ -107,7 +107,7 @@ namespace bt {
     };
 
     using Cache = std::map<FontName,FontRef>;
-    typedef Cache::value_type CacheItem;
+    using CacheItem = Cache::value_type;
     Cache cache;
   };
 

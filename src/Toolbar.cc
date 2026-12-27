@@ -57,7 +57,7 @@ Toolbar::Toolbar(BScreen *scrn) {
   blackbox = _screen->blackbox();
 
   // get the clock updating every minute
-  clock_timer = new bt::Timer(blackbox, this);
+  clock_timer.reset(new bt::Timer(blackbox, this));
   clock_timer->recurring(True);
 
   const ToolbarOptions &options = _screen->resource().toolbarOptions();
@@ -75,7 +75,7 @@ Toolbar::Toolbar(BScreen *scrn) {
     clock_timer_resolution = 3600;
   }
 
-  hide_timer = new bt::Timer(blackbox, this);
+  hide_timer.reset(new bt::Timer(blackbox, this));
   hide_timer->setTimeout(blackbox->resource().autoRaiseDelay());
 
   setLayer(options.always_on_top
@@ -191,8 +191,8 @@ Toolbar::~Toolbar(void) {
   // all children windows are destroyed by this call as well
   XDestroyWindow(display, frame.window);
 
-  delete hide_timer;
-  delete clock_timer;
+  hide_timer.reset();
+  clock_timer.reset();
 }
 
 
@@ -768,11 +768,11 @@ void Toolbar::exposeEvent(const XExposeEvent * const event) {
 
 
 void Toolbar::timeout(bt::Timer *timer) {
-  if (timer == clock_timer) {
+  if (timer == clock_timer.get()) {
     redrawClockLabel();
 
     clock_timer->setTimeout(nextTimeout(clock_timer_resolution));
-  } else if (timer == hide_timer) {
+  } else if (timer == hide_timer.get()) {
     hidden = ! hidden;
     if (hidden)
       XMoveWindow(display, frame.window,
