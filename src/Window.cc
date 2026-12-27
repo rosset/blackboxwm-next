@@ -765,27 +765,38 @@ static MotifHints readMotifWMHints(Blackbox *blackbox, Window window) {
  * Returns the value of the WM_HINTS property.  If the property is not
  * set, a set of default values is returned instead.
  */
-static WMHints readWMHints(Blackbox *blackbox, Window window) {
+static WMHints hintsFromXWMHints(const XWMHints *wmhint) {
   WMHints wmh;
   wmh.accept_focus = false;
   wmh.window_group = None;
   wmh.initial_state = NormalState;
   wmh.urgency = false;
 
+  if (wmhint) {
+    if (wmhint->flags & InputHint)
+      wmh.accept_focus = (wmhint->input == True);
+    if (wmhint->flags & StateHint)
+      wmh.initial_state = wmhint->initial_state;
+    if (wmhint->flags & WindowGroupHint)
+      wmh.window_group = wmhint->window_group;
+    if (wmhint->flags & XUrgencyHint)
+      wmh.urgency = true;
+  }
+
+  return wmh;
+}
+
+static WMHints readWMHints(Blackbox *blackbox, Window window) {
   XWMHints *wmhint = XGetWMHints(blackbox->XDisplay(), window);
-  if (!wmhint) return wmh;
+  WMHints wmh = hintsFromXWMHints(wmhint);
+  if (wmhint) XFree(wmhint);
+  return wmh;
+}
 
-  if (wmhint->flags & InputHint)
-    wmh.accept_focus = (wmhint->input == True);
-  if (wmhint->flags & StateHint)
-    wmh.initial_state = wmhint->initial_state;
-  if (wmhint->flags & WindowGroupHint)
-    wmh.window_group = wmhint->window_group;
-  if (wmhint->flags & XUrgencyHint)
-    wmh.urgency = true;
-
-  XFree(wmhint);
-
+// takes ownership of a prefetched XWMHints (frees it)
+static WMHints readWMHintsOwn(XWMHints *prefetched) {
+  WMHints wmh = hintsFromXWMHints(prefetched);
+  if (prefetched) XFree(prefetched);
   return wmh;
 }
 
@@ -991,7 +1002,8 @@ static void clearState(Blackbox *blackbox, Window window) {
  * old delete-this-in-constructor pattern that left a dangling pointer in
  * BScreen::windowList when the client vanished mid-manage.
  */
-std::unique_ptr<BlackboxWindow> BlackboxWindow::create(Blackbox *b, Window w, BScreen *s)
+std::unique_ptr<BlackboxWindow> BlackboxWindow::create(Blackbox *b, Window w, BScreen *s,
+                                                       XWMHints *wmhints)
 {
   XWindowAttributes wattrib;
   if (! XGetWindowAttributes(b->XDisplay(), w, &wattrib) ||
@@ -1002,11 +1014,9 @@ std::unique_ptr<BlackboxWindow> BlackboxWindow::create(Blackbox *b, Window w, BS
     return nullptr;
   }
 
-  auto win = std::make_unique<BlackboxWindow>(b, w, s);
-  // The constructor re-runs XGetWindowAttributes; it will succeed here
-  // because we just verified the window exists.  If it somehow fails,
-  // the constructor's early-return path leaves the object in a valid
-  // (partially initialized) state and the caller checks findWindow().
+  // hand the attributes we already fetched to the constructor so it
+  // does not have to make the same server round-trip again
+  auto win = std::make_unique<BlackboxWindow>(b, w, s, &wattrib, wmhints);
   return win;
 }
 
@@ -1014,7 +1024,9 @@ std::unique_ptr<BlackboxWindow> BlackboxWindow::create(Blackbox *b, Window w, BS
 /*
  * Initializes the class with default values/the window's set initial values.
  */
-BlackboxWindow::BlackboxWindow(Blackbox *b, Window w, BScreen *s) {
+BlackboxWindow::BlackboxWindow(Blackbox *b, Window w, BScreen *s,
+                               const XWindowAttributes *prefetched_wattrib,
+                               XWMHints *prefetched_wmhints) {
   // fprintf(stderr, "BlackboxWindow size: %d bytes\n",
   //         sizeof(BlackboxWindow));
 
@@ -1040,11 +1052,14 @@ BlackboxWindow::BlackboxWindow(Blackbox *b, Window w, BScreen *s) {
 
   blackbox->XGrabServer();
 
-  // fetch client size and placement
+  // fetch client size and placement (reusing attributes the factory
+  // already fetched when available, to avoid a duplicate round-trip)
   XWindowAttributes wattrib;
-  if (! XGetWindowAttributes(blackbox->XDisplay(),
-                             client.window, &wattrib) ||
-      ! wattrib.screen || wattrib.override_redirect) {
+  if (prefetched_wattrib) {
+    wattrib = *prefetched_wattrib;
+  } else if (! XGetWindowAttributes(blackbox->XDisplay(),
+                                    client.window, &wattrib) ||
+             ! wattrib.screen || wattrib.override_redirect) {
 #ifdef    DEBUG
     fprintf(stderr,
             gettext("BlackboxWindow::BlackboxWindow(): XGetWindowAttributes failed\n"));
@@ -1108,7 +1123,10 @@ BlackboxWindow::BlackboxWindow(Blackbox *b, Window w, BScreen *s) {
   client.ewmh = ::readEWMH(blackbox->ewmh(), client.window,
                            _screen->currentWorkspace());
   client.motif = ::readMotifWMHints(blackbox, client.window);
-  client.wmhints = ::readWMHints(blackbox, client.window);
+  if (prefetched_wmhints)
+    client.wmhints = ::readWMHintsOwn(prefetched_wmhints);
+  else
+    client.wmhints = ::readWMHints(blackbox, client.window);
   client.wmnormal = ::readWMNormalHints(blackbox, client.window,
                                         _screen->screenInfo());
   client.wmprotocols = ::readWMProtocols(blackbox, client.window);

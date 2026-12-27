@@ -30,6 +30,8 @@
 
 #include <EWMH.hh>
 
+#include <X11/Xutil.h>
+
 #include <memory>
 
 
@@ -296,8 +298,11 @@ public:
   // Factory: returns nullptr when the client window cannot be managed
   // (XGetWindowAttributes failure), instead of the old delete-this-in-ctor
   // pattern that left a dangling pointer in BScreen::windowList.
-  static std::unique_ptr<BlackboxWindow> create(Blackbox *b, Window w, BScreen *s);
-  BlackboxWindow(Blackbox *b, Window w, BScreen *s);
+  static std::unique_ptr<BlackboxWindow> create(Blackbox *b, Window w, BScreen *s,
+                                                XWMHints *wmhints = nullptr);
+  BlackboxWindow(Blackbox *b, Window w, BScreen *s,
+                 const XWindowAttributes *wattrib = nullptr,
+                 XWMHints *wmhints = nullptr);
   ~BlackboxWindow(void) override;
 
   inline bool isTransient(void) const

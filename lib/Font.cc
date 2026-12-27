@@ -564,21 +564,29 @@ bt::ustring bt::ellideText(const bt::ustring &text,
                            const bt::ustring &ellide,
                            unsigned int screen,
                            const bt::Font &font) {
-  bt::ustring visible = text;
-  bt::Rect r = bt::textRect(screen, font, visible);
+  if (bt::textRect(screen, font, text).width() <= max_width)
+    return text;
 
-  if (r.width() > max_width) {
-    const int min_c = (ellide.length() * 3) - 1;
-    int c = visible.length();
-    while (--c > min_c && r.width() > max_width) {
-      visible = bt::ellideText(text, c, ellide);
-      r = bt::textRect(screen, font, visible);
-    }
-    if (c <= min_c)
-      visible = ellide; // couldn't ellide enough
+  const size_t min_c = (ellide.length() * 3) - 1;
+  size_t lo = min_c + 1, hi = text.length();
+
+  // find the largest count that fits within max_width using binary
+  // search instead of decrementing one character at a time (each step
+  // costs a toLocale() conversion plus a text extents round-trip)
+  while (lo < hi) {
+    const size_t mid = lo + (hi - lo + 1) / 2;
+    if (bt::textRect(screen, font,
+                     bt::ellideText(text, mid, ellide)).width() <= max_width)
+      lo = mid;
+    else
+      hi = mid - 1;
   }
 
-  return visible;
+  if (lo == min_c + 1 &&
+      bt::textRect(screen, font, bt::ellideText(text, lo, ellide)).width() > max_width)
+    return ellide; // couldn't ellide enough
+
+  return bt::ellideText(text, lo, ellide);
 }
 
 

@@ -709,17 +709,22 @@ void BScreen::manageWindow(Window w) {
   XWMHints *wmhints = XGetWMHints(_blackbox->XDisplay(), w);
   bool slit_client = (wmhints && (wmhints->flags & StateHint) &&
                       wmhints->initial_state == WithdrawnState);
-  if (wmhints) XFree(wmhints);
 
   if (slit_client) {
+    if (wmhints) XFree(wmhints);
     if (!_slit) createSlit();
     _slit->addClient(w);
     return;
   }
 
-  auto win_ptr = BlackboxWindow::create(_blackbox, w, this);
-  if (! win_ptr)
+  // ownership of wmhints transfers to the BlackboxWindow constructor,
+  // which frees it after reading (avoids a duplicate XGetWMHints
+  // round-trip inside the constructor)
+  auto win_ptr = BlackboxWindow::create(_blackbox, w, this, wmhints);
+  if (! win_ptr) {
+    if (wmhints) XFree(wmhints);
     return;
+  }
   BlackboxWindow *win = win_ptr.get();
   // verify that we have managed the window
   if (_blackbox->findWindow(w) != win) return;
