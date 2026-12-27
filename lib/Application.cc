@@ -51,6 +51,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <errno.h>
+#include <atomic>
 
 #if defined(__GNUC__)
 #  if __GNUC__ == 3 && __GNUC_MINOR__ == 3
@@ -62,7 +63,12 @@ static void *workaround __attribute__((__unused__)) = 0;
 
 
 static bt::Application *base_app = 0;
-static sig_atomic_t pending_signals = 0;
+// Lock-free atomic so the handler's set and the event loop's clear cannot
+// race: a plain sig_atomic_t |= is a read-modify-write, so two signals
+// arriving while the first handler is still running (empty sa_mask allows
+// nesting) clobber each other's bit, and a signal landing between the
+// loop's test and its clear is lost entirely.
+static std::atomic<unsigned int> pending_signals{0};
 
 
 static int handleXErrors(Display *d, XErrorEvent *e) {
@@ -87,7 +93,7 @@ static int handleXErrors(Display *d, XErrorEvent *e) {
 // will be handled later by the event loop (ie. if signal 2 is caught,
 // bit 2 is set)
 static void signalhandler(int sig)
-{ pending_signals |= (1 << sig); }
+{ pending_signals.fetch_or(1u << sig, std::memory_order_relaxed); }
 
 
 bt::Application::Application(const std::string &app_name, const char *dpy_name,
@@ -102,7 +108,17 @@ bt::Application::Application(const std::string &app_name, const char *dpy_name,
 
   struct sigaction action;
   action.sa_handler = signalhandler;
-  action.sa_mask = sigset_t();
+  // Block every caught signal while any of them is being handled, so the
+  // handler cannot nest and interleave its fetch_or with another's.
+  sigemptyset(&action.sa_mask);
+  sigaddset(&action.sa_mask, SIGHUP);
+  sigaddset(&action.sa_mask, SIGINT);
+  sigaddset(&action.sa_mask, SIGQUIT);
+  sigaddset(&action.sa_mask, SIGTERM);
+  sigaddset(&action.sa_mask, SIGPIPE);
+  sigaddset(&action.sa_mask, SIGCHLD);
+  sigaddset(&action.sa_mask, SIGUSR1);
+  sigaddset(&action.sa_mask, SIGUSR2);
   action.sa_flags = SA_NOCLDSTOP;
 
   // non-fatal signals
@@ -212,14 +228,19 @@ void bt::Application::run(void) {
   const int xfd = XConnectionNumber(_display->XDisplay());
 
   while (run_state == RunState::Running) {
-    if (pending_signals) {
+    const unsigned int pending =
+      pending_signals.load(std::memory_order_relaxed);
+    if (pending) {
       // handle any pending signals
-      const unsigned int sigmax = sizeof(pending_signals) * 8;
+      const unsigned int sigmax = sizeof(pending) * 8;
       for (unsigned int sig = 0; sig < sigmax; ++sig) {
-        if (!(pending_signals & (1u << sig)))
+        if (!(pending & (1u << sig)))
           continue;
 
-        pending_signals &= ~(1u << sig);
+        // Clear only this bit; a signal arriving during process_signal()
+        // stays set for the next loop iteration (fetch_and is atomic, so
+        // nothing is lost between the test here and the clear).
+        pending_signals.fetch_and(~(1u << sig), std::memory_order_relaxed);
 
         setRunState(RunState::Signalled);
         if (process_signal(sig)) {
