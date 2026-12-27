@@ -46,7 +46,7 @@ namespace bt {
   public:
     enum class Type { Normal, Separator };
     inline MenuItem(Type t, const ustring &l = ustring())
-      : sub(0), lbl(l), ident(~0u), indx(~0u), height(0),
+      : sub(nullptr), lbl(l), ident(~0u), indx(~0u), height(0),
         separator(t == Type::Separator),
         active(0), title(0), enabled(1), checked(0)
     { }

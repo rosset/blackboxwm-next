@@ -73,7 +73,7 @@ void Workspace::setName(const bt::ustring &new_name) {
 
 
 void Workspace::addWindow(BlackboxWindow *win) {
-  assert(win != 0);
+  assert(win != nullptr);
   assert(win->workspace() == _id || win->workspace() == bt::BSENTINEL);
 
   win->setWorkspace(_id);

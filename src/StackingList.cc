@@ -32,7 +32,7 @@
 #include <cstdio>
 
 
-static StackEntity * const zero = 0;
+static StackEntity * const zero = nullptr;
 
 
 StackingList::StackingList(void) {

@@ -39,7 +39,7 @@
 #include <assert.h>
 
 
-bt::MenuStyle **bt::MenuStyle::styles = 0;
+bt::MenuStyle **bt::MenuStyle::styles = nullptr;
 
 
 bt::MenuStyle *bt::MenuStyle::get(Application &app,
@@ -48,7 +48,7 @@ bt::MenuStyle *bt::MenuStyle::get(Application &app,
   if (!styles) {
     styles = new MenuStyle*[screen_count];
     for (unsigned int i = 0; i < screen_count; ++i)
-      styles[i] = 0;
+      styles[i] = nullptr;
   }
   // we need to remap screen N to 0 if there is only one
   const size_t index = (screen_count == 1) ? 0 : screen;
@@ -236,7 +236,7 @@ namespace bt {
     Menu *showmenu;
     Menu *hidemenu;
     inline MenuDelay(void)
-      : showmenu(0), hidemenu(0)
+      : showmenu(nullptr), hidemenu(nullptr)
     { }
     inline void timeout(Timer *) {
       if (hidemenu)
@@ -611,10 +611,10 @@ void bt::Menu::show(void) {
 
   // explicitly shown, no need to do it later
   if (menudelay.showmenu == this)
-    menudelay.showmenu = 0;
+    menudelay.showmenu = nullptr;
   // don't hide this menu later if it is shown now
   if (menudelay.hidemenu == this)
-    menudelay.hidemenu = 0;
+    menudelay.hidemenu = nullptr;
 
   updatePixmaps();
 
@@ -635,18 +635,18 @@ void bt::Menu::hide(void) {
     _current_submenu->hide();
 
   if (_parent_menu && _parent_menu->isVisible())
-    _parent_menu->_current_submenu = 0;
+    _parent_menu->_current_submenu = nullptr;
 
   // don't show this menu later if it is hidden now
   if (menudelay.showmenu == this)
-    menudelay.showmenu = 0;
+    menudelay.showmenu = nullptr;
   // explicitly hidden, no need to do it later
   if (menudelay.hidemenu == this)
-    menudelay.hidemenu = 0;
+    menudelay.hidemenu = nullptr;
 
   _active_index = ~0u;
-  _active_submenu = 0;
-  _parent_menu = 0;
+  _active_submenu = nullptr;
+  _parent_menu = nullptr;
 
   const ItemList::iterator &end = _items.end();
   ItemList::iterator it;
@@ -935,8 +935,8 @@ void bt::Menu::leaveNotifyEvent(const XCrossingEvent * const /*unused*/) {
       over other items in the menu)
     */
     _current_submenu = menudelay.hidemenu;
-    menudelay.showmenu = 0;
-    menudelay.hidemenu = 0;
+    menudelay.showmenu = nullptr;
+    menudelay.hidemenu = nullptr;
     _timer.stop();
 
     r.setRect(_irect.x(), _irect.y(), _itemw, 0);
@@ -1206,7 +1206,7 @@ void bt::Menu::activateItem(const Rect &rect, MenuItem &item) {
 
   menudelay.showmenu = item.sub;
   if (menudelay.hidemenu == item.sub)
-    menudelay.hidemenu = 0;
+    menudelay.hidemenu = nullptr;
   if (!item.sub || item.sub->isVisible())
     return;
 
@@ -1250,7 +1250,7 @@ void bt::Menu::deactivateItem(const Rect &rect, MenuItem &item,
   // clear old active item
   if (_active_index == item.indx) {
     _active_index = ~0u;
-    _active_submenu = 0;
+    _active_submenu = nullptr;
   }
 
   item.active = false;
@@ -1259,7 +1259,7 @@ void bt::Menu::deactivateItem(const Rect &rect, MenuItem &item,
 
   if (item.sub) {
     if (menudelay.showmenu == item.sub)
-      menudelay.showmenu = 0;
+      menudelay.showmenu = nullptr;
     if (item.sub->isVisible()) {
       if (hide_submenu)
         item.sub->hide();
@@ -1300,12 +1300,12 @@ void bt::Menu::showActiveSubmenu(void) {
 
   if (menudelay.hidemenu)
     menudelay.hidemenu->hide();
-  menudelay.hidemenu = 0;
+  menudelay.hidemenu = nullptr;
 
   // active submenu, keep the menu item marked active and ensure
   // that the menu is visible
   if (!_active_submenu->isVisible())
     _active_submenu->show();
-  menudelay.showmenu = 0;
+  menudelay.showmenu = nullptr;
   _timer.stop();
 }

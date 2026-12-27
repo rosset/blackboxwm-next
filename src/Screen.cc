@@ -859,7 +859,7 @@ bool BScreen::focusFallback(const BlackboxWindow *win) {
     }
 
     // try to focus the top-most window in the same layer as win
-    const StackEntity * const zero = 0;
+    const StackEntity * const zero = nullptr;
     StackingList::iterator it = _stackingList.layer(win->layer()),
                           end = std::find(it, _stackingList.end(), zero);
     assert(it != _stackingList.end() && end != _stackingList.end());
@@ -1013,7 +1013,7 @@ StackingList::iterator raiseWindow(StackingList &stackingList,
     return stackingList.end();
   }
 
-  BWindowGroup *group = 0;
+  BWindowGroup *group = nullptr;
   if (win) {
     group = win->findWindowGroup();
     if (group) {
@@ -1081,7 +1081,7 @@ void BScreen::raiseWindow(StackEntity *entity) {
   }
 
   // find the first entity above us (if any)
-  StackEntity *above = 0;
+  StackEntity *above = nullptr;
   StackingList::iterator layer = _stackingList.layer(entity->layer()),
                          begin = _stackingList.begin(),
                             it = layer;
@@ -1266,7 +1266,7 @@ void BScreen::lowerWindow(StackEntity *entity) {
   }
 
   // find the entity above us (if any)
-  StackEntity *above = 0;
+  StackEntity *above = nullptr;
   StackingList::iterator begin = _stackingList.begin(),
                             it = top;
   if (it != begin) {

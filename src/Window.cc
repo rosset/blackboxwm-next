@@ -234,7 +234,7 @@ static BWindowGroup *update_window_group(Window window_group,
   if (!group) {
     new BWindowGroup(blackbox, window_group);
     group = win->findWindowGroup();
-    assert(group != 0);
+    assert(group != nullptr);
   }
   group->addWindow(win);
   return group;
@@ -2088,11 +2088,11 @@ void BlackboxWindow::removeTransient(BlackboxWindow *win)
 
 
 BlackboxWindow *BlackboxWindow::findTransientFor(void) const {
-  BlackboxWindow *win = 0;
+  BlackboxWindow *win = nullptr;
   if (isTransient()) {
     win = blackbox->findWindow(client.transient_for);
     if (win && win->_screen != _screen)
-      win = 0;
+      win = nullptr;
   }
   return win;
 }
@@ -2144,7 +2144,7 @@ BlackboxWindowList BlackboxWindow::buildFullTransientList(void) const {
 
 
 BWindowGroup *BlackboxWindow::findWindowGroup(void) const {
-  BWindowGroup *group = 0;
+  BWindowGroup *group = nullptr;
   if (client.wmhints.window_group)
     group = blackbox->findWindowGroup(client.wmhints.window_group);
   return group;
@@ -3426,7 +3426,7 @@ void BlackboxWindow::propertyNotifyEvent(const XPropertyEvent * const event) {
       if (isTransient() && !findTransientFor() && isGroupTransient())
         group->removeTransient(this);
       group->removeWindow(this);
-      group = 0;
+      group = nullptr;
     }
 
     client.wmhints = ::readWMHints(blackbox, client.window);
