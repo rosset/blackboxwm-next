@@ -220,7 +220,7 @@ public:
   void rereadMenu(void);
   void shutdown(void);
 
-  enum GeometryType { Position, Size };
+  enum class GeometryType { Position, Size };
   void showGeometry(GeometryType type, const bt::Rect &rect);
   void hideGeometry(void);
 

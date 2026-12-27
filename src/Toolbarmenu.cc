@@ -106,8 +106,8 @@ void Toolbarmenu::itemClicked(unsigned int id, unsigned int button) {
     _bscreen->saveResource();
     if (toolbar) {
       StackingList::Layer new_layer = (options.always_on_top
-                                       ? StackingList::LayerAbove
-                                       : StackingList::LayerNormal);
+                                       ? StackingList::Layer::LayerAbove
+                                       : StackingList::Layer::LayerNormal);
       _bscreen->stackingList().changeLayer(toolbar, new_layer);
       _bscreen->restackWindows();
     }
@@ -137,35 +137,35 @@ ToolbarPlacementmenu::ToolbarPlacementmenu(bt::Application &app,
   showTitle();
 
 // TRANS Top left corner of the screen.
-  insertItem(bt::toUnicode(gettext("Top Left")),      Toolbar::TopLeft);
+  insertItem(bt::toUnicode(gettext("Top Left")),      static_cast<unsigned int>(Toolbar::Placement::TopLeft));
 // TRANS Centered at the top of the screen.
-  insertItem(bt::toUnicode(gettext("Top Center")),    Toolbar::TopCenter);
+  insertItem(bt::toUnicode(gettext("Top Center")),    static_cast<unsigned int>(Toolbar::Placement::TopCenter));
 // TRANS Top right corner of the screen.
-  insertItem(bt::toUnicode(gettext("Top Right")),     Toolbar::TopRight);
+  insertItem(bt::toUnicode(gettext("Top Right")),     static_cast<unsigned int>(Toolbar::Placement::TopRight));
   insertSeparator();
 // TRANS Bottom left corner of the screen.
-  insertItem(bt::toUnicode(gettext("Bottom Left")),   Toolbar::BottomLeft);
+  insertItem(bt::toUnicode(gettext("Bottom Left")),   static_cast<unsigned int>(Toolbar::Placement::BottomLeft));
 // TRANS Centered at the bottom of the screen.
-  insertItem(bt::toUnicode(gettext("Bottom Center")), Toolbar::BottomCenter);
+  insertItem(bt::toUnicode(gettext("Bottom Center")), static_cast<unsigned int>(Toolbar::Placement::BottomCenter));
 // TRANS Bottom right corner of the screen.
-  insertItem(bt::toUnicode(gettext("Bottom Right")),  Toolbar::BottomRight);
+  insertItem(bt::toUnicode(gettext("Bottom Right")),  static_cast<unsigned int>(Toolbar::Placement::BottomRight));
 }
 
 
 void ToolbarPlacementmenu::refresh(void) {
   const ToolbarOptions &options = _bscreen->resource().toolbarOptions();
-  setItemChecked(Toolbar::TopLeft,
-                 options.placement == Toolbar::TopLeft);
-  setItemChecked(Toolbar::TopCenter,
-                 options.placement == Toolbar::TopCenter);
-  setItemChecked(Toolbar::TopRight,
-                 options.placement == Toolbar::TopRight);
-  setItemChecked(Toolbar::BottomLeft,
-                 options.placement == Toolbar::BottomLeft);
-  setItemChecked(Toolbar::BottomCenter,
-                 options.placement == Toolbar::BottomCenter);
-  setItemChecked(Toolbar::BottomRight,
-                 options.placement == Toolbar::BottomRight);
+  setItemChecked(static_cast<unsigned int>(Toolbar::Placement::TopLeft),
+                 options.placement == static_cast<unsigned int>(Toolbar::Placement::TopLeft));
+  setItemChecked(static_cast<unsigned int>(Toolbar::Placement::TopCenter),
+                 options.placement == static_cast<unsigned int>(Toolbar::Placement::TopCenter));
+  setItemChecked(static_cast<unsigned int>(Toolbar::Placement::TopRight),
+                 options.placement == static_cast<unsigned int>(Toolbar::Placement::TopRight));
+  setItemChecked(static_cast<unsigned int>(Toolbar::Placement::BottomLeft),
+                 options.placement == static_cast<unsigned int>(Toolbar::Placement::BottomLeft));
+  setItemChecked(static_cast<unsigned int>(Toolbar::Placement::BottomCenter),
+                 options.placement == static_cast<unsigned int>(Toolbar::Placement::BottomCenter));
+  setItemChecked(static_cast<unsigned int>(Toolbar::Placement::BottomRight),
+                 options.placement == static_cast<unsigned int>(Toolbar::Placement::BottomRight));
 }
 
 
@@ -177,7 +177,7 @@ void ToolbarPlacementmenu::itemClicked(unsigned int id, unsigned int button) {
   ToolbarOptions &options =
     const_cast<ToolbarOptions &>(_bscreen->resource().toolbarOptions());
 
-  options.placement = id;
+  options.placement = static_cast<int>(static_cast<Toolbar::Placement>(id));
   if (toolbar)
     toolbar->setPlacement(static_cast<Toolbar::Placement>(id));
   _bscreen->saveResource();

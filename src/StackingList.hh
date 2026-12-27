@@ -39,7 +39,7 @@ using WindowStack = std::vector<Window>;
 
 class StackingList {
 public:
-  enum Layer {
+  enum class Layer {
     LayerNormal,
     LayerFullScreen,
     LayerAbove,
@@ -88,7 +88,7 @@ class StackEntity {
 private:
   StackingList::Layer _layer;
 public:
-  inline StackEntity() : _layer(StackingList::LayerNormal) { }
+  inline StackEntity() : _layer(StackingList::Layer::LayerNormal) { }
   inline virtual ~StackEntity() { }
   inline void setLayer(StackingList::Layer new_layer)
   { _layer = new_layer; }

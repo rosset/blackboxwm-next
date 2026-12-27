@@ -1144,7 +1144,7 @@ BlackboxWindow::BlackboxWindow(Blackbox *b, Window w, BScreen *s) {
 
   switch (windowType()) {
   case WindowType::Desktop:
-    setLayer(StackingList::LayerDesktop);
+    setLayer(StackingList::Layer::LayerDesktop);
     break;
 
   case WindowType::Tooltip:
@@ -1152,18 +1152,18 @@ BlackboxWindow::BlackboxWindow(Blackbox *b, Window w, BScreen *s) {
   case WindowType::DropdownMenu:
   case WindowType::PopupMenu:
   case WindowType::Combo:
-    setLayer(StackingList::LayerAbove);
+    setLayer(StackingList::Layer::LayerAbove);
     break;
 
   case WindowType::Dock:
-    setLayer(StackingList::LayerAbove);
+    setLayer(StackingList::Layer::LayerAbove);
     /* fall thru */
 
   default:
     if (client.ewmh.above)
-      setLayer(StackingList::LayerAbove);
+      setLayer(StackingList::Layer::LayerAbove);
     else if (client.ewmh.below)
-      setLayer(StackingList::LayerBelow);
+      setLayer(StackingList::Layer::LayerBelow);
     break;
   } // switch
 
@@ -2680,7 +2680,7 @@ void BlackboxWindow::setFullScreen(bool b) {
     configure(_screen->screenInfo().rect());
 
     if (isVisible())
-      changeLayer(StackingList::LayerFullScreen);
+      changeLayer(StackingList::Layer::LayerFullScreen);
 
     updateEWMHState();
     updateEWMHAllowedActions();
@@ -2698,7 +2698,7 @@ void BlackboxWindow::setFullScreen(bool b) {
     blackbox->ewmh().setFrameExtents(client.window, frame.margin);
 
     if (isVisible())
-      changeLayer(StackingList::LayerNormal);
+      changeLayer(StackingList::Layer::LayerNormal);
 
     if (isMaximized()) {
       reMaximize();
@@ -2801,8 +2801,8 @@ void BlackboxWindow::setFocused(bool focused) {
     if (client.state.focused) {
       XInstallColormap(blackbox->XDisplay(), client.colormap);
     } else {
-      if (client.ewmh.fullscreen && layer() != StackingList::LayerBelow)
-        changeLayer(StackingList::LayerBelow);
+      if (client.ewmh.fullscreen && layer() != StackingList::Layer::LayerBelow)
+        changeLayer(StackingList::Layer::LayerBelow);
     }
   }
 
@@ -2854,10 +2854,10 @@ void BlackboxWindow::updateEWMHState() {
     atoms.push_back(ewmh.wmStateFocused());
 
   switch (layer()) {
-  case StackingList::LayerAbove:
+  case StackingList::Layer::LayerAbove:
     atoms.push_back(ewmh.wmStateAbove());
     break;
-  case StackingList::LayerBelow:
+  case StackingList::Layer::LayerBelow:
     atoms.push_back(ewmh.wmStateBelow());
     break;
   default:
@@ -3259,11 +3259,11 @@ BlackboxWindow::clientMessageEvent(const XClientMessageEvent * const event) {
           second == ewmh.wmStateAbove()) {
         if (action == ewmh.wmStateAdd() ||
             (action == ewmh.wmStateToggle() &&
-             layer() != StackingList::LayerAbove)) {
-          changeLayer(StackingList::LayerAbove);
+             layer() != StackingList::Layer::LayerAbove)) {
+          changeLayer(StackingList::Layer::LayerAbove);
         } else if (action == ewmh.wmStateToggle() ||
                    action == ewmh.wmStateRemove()) {
-          changeLayer(StackingList::LayerNormal);
+          changeLayer(StackingList::Layer::LayerNormal);
         }
       }
 
@@ -3271,11 +3271,11 @@ BlackboxWindow::clientMessageEvent(const XClientMessageEvent * const event) {
           second == ewmh.wmStateBelow()) {
         if (action == ewmh.wmStateAdd() ||
             (action == ewmh.wmStateToggle() &&
-             layer() != StackingList::LayerBelow)) {
-          changeLayer(StackingList::LayerBelow);
+             layer() != StackingList::Layer::LayerBelow)) {
+          changeLayer(StackingList::Layer::LayerBelow);
         } else if (action == ewmh.wmStateToggle() ||
                    action == ewmh.wmStateRemove()) {
-          changeLayer(StackingList::LayerNormal);
+          changeLayer(StackingList::Layer::LayerNormal);
         }
       }
     }
@@ -3893,7 +3893,7 @@ void BlackboxWindow::startMove() {
     blackbox->XGrabServer();
 
     frame.changing = frame.rect;
-    _screen->showGeometry(BScreen::Position, frame.changing);
+    _screen->showGeometry(BScreen::GeometryType::Position, frame.changing);
 
     bt::Pen pen(_screen->screenNumber(), bt::Color(0xff, 0xff, 0xff));
     const int bw = _screen->resource().windowStyle().frame_border_width,
@@ -4058,7 +4058,7 @@ void BlackboxWindow::continueMove(int x_root, int y_root) {
                    frame.changing.height() - bw);
   }
 
-  _screen->showGeometry(BScreen::Position, bt::Rect(dx, dy, 0, 0));
+  _screen->showGeometry(BScreen::GeometryType::Position, bt::Rect(dx, dy, 0, 0));
 }
 
 
@@ -4310,7 +4310,7 @@ void BlackboxWindow::showGeometry(const bt::Rect &r) const {
     h /= client.wmnormal.height_inc;
   }
 
-  _screen->showGeometry(BScreen::Size, bt::Rect(0, 0, w, h));
+  _screen->showGeometry(BScreen::GeometryType::Size, bt::Rect(0, 0, w, h));
 }
 
 

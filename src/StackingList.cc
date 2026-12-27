@@ -85,15 +85,15 @@ StackingList::iterator StackingList::remove(StackEntity *entity) {
 
 StackingList::iterator& StackingList::layer(Layer which) {
   switch (which) { // teehee
-  case LayerNormal:
+  case Layer::LayerNormal:
     return normal;
-  case LayerFullScreen:
+  case Layer::LayerFullScreen:
     return fullscreen;
-  case LayerAbove:
+  case Layer::LayerAbove:
     return above;
-  case LayerBelow:
+  case Layer::LayerBelow:
     return below;
-  case LayerDesktop:
+  case Layer::LayerDesktop:
     return desktop;
   }
 

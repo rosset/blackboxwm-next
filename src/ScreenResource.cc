@@ -70,19 +70,19 @@ void ScreenResource::save(bt::Resource& res, BScreen* screen) {
 
   const char *placement = "CenterRight";
   switch (_slitOptions.placement) {
-  case Slit::TopLeft: placement = "TopLeft"; break;
-  case Slit::CenterLeft: placement = "CenterLeft"; break;
-  case Slit::BottomLeft: placement = "BottomLeft"; break;
-  case Slit::TopCenter: placement = "TopCenter"; break;
-  case Slit::BottomCenter: placement = "BottomCenter"; break;
-  case Slit::TopRight: placement = "TopRight"; break;
-  case Slit::BottomRight: placement = "BottomRight"; break;
-  case Slit::CenterRight: default: placement = "CenterRight"; break;
+  case static_cast<int>(Slit::Placement::TopLeft): placement = "TopLeft"; break;
+  case static_cast<int>(Slit::Placement::CenterLeft): placement = "CenterLeft"; break;
+  case static_cast<int>(Slit::Placement::BottomLeft): placement = "BottomLeft"; break;
+  case static_cast<int>(Slit::Placement::TopCenter): placement = "TopCenter"; break;
+  case static_cast<int>(Slit::Placement::BottomCenter): placement = "BottomCenter"; break;
+  case static_cast<int>(Slit::Placement::TopRight): placement = "TopRight"; break;
+  case static_cast<int>(Slit::Placement::BottomRight): placement = "BottomRight"; break;
+  case static_cast<int>(Slit::Placement::CenterRight): default: placement = "CenterRight"; break;
   }
 
   res.write(rc_string.c_str(), placement);
   res.write(std::format("session.screen{}.slit.direction", number).c_str(),
-            (_slitOptions.direction == Slit::Horizontal) ?
+            (_slitOptions.direction == static_cast<int>(Slit::Direction::Horizontal)) ?
             "Horizontal" : "Vertical");
   res.write(std::format("session.screen{}.slit.onTop", number).c_str(),
             _slitOptions.always_on_top);
@@ -97,12 +97,12 @@ void ScreenResource::save(bt::Resource& res, BScreen* screen) {
             _toolbarOptions.auto_hide);
 
   switch (_toolbarOptions.placement) {
-  case Toolbar::TopLeft: placement = "TopLeft"; break;
-  case Toolbar::BottomLeft: placement = "BottomLeft"; break;
-  case Toolbar::TopCenter: placement = "TopCenter"; break;
-  case Toolbar::TopRight: placement = "TopRight"; break;
-  case Toolbar::BottomRight: placement = "BottomRight"; break;
-  case Toolbar::BottomCenter: default: placement = "BottomCenter"; break;
+  case static_cast<int>(Toolbar::Placement::TopLeft): placement = "TopLeft"; break;
+  case static_cast<int>(Toolbar::Placement::BottomLeft): placement = "BottomLeft"; break;
+  case static_cast<int>(Toolbar::Placement::TopCenter): placement = "TopCenter"; break;
+  case static_cast<int>(Toolbar::Placement::TopRight): placement = "TopRight"; break;
+  case static_cast<int>(Toolbar::Placement::BottomRight): placement = "BottomRight"; break;
+  case static_cast<int>(Toolbar::Placement::BottomCenter): default: placement = "BottomCenter"; break;
   }
 
   res.write(std::format("session.screen{}.toolbar.placement", number).c_str(),
@@ -146,17 +146,17 @@ void ScreenResource::load(bt::Resource& res, unsigned int screen) {
   class_lookup = std::format("Session.screen{}.Toolbar.Placement", screen);
   str = res.read(name_lookup.c_str(), class_lookup.c_str(), "BottomCenter");
   if (! strcasecmp(str.c_str(), "TopLeft"))
-    _toolbarOptions.placement = Toolbar::TopLeft;
+    _toolbarOptions.placement = static_cast<int>(Toolbar::Placement::TopLeft);
   else if (! strcasecmp(str.c_str(), "BottomLeft"))
-    _toolbarOptions.placement = Toolbar::BottomLeft;
+    _toolbarOptions.placement = static_cast<int>(Toolbar::Placement::BottomLeft);
   else if (! strcasecmp(str.c_str(), "TopCenter"))
-    _toolbarOptions.placement = Toolbar::TopCenter;
+    _toolbarOptions.placement = static_cast<int>(Toolbar::Placement::TopCenter);
   else if (! strcasecmp(str.c_str(), "TopRight"))
-    _toolbarOptions.placement = Toolbar::TopRight;
+    _toolbarOptions.placement = static_cast<int>(Toolbar::Placement::TopRight);
   else if (! strcasecmp(str.c_str(), "BottomRight"))
-    _toolbarOptions.placement = Toolbar::BottomRight;
+    _toolbarOptions.placement = static_cast<int>(Toolbar::Placement::BottomRight);
   else
-    _toolbarOptions.placement = Toolbar::BottomCenter;
+    _toolbarOptions.placement = static_cast<int>(Toolbar::Placement::BottomCenter);
 
   name_lookup  = std::format("session.screen{}.toolbar.onTop", screen);
   class_lookup = std::format("Session.screen{}.Toolbar.OnTop", screen);
@@ -176,29 +176,29 @@ void ScreenResource::load(bt::Resource& res, unsigned int screen) {
   class_lookup = std::format("Session.screen{}.Slit.Placement", screen);
   str = res.read(name_lookup.c_str(), class_lookup.c_str(), "CenterRight");
   if (! strcasecmp(str.c_str(), "TopLeft"))
-    _slitOptions.placement = Slit::TopLeft;
+    _slitOptions.placement = static_cast<int>(Slit::Placement::TopLeft);
   else if (! strcasecmp(str.c_str(), "CenterLeft"))
-    _slitOptions.placement = Slit::CenterLeft;
+    _slitOptions.placement = static_cast<int>(Slit::Placement::CenterLeft);
   else if (! strcasecmp(str.c_str(), "BottomLeft"))
-    _slitOptions.placement = Slit::BottomLeft;
+    _slitOptions.placement = static_cast<int>(Slit::Placement::BottomLeft);
   else if (! strcasecmp(str.c_str(), "TopCenter"))
-    _slitOptions.placement = Slit::TopCenter;
+    _slitOptions.placement = static_cast<int>(Slit::Placement::TopCenter);
   else if (! strcasecmp(str.c_str(), "BottomCenter"))
-    _slitOptions.placement = Slit::BottomCenter;
+    _slitOptions.placement = static_cast<int>(Slit::Placement::BottomCenter);
   else if (! strcasecmp(str.c_str(), "TopRight"))
-    _slitOptions.placement = Slit::TopRight;
+    _slitOptions.placement = static_cast<int>(Slit::Placement::TopRight);
   else if (! strcasecmp(str.c_str(), "BottomRight"))
-    _slitOptions.placement = Slit::BottomRight;
+    _slitOptions.placement = static_cast<int>(Slit::Placement::BottomRight);
   else
-    _slitOptions.placement = Slit::CenterRight;
+    _slitOptions.placement = static_cast<int>(Slit::Placement::CenterRight);
 
   name_lookup  = std::format("session.screen{}.slit.direction", screen);
   class_lookup = std::format("Session.screen{}.Slit.Direction", screen);
   str = res.read(name_lookup.c_str(), class_lookup.c_str(), "Vertical");
   if (! strcasecmp(str.c_str(), "Horizontal"))
-    _slitOptions.direction = Slit::Horizontal;
+    _slitOptions.direction = static_cast<int>(Slit::Direction::Horizontal);
   else
-    _slitOptions.direction = Slit::Vertical;
+    _slitOptions.direction = static_cast<int>(Slit::Direction::Vertical);
 
   name_lookup  = std::format("session.screen{}.slit.onTop", screen);
   class_lookup = std::format("Session.screen{}.Slit.OnTop", screen);

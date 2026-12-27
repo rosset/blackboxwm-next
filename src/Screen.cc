@@ -899,10 +899,11 @@ bool BScreen::focusFallback(const BlackboxWindow *win) {
 static
 void raiseGroup(StackingList &stackingList, BWindowGroup *group) {
   BlackboxWindowList windows = group->windows();
-  int layer = StackingList::LayerNormal;
-  for (; layer < StackingList::LayerDesktop; ++layer) {
+  StackingList::Layer layer = StackingList::Layer::LayerNormal;
+  for (; static_cast<int>(layer) < static_cast<int>(StackingList::Layer::LayerDesktop);
+       layer = static_cast<StackingList::Layer>(static_cast<int>(layer) + 1)) {
     StackingList::iterator
-      it, top = stackingList.layer(StackingList::Layer(layer));
+      it, top = stackingList.layer(layer);
     const StackingList::iterator begin = stackingList.begin(),
                                    end = stackingList.end();
 
@@ -994,9 +995,9 @@ StackingList::iterator raiseWindow(StackingList &stackingList,
                                    StackEntity *entity) {
   BlackboxWindow *win = dynamic_cast<BlackboxWindow *>(entity);
   if (win) {
-    if (win->isFullScreen() && win->layer() != StackingList::LayerFullScreen) {
+    if (win->isFullScreen() && win->layer() != StackingList::Layer::LayerFullScreen) {
       // move full-screen windows over all other windows when raising
-      win->changeLayer(StackingList::LayerFullScreen);
+      win->changeLayer(StackingList::Layer::LayerFullScreen);
       return stackingList.end();
     }
   }
@@ -1119,10 +1120,11 @@ void BScreen::raiseWindow(StackEntity *entity) {
 static
 void lowerGroup(StackingList &stackingList, BWindowGroup *group) {
   BlackboxWindowList windows = group->windows();
-  int layer = StackingList::LayerNormal;
-  for (; layer < StackingList::LayerDesktop; ++layer) {
+  StackingList::Layer layer = StackingList::Layer::LayerNormal;
+  for (; static_cast<int>(layer) < static_cast<int>(StackingList::Layer::LayerDesktop);
+       layer = static_cast<StackingList::Layer>(static_cast<int>(layer) + 1)) {
     const StackingList::iterator end = stackingList.end();
-    StackingList::iterator it = stackingList.layer(StackingList::Layer(layer)),
+    StackingList::iterator it = stackingList.layer(layer),
                        bottom = std::find(it, end, (StackEntity *) 0);
     // 'it' points to the top of the layer
     assert(bottom != end);
@@ -1865,10 +1867,10 @@ void BScreen::showGeometry(GeometryType type, const bt::Rect &rect) {
 
   std::string label;
   switch (type) {
-  case Position:
+  case GeometryType::Position:
     label = std::format("X:{:4d}    Y:{:4d}", rect.x(), rect.y());
     break;
-  case Size:
+  case GeometryType::Size:
     label = std::format("W:{:4}    H:{:4}", rect.width(), rect.height());
     break;
   default:
@@ -2176,11 +2178,11 @@ void BScreen::placeWindow(BlackboxWindow *win) {
     bool placed = false;
     BlackboxResource &res = _blackbox->resource();
     switch (res.windowPlacementPolicy()) {
-    case RowSmartPlacement:
-    case ColSmartPlacement:
+    case static_cast<int>(WindowPlacementPolicy::RowSmartPlacement):
+    case static_cast<int>(WindowPlacementPolicy::ColSmartPlacement):
       placed = smartPlacement(win->workspace(), r, usableArea);
       break;
-    case CenterPlacement:
+    case static_cast<int>(WindowPlacementPolicy::CenterPlacement):
       placed = centerPlacement(r, usableArea);
       break;
     default:
@@ -2244,11 +2246,11 @@ bool BScreen::smartPlacement(unsigned int workspace, bt::Rect& rect,
   // constants
   const BlackboxResource &res = _blackbox->resource();
   const bool row_placement =
-    (res.windowPlacementPolicy() == RowSmartPlacement);
+    (res.windowPlacementPolicy() == static_cast<int>(WindowPlacementPolicy::RowSmartPlacement));
   const bool leftright =
-    (res.rowPlacementDirection() == LeftRight);
+    (res.rowPlacementDirection() == static_cast<int>(WindowPlacementPolicy::LeftRight));
   const bool topbottom =
-    (res.colPlacementDirection() == TopBottom);
+    (res.colPlacementDirection() == static_cast<int>(WindowPlacementPolicy::TopBottom));
   const bool ignore_shaded = res.placementIgnoresShaded();
 
   const int left_border   = leftright ? 0 : -1;

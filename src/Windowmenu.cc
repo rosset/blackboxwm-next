@@ -151,12 +151,12 @@ void Windowmenu::refresh(void) {
   setItemEnabled(AlwaysOnTop,
                  _window->hasWindowFunction(WindowFunction::ChangeLayer));
   setItemChecked(AlwaysOnTop,
-                 _window->layer() == StackingList::LayerAbove);
+                 _window->layer() == StackingList::Layer::LayerAbove);
 
   setItemEnabled(AlwaysOnBottom,
                  _window->hasWindowFunction(WindowFunction::ChangeLayer));
   setItemChecked(AlwaysOnBottom,
-                 _window->layer() == StackingList::LayerBelow);
+                 _window->layer() == StackingList::Layer::LayerBelow);
 
   setItemEnabled(KillClient, !_window->isTransient());
 
@@ -205,9 +205,9 @@ void Windowmenu::itemClicked(unsigned int id, unsigned int) {
   case AlwaysOnTop:
     {
       StackingList::Layer new_layer =
-        (_window->layer() == StackingList::LayerAbove
-         ? StackingList::LayerNormal
-         : StackingList::LayerAbove);
+        (_window->layer() == StackingList::Layer::LayerAbove
+         ? StackingList::Layer::LayerNormal
+         : StackingList::Layer::LayerAbove);
       _window->changeLayer(new_layer);
       break;
     }
@@ -215,9 +215,9 @@ void Windowmenu::itemClicked(unsigned int id, unsigned int) {
   case AlwaysOnBottom:
     {
       StackingList::Layer new_layer =
-        (_window->layer() == StackingList::LayerBelow
-         ? StackingList::LayerNormal
-         : StackingList::LayerBelow);
+        (_window->layer() == StackingList::Layer::LayerBelow
+         ? StackingList::Layer::LayerNormal
+         : StackingList::Layer::LayerBelow);
       _window->changeLayer(new_layer);
       break;
     }

@@ -141,13 +141,13 @@ void BlackboxResource::load(Blackbox& blackbox) {
                           "Session.Screen0.WindowPlacement",
                           "RowSmartPlacement"));
   if (strcasecmp(str.c_str(), "ColSmartPlacement") == 0)
-    window_placement_policy = ColSmartPlacement;
+    window_placement_policy = static_cast<int>(WindowPlacementPolicy::ColSmartPlacement);
   else if (strcasecmp(str.c_str(), "CenterPlacement") == 0)
-    window_placement_policy = CenterPlacement;
+    window_placement_policy = static_cast<int>(WindowPlacementPolicy::CenterPlacement);
   else if (strcasecmp(str.c_str(), "CascadePlacement") == 0)
-    window_placement_policy = CascadePlacement;
+    window_placement_policy = static_cast<int>(WindowPlacementPolicy::CascadePlacement);
   else
-    window_placement_policy = RowSmartPlacement;
+    window_placement_policy = static_cast<int>(WindowPlacementPolicy::RowSmartPlacement);
 
   str = res.read("session.rowPlacementDirection",
                  "Session.RowPlacementDirection",
@@ -155,7 +155,7 @@ void BlackboxResource::load(Blackbox& blackbox) {
                           "Session.Screen0.RowPlacementDirection",
                           "lefttoright"));
   row_direction =
-    (strcasecmp(str.c_str(), "righttoleft") == 0) ? RightLeft : LeftRight;
+    (strcasecmp(str.c_str(), "righttoleft") == 0) ? static_cast<int>(WindowPlacementPolicy::RightLeft) : static_cast<int>(WindowPlacementPolicy::LeftRight);
 
   str = res.read("session.colPlacementDirection",
                  "Session.ColPlacementDirection",
@@ -163,7 +163,7 @@ void BlackboxResource::load(Blackbox& blackbox) {
                           "Session.Screen0.ColPlacementDirection",
                           "toptobottom"));
   col_direction =
-    (strcasecmp(str.c_str(), "bottomtotop") == 0) ? BottomTop : TopBottom;
+    (strcasecmp(str.c_str(), "bottomtotop") == 0) ? static_cast<int>(WindowPlacementPolicy::BottomTop) : static_cast<int>(WindowPlacementPolicy::TopBottom);
 
   ignore_shaded =
     res.read("session.placementIgnoresShaded",
@@ -281,27 +281,27 @@ void BlackboxResource::save(Blackbox& blackbox) {
   res.write("session.focusModel", str);
 
   switch (window_placement_policy) {
-  case CascadePlacement:
+  case static_cast<int>(WindowPlacementPolicy::CascadePlacement):
     str = "CascadePlacement";
     break;
-  case CenterPlacement:
+  case static_cast<int>(WindowPlacementPolicy::CenterPlacement):
     str = "CenterPlacement";
     break;
-  case ColSmartPlacement:
+  case static_cast<int>(WindowPlacementPolicy::ColSmartPlacement):
     str = "ColSmartPlacement";
     break;
-  case RowSmartPlacement:
+  case static_cast<int>(WindowPlacementPolicy::RowSmartPlacement):
   default:
     str = "RowSmartPlacement";
     break;
   }
   res.write("session.windowPlacement", str);
   res.write("session.rowPlacementDirection",
-            (row_direction == LeftRight)
+            (row_direction == static_cast<int>(WindowPlacementPolicy::LeftRight))
             ? "LeftToRight"
             : "RightToLeft");
   res.write("session.colPlacementDirection",
-            (col_direction == TopBottom)
+            (col_direction == static_cast<int>(WindowPlacementPolicy::TopBottom))
             ? "TopToBottom"
             : "BottomToTop");
 

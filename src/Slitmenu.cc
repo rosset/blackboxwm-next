@@ -109,8 +109,8 @@ void Slitmenu::itemClicked(unsigned int id, unsigned int button) {
     _bscreen->saveResource();
     if (slit) {
       StackingList::Layer new_layer = (options.always_on_top
-                                       ? StackingList::LayerAbove
-                                       : StackingList::LayerNormal);
+                                       ? StackingList::Layer::LayerAbove
+                                       : StackingList::Layer::LayerNormal);
       _bscreen->stackingList().changeLayer(slit, new_layer);
       _bscreen->restackWindows();
     }
@@ -138,16 +138,16 @@ SlitDirectionmenu::SlitDirectionmenu(bt::Application &app, unsigned int screen,
   showTitle();
 
 // TRANS Arrange the slit horizontally (wider).
-  insertItem(bt::toUnicode(gettext("Horizontal")), Slit::Horizontal);
+  insertItem(bt::toUnicode(gettext("Horizontal")), static_cast<unsigned int>(Slit::Direction::Horizontal));
 // TRANS Arrange the slit vertically (taller).
-  insertItem(bt::toUnicode(gettext("Vertical")), Slit::Vertical);
+  insertItem(bt::toUnicode(gettext("Vertical")), static_cast<unsigned int>(Slit::Direction::Vertical));
 }
 
 
 void SlitDirectionmenu::refresh(void) {
   const SlitOptions &options =_bscreen->resource().slitOptions();
-  setItemChecked(Slit::Horizontal, options.direction == Slit::Horizontal);
-  setItemChecked(Slit::Vertical, options.direction == Slit::Vertical);
+  setItemChecked(static_cast<unsigned int>(Slit::Direction::Horizontal), options.direction == static_cast<unsigned int>(Slit::Direction::Horizontal));
+  setItemChecked(static_cast<unsigned int>(Slit::Direction::Vertical), options.direction == static_cast<unsigned int>(Slit::Direction::Vertical));
 }
 
 
@@ -159,7 +159,7 @@ void SlitDirectionmenu::itemClicked(unsigned int id, unsigned int button) {
   SlitOptions &options =
     const_cast<SlitOptions &>(_bscreen->resource().slitOptions());
 
-  options.direction = id;
+  options.direction = static_cast<int>(static_cast<Slit::Direction>(id));
   _bscreen->saveResource();
   if (slit)
     slit->reconfigure();
@@ -175,36 +175,36 @@ SlitPlacementmenu::SlitPlacementmenu(bt::Application &app, unsigned int screen,
   showTitle();
 
 // TRANS Place the slit in the top left (NW) corner of the screen.
-  insertItem(bt::toUnicode(gettext("Top Left")),      Slit::TopLeft);
+  insertItem(bt::toUnicode(gettext("Top Left")),      static_cast<unsigned int>(Slit::Placement::TopLeft));
 // TRANS Place the slit in the center left (W) edge of the screen.
-  insertItem(bt::toUnicode(gettext("Center Left")),   Slit::CenterLeft);
+  insertItem(bt::toUnicode(gettext("Center Left")),   static_cast<unsigned int>(Slit::Placement::CenterLeft));
 // TRANS Place the slit in the bottom left (SW) corner of the screen.
-  insertItem(bt::toUnicode(gettext("Bottom Left")),   Slit::BottomLeft);
+  insertItem(bt::toUnicode(gettext("Bottom Left")),   static_cast<unsigned int>(Slit::Placement::BottomLeft));
   insertSeparator();
 // TRANS Place the slit in the center top (N) edge of the screen.
-  insertItem(bt::toUnicode(gettext("Top Center")),    Slit::TopCenter);
+  insertItem(bt::toUnicode(gettext("Top Center")),    static_cast<unsigned int>(Slit::Placement::TopCenter));
 // TRANS Place the slit in the center bottom (S) edge of the screen.
-  insertItem(bt::toUnicode(gettext("Bottom Center")), Slit::BottomCenter);
+  insertItem(bt::toUnicode(gettext("Bottom Center")), static_cast<unsigned int>(Slit::Placement::BottomCenter));
   insertSeparator();
 // TRANS Place the slit in the top right (NE) corner of the screen.
-  insertItem(bt::toUnicode(gettext("Top Right")),     Slit::TopRight);
+  insertItem(bt::toUnicode(gettext("Top Right")),     static_cast<unsigned int>(Slit::Placement::TopRight));
 // TRANS Place the slit in the center right (E) edge of the screen.
-  insertItem(bt::toUnicode(gettext("Center Right")),  Slit::CenterRight);
+  insertItem(bt::toUnicode(gettext("Center Right")),  static_cast<unsigned int>(Slit::Placement::CenterRight));
 // TRANS Place the slit in the bottom right (SE) corner of the screen.
-  insertItem(bt::toUnicode(gettext("Bottom Right")),  Slit::BottomRight);
+  insertItem(bt::toUnicode(gettext("Bottom Right")),  static_cast<unsigned int>(Slit::Placement::BottomRight));
 }
 
 
 void SlitPlacementmenu::refresh(void) {
   const SlitOptions &options = _bscreen->resource().slitOptions();
-  setItemChecked(Slit::TopLeft,      options.placement == Slit::TopLeft);
-  setItemChecked(Slit::CenterLeft,   options.placement == Slit::CenterLeft);
-  setItemChecked(Slit::BottomLeft,   options.placement == Slit::BottomLeft);
-  setItemChecked(Slit::TopCenter,    options.placement == Slit::TopCenter);
-  setItemChecked(Slit::BottomCenter, options.placement == Slit::BottomCenter);
-  setItemChecked(Slit::TopRight,     options.placement == Slit::TopRight);
-  setItemChecked(Slit::CenterRight,  options.placement == Slit::CenterRight);
-  setItemChecked(Slit::BottomRight,  options.placement == Slit::BottomRight);
+  setItemChecked(static_cast<unsigned int>(Slit::Placement::TopLeft),      options.placement == static_cast<unsigned int>(Slit::Placement::TopLeft));
+  setItemChecked(static_cast<unsigned int>(Slit::Placement::CenterLeft),   options.placement == static_cast<unsigned int>(Slit::Placement::CenterLeft));
+  setItemChecked(static_cast<unsigned int>(Slit::Placement::BottomLeft),   options.placement == static_cast<unsigned int>(Slit::Placement::BottomLeft));
+  setItemChecked(static_cast<unsigned int>(Slit::Placement::TopCenter),    options.placement == static_cast<unsigned int>(Slit::Placement::TopCenter));
+  setItemChecked(static_cast<unsigned int>(Slit::Placement::BottomCenter), options.placement == static_cast<unsigned int>(Slit::Placement::BottomCenter));
+  setItemChecked(static_cast<unsigned int>(Slit::Placement::TopRight),     options.placement == static_cast<unsigned int>(Slit::Placement::TopRight));
+  setItemChecked(static_cast<unsigned int>(Slit::Placement::CenterRight),  options.placement == static_cast<unsigned int>(Slit::Placement::CenterRight));
+  setItemChecked(static_cast<unsigned int>(Slit::Placement::BottomRight),  options.placement == static_cast<unsigned int>(Slit::Placement::BottomRight));
 }
 
 
@@ -216,7 +216,7 @@ void SlitPlacementmenu::itemClicked(unsigned int id, unsigned int button) {
   SlitOptions &options =
     const_cast<SlitOptions &>(_bscreen->resource().slitOptions());
 
-  options.placement = id;
+  options.placement = static_cast<int>(static_cast<Slit::Placement>(id));
   _bscreen->saveResource();
   if (slit)
     slit->reconfigure();

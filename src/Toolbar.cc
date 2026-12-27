@@ -77,8 +77,8 @@ Toolbar::Toolbar(BScreen *scrn) {
   hide_timer->setTimeout(blackbox->resource().autoRaiseDelay());
 
   setLayer(options.always_on_top
-           ? StackingList::LayerAbove
-           : StackingList::LayerNormal);
+           ? StackingList::Layer::LayerAbove
+           : StackingList::Layer::LayerNormal);
   hidden = options.auto_hide;
 
   new_name_pos = 0;
@@ -216,14 +216,14 @@ void Toolbar::reconfigure(void) {
 
   int x, y;
   switch (options.placement) {
-  case TopLeft:
-  case TopRight:
-  case TopCenter:
+  case static_cast<int>(Toolbar::Placement::TopLeft):
+  case static_cast<int>(Toolbar::Placement::TopRight):
+  case static_cast<int>(Toolbar::Placement::TopCenter):
     switch (options.placement) {
-    case TopLeft:
+    case static_cast<int>(Toolbar::Placement::TopLeft):
       x = 0;
       break;
-    case TopRight:
+    case static_cast<int>(Toolbar::Placement::TopRight):
       x = _screen->screenInfo().width() - frame.rect.width();
       break;
     default:
@@ -234,15 +234,15 @@ void Toolbar::reconfigure(void) {
     frame.y_hidden = style.hidden_height - frame.rect.height();
     break;
 
-  case BottomLeft:
-  case BottomRight:
-  case BottomCenter:
+  case static_cast<int>(Toolbar::Placement::BottomLeft):
+  case static_cast<int>(Toolbar::Placement::BottomRight):
+  case static_cast<int>(Toolbar::Placement::BottomCenter):
   default:
     switch (options.placement) {
-    case BottomLeft:
+    case static_cast<int>(Toolbar::Placement::BottomLeft):
       x = 0;
       break;
-    case BottomRight:
+    case static_cast<int>(Toolbar::Placement::BottomRight):
       x = _screen->screenInfo().width() - frame.rect.width();
       break;
     default:
@@ -425,9 +425,9 @@ void Toolbar::updateStrut(void) {
   strut.top = strut.bottom = 0;
 
   switch(_screen->resource().toolbarOptions().placement) {
-  case TopLeft:
-  case TopCenter:
-  case TopRight:
+  case static_cast<int>(Toolbar::Placement::TopLeft):
+  case static_cast<int>(Toolbar::Placement::TopCenter):
+  case static_cast<int>(Toolbar::Placement::TopRight):
     strut.top = exposedHeight();
     break;
   default:
@@ -800,7 +800,7 @@ void Toolbar::toggleAutoHide(void) {
 void Toolbar::setPlacement(Placement place) {
   ToolbarOptions &options =
     const_cast<ToolbarOptions &>(_screen->resource().toolbarOptions());
-  options.placement = place;
+  options.placement = static_cast<int>(place);
   reconfigure();
 
   // reposition the slit as well to make sure it doesn't intersect the

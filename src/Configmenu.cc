@@ -104,14 +104,14 @@ enum {
 // itemClicked() receives the id passed to insertItem(), and the
 // switch cases below compare against WindowPlacementPolicy enumerators.
 enum {
-  PlaceRowSmart = RowSmartPlacement,
-  PlaceColSmart = ColSmartPlacement,
-  PlaceCenter = CenterPlacement,
-  PlaceCascade = CascadePlacement,
-  PlaceLeftRight = LeftRight,
-  PlaceRightLeft = RightLeft,
-  PlaceTopBottom = TopBottom,
-  PlaceBottomTop = BottomTop
+  PlaceRowSmart = static_cast<int>(WindowPlacementPolicy::RowSmartPlacement),
+  PlaceColSmart = static_cast<int>(WindowPlacementPolicy::ColSmartPlacement),
+  PlaceCenter = static_cast<int>(WindowPlacementPolicy::CenterPlacement),
+  PlaceCascade = static_cast<int>(WindowPlacementPolicy::CascadePlacement),
+  PlaceLeftRight = static_cast<int>(WindowPlacementPolicy::LeftRight),
+  PlaceRightLeft = static_cast<int>(WindowPlacementPolicy::RightLeft),
+  PlaceTopBottom = static_cast<int>(WindowPlacementPolicy::TopBottom),
+  PlaceBottomTop = static_cast<int>(WindowPlacementPolicy::BottomTop)
 };
 
 Configmenu::Configmenu(bt::Application &app, unsigned int screen,
@@ -333,12 +333,12 @@ ConfigPlacementmenu::ConfigPlacementmenu(bt::Application &app,
 
 void ConfigPlacementmenu::refresh(void) {
   const BlackboxResource &res = _bscreen->blackbox()->resource();
-  bool rowsmart = res.windowPlacementPolicy() == RowSmartPlacement,
-       colsmart = res.windowPlacementPolicy() == ColSmartPlacement,
-         center = res.windowPlacementPolicy() == CenterPlacement,
-        cascade = res.windowPlacementPolicy() == CascadePlacement,
-             rl = res.rowPlacementDirection() == LeftRight,
-             tb = res.colPlacementDirection() == TopBottom;
+  bool rowsmart = res.windowPlacementPolicy() == static_cast<int>(WindowPlacementPolicy::RowSmartPlacement),
+       colsmart = res.windowPlacementPolicy() == static_cast<int>(WindowPlacementPolicy::ColSmartPlacement),
+         center = res.windowPlacementPolicy() == static_cast<int>(WindowPlacementPolicy::CenterPlacement),
+        cascade = res.windowPlacementPolicy() == static_cast<int>(WindowPlacementPolicy::CascadePlacement),
+             rl = res.rowPlacementDirection() == static_cast<int>(WindowPlacementPolicy::LeftRight),
+             tb = res.colPlacementDirection() == static_cast<int>(WindowPlacementPolicy::TopBottom);
 
   setItemChecked(PlaceRowSmart, rowsmart);
   setItemChecked(PlaceColSmart, colsmart);
@@ -365,20 +365,20 @@ void ConfigPlacementmenu::refresh(void) {
 void ConfigPlacementmenu::itemClicked(unsigned int id, unsigned int) {
   BlackboxResource &res = _bscreen->blackbox()->resource();
   switch (id) {
-  case RowSmartPlacement:
-  case ColSmartPlacement:
-  case CenterPlacement:
-  case CascadePlacement:
+  case static_cast<int>(WindowPlacementPolicy::RowSmartPlacement):
+  case static_cast<int>(WindowPlacementPolicy::ColSmartPlacement):
+  case static_cast<int>(WindowPlacementPolicy::CenterPlacement):
+  case static_cast<int>(WindowPlacementPolicy::CascadePlacement):
     res.setWindowPlacementPolicy(id);
     break;
 
-  case LeftRight:
-  case RightLeft:
+  case static_cast<int>(WindowPlacementPolicy::LeftRight):
+  case static_cast<int>(WindowPlacementPolicy::RightLeft):
     res.setRowPlacementDirection(id);
     break;
 
-  case TopBottom:
-  case BottomTop:
+  case static_cast<int>(WindowPlacementPolicy::TopBottom):
+  case static_cast<int>(WindowPlacementPolicy::BottomTop):
     res.setColPlacementDirection(id);
     break;
 

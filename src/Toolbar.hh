@@ -96,8 +96,8 @@ public:
   void redrawWindowLabel(void);
   void redrawWorkspaceLabel(void);
 
-  enum Placement { TopLeft = 1, BottomLeft, TopCenter,
-                   BottomCenter, TopRight, BottomRight };
+  enum class Placement { TopLeft = 1, BottomLeft, TopCenter,
+                         BottomCenter, TopRight, BottomRight };
 
   void setPlacement(Placement placement);
 };

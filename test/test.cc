@@ -153,8 +153,8 @@ static void test_stacking_list(void)
   CHECK(list.front() == &e3);
 
   // changeLayer moves between layers; front() prefers higher layers
-  e1.setLayer(StackingList::LayerNormal);
-  list.changeLayer(&e1, StackingList::LayerAbove);
+  e1.setLayer(StackingList::Layer::LayerNormal);
+  list.changeLayer(&e1, StackingList::Layer::LayerAbove);
   CHECK(list.front() == &e1);   // above layer beats normal
 
   // remove

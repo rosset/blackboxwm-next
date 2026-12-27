@@ -40,7 +40,7 @@ enum class FocusModel {
   ClickToFocus
 };
 
-enum WindowPlacementPolicy {
+enum class WindowPlacementPolicy {
   RowSmartPlacement = 400,
   ColSmartPlacement,
   CenterPlacement,

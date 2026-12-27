@@ -96,10 +96,10 @@ public:
 
   void timeout(bt::Timer *) override;
 
-  enum Direction { Vertical = 1, Horizontal };
-  enum Placement { TopLeft = 1, CenterLeft, BottomLeft,
-                   TopCenter, BottomCenter,
-                   TopRight, CenterRight, BottomRight };
+  enum class Direction { Vertical = 1, Horizontal };
+  enum class Placement { TopLeft = 1, CenterLeft, BottomLeft,
+                         TopCenter, BottomCenter,
+                         TopRight, CenterRight, BottomRight };
 
   Direction direction(void) const;
   Placement placement(void) const;

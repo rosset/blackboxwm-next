@@ -42,8 +42,8 @@ Slit::Slit(BScreen *scr) {
   const SlitOptions &options = screen->resource().slitOptions();
 
   setLayer(options.always_on_top
-           ? StackingList::LayerAbove
-           : StackingList::LayerNormal);
+           ? StackingList::Layer::LayerAbove
+           : StackingList::Layer::LayerNormal);
 
   hidden = options.auto_hide;
 
@@ -89,7 +89,7 @@ Slit::~Slit(void) {
 
 unsigned int Slit::exposedWidth(void) const {
   const SlitOptions &options = screen->resource().slitOptions();
-  if (options.direction == Vertical && options.auto_hide)
+  if (options.direction == static_cast<int>(Slit::Direction::Vertical) && options.auto_hide)
     return screen->resource().slitStyle().margin;
   return frame.rect.width();
 }
@@ -97,7 +97,7 @@ unsigned int Slit::exposedWidth(void) const {
 
 unsigned int Slit::exposedHeight(void) const {
   const SlitOptions &options = screen->resource().slitOptions();
-  if (options.direction == Horizontal && options.auto_hide)
+  if (options.direction == static_cast<int>(Slit::Direction::Horizontal) && options.auto_hide)
     return screen->resource().slitStyle().margin;
   return frame.rect.height();
 }
@@ -213,7 +213,7 @@ void Slit::reconfigure(void) {
   const SlitStyle &style = screen->resource().slitStyle();
 
   switch (options.direction) {
-  case Vertical:
+  case static_cast<int>(Slit::Direction::Vertical):
     for (; it != end; ++it) {
       client = *it;
       height += client->rect.height();
@@ -225,7 +225,7 @@ void Slit::reconfigure(void) {
               + (style.slit.borderWidth() * 2);
     break;
 
-  case Horizontal:
+  case static_cast<int>(Slit::Direction::Horizontal):
     for (; it != end; ++it) {
       client = *it;
       width += client->rect.width();
@@ -264,7 +264,7 @@ void Slit::reconfigure(void) {
   x = y = style.slit.borderWidth() + style.margin;
 
   switch (options.direction) {
-  case Vertical:
+  case static_cast<int>(Slit::Direction::Vertical):
     for (; it != end; ++it) {
       client = *it;
       x = (frame.rect.width() - client->rect.width()) / 2;
@@ -297,7 +297,7 @@ void Slit::reconfigure(void) {
 
     break;
 
-  case Horizontal:
+  case static_cast<int>(Slit::Direction::Horizontal):
     for (; it != end; ++it) {
       client = *it;
       y = (frame.rect.height() - client->rect.height()) / 2;
@@ -337,45 +337,45 @@ void Slit::updateStrut(void) {
 
   const SlitOptions &options = screen->resource().slitOptions();
   switch (options.direction) {
-  case Vertical:
+  case static_cast<int>(Slit::Direction::Vertical):
     switch (options.placement) {
-    case TopCenter:
+    case static_cast<int>(Slit::Placement::TopCenter):
       strut.top = exposedHeight();
       break;
-    case BottomCenter:
+    case static_cast<int>(Slit::Placement::BottomCenter):
       strut.bottom = exposedHeight();
       break;
-    case TopLeft:
-    case CenterLeft:
-    case BottomLeft:
+    case static_cast<int>(Slit::Placement::TopLeft):
+    case static_cast<int>(Slit::Placement::CenterLeft):
+    case static_cast<int>(Slit::Placement::BottomLeft):
       strut.left = exposedWidth();
       break;
-    case TopRight:
-    case CenterRight:
-    case BottomRight:
+    case static_cast<int>(Slit::Placement::TopRight):
+    case static_cast<int>(Slit::Placement::CenterRight):
+    case static_cast<int>(Slit::Placement::BottomRight):
       strut.right = exposedWidth();
       break;
     }
     break;
-  case Horizontal:
+  case static_cast<int>(Slit::Direction::Horizontal):
     switch (options.placement) {
-    case TopCenter:
-    case TopLeft:
-    case TopRight:
+    case static_cast<int>(Slit::Placement::TopCenter):
+    case static_cast<int>(Slit::Placement::TopLeft):
+    case static_cast<int>(Slit::Placement::TopRight):
       strut.top = frame.rect.top() + exposedHeight();
       break;
-    case BottomCenter:
-    case BottomLeft:
-    case BottomRight:
+    case static_cast<int>(Slit::Placement::BottomCenter):
+    case static_cast<int>(Slit::Placement::BottomLeft):
+    case static_cast<int>(Slit::Placement::BottomRight):
       strut.bottom = (screen->screenInfo().rect().bottom()
                       - (options.auto_hide
                          ? frame.y_hidden
                          : frame.rect.y()));
       break;
-    case CenterLeft:
+    case static_cast<int>(Slit::Placement::CenterLeft):
       strut.left = exposedWidth();
       break;
-    case CenterRight:
+    case static_cast<int>(Slit::Placement::CenterRight):
       strut.right = exposedWidth();
       break;
     }
@@ -393,43 +393,43 @@ void Slit::reposition(void) {
   const SlitStyle &style = screen->resource().slitStyle();
 
   switch (options.placement) {
-  case TopLeft:
-  case CenterLeft:
-  case BottomLeft:
+  case static_cast<int>(Slit::Placement::TopLeft):
+  case static_cast<int>(Slit::Placement::CenterLeft):
+  case static_cast<int>(Slit::Placement::BottomLeft):
     x = 0;
     frame.x_hidden = style.margin - frame.rect.width();
 
-    if (options.placement == TopLeft)
+    if (options.placement == static_cast<int>(Slit::Placement::TopLeft))
       y = 0;
-    else if (options.placement == CenterLeft)
+    else if (options.placement == static_cast<int>(Slit::Placement::CenterLeft))
       y = (screen->screenInfo().height() - frame.rect.height()) / 2;
     else
       y = screen->screenInfo().height() - frame.rect.height();
 
     break;
 
-  case TopCenter:
-  case BottomCenter:
+  case static_cast<int>(Slit::Placement::TopCenter):
+  case static_cast<int>(Slit::Placement::BottomCenter):
     x = (screen->screenInfo().width() - frame.rect.width()) / 2;
     frame.x_hidden = x;
 
-    if (options.placement == TopCenter)
+    if (options.placement == static_cast<int>(Slit::Placement::TopCenter))
       y = 0;
     else
       y = screen->screenInfo().height() - frame.rect.height();
 
     break;
 
-  case TopRight:
-  case CenterRight:
-  case BottomRight:
+  case static_cast<int>(Slit::Placement::TopRight):
+  case static_cast<int>(Slit::Placement::CenterRight):
+  case static_cast<int>(Slit::Placement::BottomRight):
     x = screen->screenInfo().width() - frame.rect.width();
     frame.x_hidden =
       screen->screenInfo().width() - style.margin;
 
-    if (options.placement == TopRight)
+    if (options.placement == static_cast<int>(Slit::Placement::TopRight))
       y = 0;
-    else if (options.placement == CenterRight)
+    else if (options.placement == static_cast<int>(Slit::Placement::CenterRight))
       y = (screen->screenInfo().height() - frame.rect.height()) / 2;
     else
       y = screen->screenInfo().height() - frame.rect.height();
@@ -452,9 +452,9 @@ void Slit::reposition(void) {
     }
   }
 
-  if (options.placement == TopCenter)
+  if (options.placement == static_cast<int>(Slit::Placement::TopCenter))
     frame.y_hidden = 0 - frame.rect.height() + style.margin;
-  else if (options.placement == BottomCenter)
+  else if (options.placement == static_cast<int>(Slit::Placement::BottomCenter))
     frame.y_hidden =
       screen->screenInfo().height() - style.margin;
   else
