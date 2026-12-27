@@ -91,7 +91,6 @@ libtool
 *.log
 ltmain.sh
 Makefile
-Makefile.in
 *.man
 missing
 .nfs*
