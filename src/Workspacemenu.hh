@@ -44,7 +44,7 @@ public:
   void setWorkspaceChecked(unsigned int id, bool checked);
 
 protected:
-  virtual void itemClicked(unsigned int id, unsigned int);
+  void itemClicked(unsigned int id, unsigned int) override;
 
 private:
   BScreen *_bscreen;

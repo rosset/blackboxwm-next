@@ -78,7 +78,7 @@ private:
   std::unique_ptr<Windowmenu> _windowmenu;
   std::unique_ptr<Workspacemenu> _workspacemenu;
 
-  typedef std::list<std::unique_ptr<BlackboxWindow>> WindowList;
+  using WindowList = std::list<std::unique_ptr<BlackboxWindow>>;
   WindowList windowList;
   StackingList _stackingList;
   unsigned int current_workspace;
@@ -90,9 +90,9 @@ private:
 
   bt::Rect usableArea;
 
-  typedef std::list<std::unique_ptr<bt::EWMH::Strut>> StrutList;
+  using StrutList = std::list<std::unique_ptr<bt::EWMH::Strut>>;
   StrutList strutList;
-  typedef std::vector<std::unique_ptr<Workspace>> WorkspaceList;
+  using WorkspaceList = std::vector<std::unique_ptr<Workspace>>;
   WorkspaceList workspacesList;
 
   ScreenResource& _resource;
@@ -224,10 +224,10 @@ public:
   void showGeometry(GeometryType type, const bt::Rect &rect);
   void hideGeometry(void);
 
-  void clientMessageEvent(const XClientMessageEvent * const event);
-  void buttonPressEvent(const XButtonEvent * const event);
-  void propertyNotifyEvent(const XPropertyEvent * const event);
-  void unmapNotifyEvent(const XUnmapEvent * const event);
+  void clientMessageEvent(const XClientMessageEvent * const event) override;
+  void buttonPressEvent(const XButtonEvent * const event) override;
+  void propertyNotifyEvent(const XPropertyEvent * const event) override;
+  void unmapNotifyEvent(const XUnmapEvent * const event) override;
 };
 
 #endif // __Screen_hh

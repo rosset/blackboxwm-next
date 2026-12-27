@@ -92,7 +92,7 @@ namespace bt {
 
     const Display &_display;
 
-    typedef std::list<CacheItem> Cache;
+    using Cache = std::list<CacheItem>;
     Cache cache;
   };
 

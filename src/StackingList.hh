@@ -33,9 +33,9 @@
 class BlackboxWindow;
 class StackEntity;
 
-typedef std::list<BlackboxWindow *> BlackboxWindowList;
-typedef std::list<StackEntity *> StackEntityList;
-typedef std::vector<Window> WindowStack;
+using BlackboxWindowList = std::list<BlackboxWindow *>;
+using StackEntityList = std::list<StackEntity *>;
+using WindowStack = std::vector<Window>;
 
 class StackingList {
 public:

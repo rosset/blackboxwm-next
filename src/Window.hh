@@ -298,7 +298,7 @@ public:
   // pattern that left a dangling pointer in BScreen::windowList.
   static std::unique_ptr<BlackboxWindow> create(Blackbox *b, Window w, BScreen *s);
   BlackboxWindow(Blackbox *b, Window w, BScreen *s);
-  virtual ~BlackboxWindow(void);
+  ~BlackboxWindow(void) override;
 
   inline bool isTransient(void) const
   { return client.transient_for != 0; }
@@ -333,7 +333,7 @@ public:
   { return _screen; }
 
   // StackEntity interface
-  inline Window windowID(void) const
+  inline Window windowID(void) const override
   { return frame.window; }
 
   inline Window frameWindow(void) const
@@ -438,25 +438,25 @@ public:
   inline void configure(const bt::Rect &r)
   { configure(r.x(), r.y(), r.width(), r.height()); }
 
-  void clientMessageEvent(const XClientMessageEvent * const ce);
-  void buttonPressEvent(const XButtonEvent * const be);
-  void buttonReleaseEvent(const XButtonEvent * const re);
-  void motionNotifyEvent(const XMotionEvent * const me);
-  void destroyNotifyEvent(const XDestroyWindowEvent * const /*unused*/);
-  void unmapNotifyEvent(const XUnmapEvent * const /*unused*/);
-  void reparentNotifyEvent(const XReparentEvent * const /*unused*/);
-  void propertyNotifyEvent(const XPropertyEvent * const pe);
-  void exposeEvent(const XExposeEvent * const ee);
+  void clientMessageEvent(const XClientMessageEvent * const ce) override;
+  void buttonPressEvent(const XButtonEvent * const be) override;
+  void buttonReleaseEvent(const XButtonEvent * const re) override;
+  void motionNotifyEvent(const XMotionEvent * const me) override;
+  void destroyNotifyEvent(const XDestroyWindowEvent * const /*unused*/) override;
+  void unmapNotifyEvent(const XUnmapEvent * const /*unused*/) override;
+  void reparentNotifyEvent(const XReparentEvent * const /*unused*/) override;
+  void propertyNotifyEvent(const XPropertyEvent * const pe) override;
+  void exposeEvent(const XExposeEvent * const ee) override;
   void configureRequestEvent(const XConfigureRequestEvent * const cr);
-  void enterNotifyEvent(const XCrossingEvent * const ce);
-  void leaveNotifyEvent(const XCrossingEvent * const /*unused*/);
+  void enterNotifyEvent(const XCrossingEvent * const ce) override;
+  void leaveNotifyEvent(const XCrossingEvent * const /*unused*/) override;
 
 #ifdef SHAPE
   void configureShape(void);
-  void shapeEvent(const XEvent * const /*unused*/);
+  void shapeEvent(const XEvent * const /*unused*/) override;
 #endif // SHAPE
 
-  virtual void timeout(bt::Timer *);
+  void timeout(bt::Timer *) override;
 };
 
 #endif // __Window_hh

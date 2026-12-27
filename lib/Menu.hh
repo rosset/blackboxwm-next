@@ -267,7 +267,7 @@ namespace bt {
     void updateSize(void);
     void updatePixmaps(void);
 
-    typedef std::list<MenuItem> ItemList;
+    using ItemList = std::list<MenuItem>;
 
     unsigned int verifyId(unsigned int id = ~0u);
     void activateItem(const Rect &rect, MenuItem &item);

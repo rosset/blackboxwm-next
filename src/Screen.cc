@@ -43,6 +43,7 @@
 #include <PixmapCache.hh>
 #include <Unicode.hh>
 
+#include <algorithm>
 #include <format>
 #include <string>
 
@@ -68,7 +69,7 @@ extern "C" {
 static Bool selectionReleased(Display *d, XEvent *e, XPointer arg) {
   (void) d;
   if (e->type == DestroyNotify) {
-    if (e->xdestroywindow.window == (Window)arg) {
+    if (e->xdestroywindow.window == reinterpret_cast<Window>(arg)) {
       return True;
     }
   }
@@ -107,7 +108,7 @@ BScreen::BScreen(Blackbox *bb, unsigned int scrn) :
   if (wm_sn_owner != None) {
     XEvent event_return;
     XIfEvent(_blackbox->XDisplay(), &event_return, &selectionReleased,
-             (XPointer) wm_sn_owner);
+             reinterpret_cast<XPointer>(wm_sn_owner));
     wm_sn_owner = None;
   }
 
@@ -117,7 +118,7 @@ BScreen::BScreen(Blackbox *bb, unsigned int scrn) :
   gethostname(hostname, 64);
 
   XTextProperty hname = {
-    .value = (unsigned char*) hostname,
+    .value = reinterpret_cast<unsigned char *>(hostname),
     .encoding = XA_STRING,
     .format = 8,
     .nitems = strnlen(hostname,64)
@@ -147,14 +148,14 @@ BScreen::BScreen(Blackbox *bb, unsigned int scrn) :
   manager_event.data.l[3] = 2;
   manager_event.data.l[4] = 0;
   XSendEvent(_blackbox->XDisplay(), screen_info.rootWindow(), False,
-      StructureNotifyMask, (XEvent *)&manager_event);
+      StructureNotifyMask, reinterpret_cast<XEvent *>(&manager_event));
   XSync(_blackbox->XDisplay(), False);
 
   // We own the WM_Sn selection at this point, but a running window manager
   // might not be ICCCM compliant....
 
   running = true;
-  XErrorHandler old = XSetErrorHandler((XErrorHandler) anotherWMRunning);
+  XErrorHandler old = XSetErrorHandler(static_cast<XErrorHandler>(anotherWMRunning));
   XSelectInput(screen_info.display().XDisplay(),
                screen_info.rootWindow(),
                PropertyChangeMask |
@@ -163,7 +164,7 @@ BScreen::BScreen(Blackbox *bb, unsigned int scrn) :
 	       ButtonPressMask);
 
   XSync(screen_info.display().XDisplay(), False);
-  XSetErrorHandler((XErrorHandler) old);
+  XSetErrorHandler(static_cast<XErrorHandler>(old));
 
   managed = running;
   if (! managed) {
@@ -802,7 +803,7 @@ void BScreen::unmanageWindow(BlackboxWindow *win) {
   // focusFallback() above still reads win->layer(), and destroying first
   // would leave a dangling pointer that the next unmanageWindow() reads.
   _stackingList.remove(win);
-  windowList.remove_if([win](const std::unique_ptr<BlackboxWindow> &w) {
+  std::erase_if(windowList, [win](const std::unique_ptr<BlackboxWindow> &w) {
     return w.get() == win;
   });
 
@@ -929,16 +930,12 @@ void raiseGroup(StackingList &stackingList, BWindowGroup *group) {
         continue;
       }
 
-      const BlackboxWindowList::iterator wend = windows.end();
-      BlackboxWindowList::iterator wit;
-      if ((wit = std::find(windows.begin(), wend, tmp)) == wend)
-          continue;
+      if (! std::erase(windows, tmp))
+        continue;
 
       // found a window in this layer, raise it
       ++it;
       stackingList.raise(tmp);
-      // don't bother looking at this window again
-      windows.erase(wit);
     }
   }
 }
@@ -964,15 +961,10 @@ void raiseTransients(StackingList::iterator top,
     BlackboxWindow *tmp = dynamic_cast<BlackboxWindow *>(*it);
     if (!tmp)
       continue;
-    BlackboxWindowList::iterator wit = transients.begin(),
-                                wend = transients.end();
-    wit = std::find(wit, wend, tmp);
-    if (wit != wend) {
+    if (std::erase(transients, tmp)) {
       // found a transient in this layer, raise it
       ++it;
       stackingList.raise(tmp);
-      // don't bother looking at this window again
-      transients.erase(wit);
     }
   }
 }
@@ -1149,16 +1141,12 @@ void lowerGroup(StackingList &stackingList, BWindowGroup *group) {
         continue;
       }
 
-      const BlackboxWindowList::iterator wend = windows.end();
-      BlackboxWindowList::iterator wit;
-      if ((wit = std::find(windows.begin(), wend, tmp)) == wend)
-          continue;
+      if (! std::erase(windows, tmp))
+        continue;
 
       // found a window in this layer, lower it
       --it;
       (void) stackingList.lower(tmp);
-      // don't bother looking at this window again
-      windows.erase(wit);
     }
   }
 }
@@ -1177,16 +1165,12 @@ static void lowerTransients(StackingList::iterator it,
     if (!tmp)
       continue;
 
-    const BlackboxWindowList::iterator wend = transients.end();
-    BlackboxWindowList::iterator wit;
-    if ((wit = std::find(transients.begin(), wend, tmp)) == wend)
+    if (! std::erase(transients, tmp))
       continue;
 
     // found a transient in this layer, lower it
     --it;
     stackingList.lower(tmp);
-    // don't bother looking at this window again
-    transients.erase(wit);
   }
 }
 
@@ -1924,7 +1908,7 @@ void BScreen::addStrut(bt::EWMH::Strut *strut) {
 
 
 void BScreen::removeStrut(bt::EWMH::Strut *strut) {
-  strutList.remove_if([strut](const std::unique_ptr<bt::EWMH::Strut> &s) {
+  std::erase_if(strutList, [strut](const std::unique_ptr<bt::EWMH::Strut> &s) {
     return s.get() == strut;
   });
   updateAvailableArea();
