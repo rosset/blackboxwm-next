@@ -162,3 +162,5 @@ nls/
 RELEASE
 RELEASE.txt
 RELEASE.html
+test/.deps/
+test/test
