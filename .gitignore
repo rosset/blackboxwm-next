@@ -110,7 +110,6 @@ util/bsetroot
 util/bstyleconvert
 util/.deps/
 util/Makefile
-util/Makefile.in
 version.h
 
 
