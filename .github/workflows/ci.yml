@@ -16,28 +16,33 @@ jobs:
               autoconf automake gettext libtool pkg-config make
               libx11-dev libxext-dev libxft-dev
             configure: ./configure
-          - os: macos-14
-            packages: autoconf automake gettext libtool pkg-config make xorgproto
-            configure: >-
-              ./configure
-              --enable-shape=no
-              --enable-mitshm=no
+          - os: ubuntu-24.04
+            container: fedora:latest
+            packages: >-
+              autoconf automake gettext libtool pkgconfig make gcc gcc-c++
+              libX11-devel libXext-devel libXft-devel
+            configure: ./configure
     runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container }}
     steps:
+      - name: Bootstrap git (Fedora container)
+        if: matrix.container != ''
+        run: dnf install -y git
+
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0   # autogen.sh needs tags for git describe
 
-      - name: Install deps (Linux)
-        if: runner.os == 'Linux'
+      - name: Install deps (Ubuntu)
+        if: matrix.container == ''
         run: |
-          sudo apt-get update
           sudo apt-get update
           sudo apt-get install -y ${{ matrix.packages }} gettext autopoint
 
-      - name: Install deps (macOS)
-        if: runner.os == 'macOS'
-        run: brew install ${{ matrix.packages }}
+      - name: Install deps (Fedora)
+        if: matrix.container != ''
+        run: |
+          dnf install -y ${{ matrix.packages }}
 
       - name: Bootstrap (autogen.sh)
         run: |
@@ -58,7 +63,7 @@ jobs:
         run: sed -i '/^-e $/d' po/Makefile.in po/Makefile
 
       - name: Make
-        run: make -j$(nproc 2>/dev/null || sysctl -n hw.ncpu)
+        run: make -j$(nproc)
 
       - name: Install (DESTDIR)
         run: make DESTDIR="$PWD/stagedir" install
