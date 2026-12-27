@@ -2,7 +2,7 @@
 
 ACLOCAL_AMFLAGS		= -I m4
 
-SUBDIRS			= data po doc lib src util
+SUBDIRS			= data po doc lib src util test
 
 EXTRA_DIST = INSTALL COPYING AUTHORS NEWS README README.md README.md.in THANKS TODO ChangeLog RELEASE RELEASE.md COMPLIANCE
 

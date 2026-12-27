@@ -2,8 +2,8 @@
 # Process this file with autoconf to produce a configure script.
 
 AC_PREREQ([2.71])
-AC_INIT([blackbox],[0.77.24],[http://github.com/bbidulock/blackboxwm],[blackbox],[http://github.com/bbidulock/blackboxwm/issues])
-AC_REVISION([0.77.24])
+AC_INIT([blackbox],[0.77.36],[http://github.com/bbidulock/blackboxwm],[blackbox],[http://github.com/bbidulock/blackboxwm/issues])
+AC_REVISION([0.77.36])
 
 # set better defaults
 AC_PREFIX_DEFAULT([/usr])
@@ -23,7 +23,7 @@ AC_CANONICAL_TARGET
 DATE='2026-12-26'
 AC_SUBST([DATE])
 
-MDOCDATE=''
+MDOCDATE='December 26, 2026'
 AC_SUBST([MDOCDATE])
 
 BRANCH='master'
@@ -250,7 +250,8 @@ AC_CONFIG_FILES([version.h
 		 lib/Makefile
 		 lib/libbt.pc
 		 src/Makefile
-		 util/Makefile])
+		 util/Makefile
+		 test/Makefile])
 AC_OUTPUT
 
 # vim: set ft=config:
