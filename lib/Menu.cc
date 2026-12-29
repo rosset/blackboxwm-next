@@ -299,8 +299,7 @@ bt::Menu::Menu(Application &app, unsigned int screen)
     _title_pressed(false),
     _size_dirty(true),
     _show_title(false),
-    _visible(false),
-    _tornoff(false)
+    _visible(false)
 {
   _id_bits.insert(_id_bits.begin(), 32, false);
 
@@ -780,7 +779,6 @@ void bt::Menu::buttonPressEvent(const XButtonEvent * const event) {
 
   Rect r(_irect.x(), _irect.y(), _itemw, 0);
   int row = 0, col = 0;
-  unsigned int index = 0;
   for (auto &item : _items) {
     r.setHeight(item.height);
 
@@ -794,7 +792,6 @@ void bt::Menu::buttonPressEvent(const XButtonEvent * const event) {
     }
 
     positionRect(r, row, col);
-    ++index;
   }
 }
 
@@ -820,10 +817,9 @@ void bt::Menu::buttonReleaseEvent(const XButtonEvent * const event) {
   bool do_hide = true;
   Rect r(_irect.x(), _irect.y(), _itemw, 0);
   int row = 0, col = 0;
-  unsigned int index = 0;
   const ItemList::iterator &end = _items.end();
   ItemList::iterator it;
-  for (it = _items.begin(); it != end; ++index) {
+  for (it = _items.begin(); it != end;) {
     /*
       increment the iterator here, since the item could be removed
       below (which invalidates the iterator, and we will get a crash
@@ -876,7 +872,6 @@ void bt::Menu::motionNotifyEvent(const XMotionEvent * const event) {
 
   Rect r(_irect.x(), _irect.y(), _itemw, 0);
   int row = 0, col = 0;
-  unsigned int index = 0;
   const unsigned int old_active = _active_index;
   for (auto &item : _items) {
     r.setHeight(item.height);
@@ -891,7 +886,6 @@ void bt::Menu::motionNotifyEvent(const XMotionEvent * const event) {
     }
 
     positionRect(r, row, col);
-    ++index;
   }
 
   if (_active_index != old_active)

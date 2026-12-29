@@ -440,7 +440,7 @@ void bt::Font::clearCache()
 { fontcache->clear(false); }
 
 
-unsigned int bt::textHeight(unsigned int screen, const Font &font) {
+unsigned int bt::textHeight([[maybe_unused]] unsigned int screen, const Font &font) {
 #ifdef XFT
   const XftFont * const f = font.xftFont(screen);
   if (f)
@@ -451,7 +451,7 @@ unsigned int bt::textHeight(unsigned int screen, const Font &font) {
 }
 
 
-unsigned int bt::textIndent(unsigned int screen, const Font &font) {
+unsigned int bt::textIndent([[maybe_unused]] unsigned int screen, const Font &font) {
 #ifdef XFT
   const XftFont * const f = font.xftFont(screen);
   if (f)

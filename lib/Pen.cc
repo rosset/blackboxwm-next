@@ -152,7 +152,7 @@ const GC &bt::Pen::gc() const
   return _gc;
 }
 
-XftDraw *bt::Pen::xftDraw(Drawable drawable) const
+XftDraw *bt::Pen::xftDraw([[maybe_unused]] Drawable drawable) const
 {
 #ifdef XFT
   if (!_xftdraw) {

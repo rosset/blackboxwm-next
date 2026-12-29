@@ -50,8 +50,6 @@ class Blackbox : public bt::Application, public bt::TimeoutHandler {
 private:
   unsigned int grab_count;
 
-  Window wm_selection_owner;
-
   struct MenuTimestamp {
     std::string filename;
     long timestamp;

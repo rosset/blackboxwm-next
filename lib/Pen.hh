@@ -67,7 +67,7 @@ namespace bt {
 
     mutable bool _dirty;
     mutable GC _gc;
-    mutable XftDraw *_xftdraw;
+    [[maybe_unused]] mutable XftDraw *_xftdraw;
   };
 
 } // namespace bt
