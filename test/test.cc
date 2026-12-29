@@ -328,9 +328,3 @@ int main(void)
   fprintf(stderr, "%d checks, %d failures\n", checks, failures);
   return failures ? 1 : 0;
 }
-// StackingList.cc's dump()/print_entity() dynamic_casts to
-// BlackboxWindow, which needs its typeinfo at link time.  The unit test
-// never calls dump(), so define the Itanium-ABI typeinfo objects
-// directly instead of linking the whole WM.
-char _ZTS14BlackboxWindow[] = "14BlackboxWindow";
-void *_ZTI14BlackboxWindow[] = { _ZTS14BlackboxWindow, nullptr, nullptr, nullptr };
