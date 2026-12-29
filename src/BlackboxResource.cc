@@ -49,7 +49,7 @@ void BlackboxResource::load(Blackbox& blackbox) {
   // Blackbox::load_rc() runs before screen_list is populated, so size
   // from the display's screen count, not Blackbox::screenCount().
   if (screen_resources.empty()) {
-    for (unsigned int i = 0; i < blackbox.display().screenCount(); ++i)
+    for (size_t i = 0; i < blackbox.display().screenCount(); ++i)
       screen_resources.push_back(std::make_unique<ScreenResource>());
   }
 
@@ -225,7 +225,7 @@ void BlackboxResource::load(Blackbox& blackbox) {
              "Session.windowSnapThreshold",
              0);
 
-  for (unsigned int i = 0; i < blackbox.screenCount(); ++i)
+  for (size_t i = 0; i < blackbox.screenCount(); ++i)
     screen_resources[i]->load(res, i);
 }
 
@@ -322,7 +322,7 @@ void BlackboxResource::save(Blackbox& blackbox) {
   res.write("session.edgeSnapThreshold", edge_snap_threshold);
   res.write("session.windowSnapThreshold", window_snap_threshold);
 
-  for (unsigned int i = 0; i < blackbox.screenCount(); ++i)
+  for (size_t i = 0; i < blackbox.screenCount(); ++i)
     screen_resources[i]->save(res, blackbox.screenNumber(i));
 
   res.save(rc_file);

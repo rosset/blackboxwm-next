@@ -119,8 +119,8 @@ void Blackbox::init_icccm() {
 
 void Blackbox::updateActiveWindow() const {
   Window active = (focused_window) ? focused_window->clientWindow() : None;
-  for (unsigned int i = 0; i < display().screenCount(); ++i)
-    _ewmh->setActiveWindow(display().screenInfo(i).rootWindow(), active);
+  for (size_t i = 0; i < display().screenCount(); ++i)
+    _ewmh->setActiveWindow(display().screenInfo(static_cast<unsigned int>(i)).rootWindow(), active);
 }
 
 
@@ -232,7 +232,7 @@ void Blackbox::process_event(XEvent *e) {
     xwc.stack_mode = e->xconfigurerequest.detail;
     XConfigureWindow(XDisplay(),
                      e->xconfigurerequest.window,
-                     e->xconfigurerequest.value_mask,
+                     static_cast<unsigned int>(e->xconfigurerequest.value_mask),
                      &xwc);
     break;
   }
@@ -433,14 +433,14 @@ Blackbox::Blackbox(char **m_argv, int m_argc, const char *dpy_name,
 
   init_icccm();
 
-  const unsigned int screen_count =
+  const size_t screen_count =
     (! multi_head || display().screenCount() == 1)
     ? 1 : display().screenCount();
 
   _resource.load(*this);
 
-  for (unsigned int i = 0; i < screen_count; ++i) {
-    std::unique_ptr<BScreen> screen(new BScreen(this, i));
+  for (size_t i = 0; i < screen_count; ++i) {
+    std::unique_ptr<BScreen> screen(new BScreen(this, static_cast<unsigned int>(i)));
 
     if (! screen->isScreenManaged())
       continue;
@@ -503,7 +503,7 @@ void Blackbox::setActiveScreen(BScreen *screen) {
 }
 
 
-BScreen* Blackbox::screenNumber(unsigned int n) {
+BScreen* Blackbox::screenNumber(size_t n) {
   assert(n < screen_list.size());
   return screen_list[n].get();
 }

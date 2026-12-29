@@ -88,7 +88,7 @@ bt::Display::Display(const char *dpy_name, bool multi_head) {
   } else {
     screen_info_count = ScreenCount(xdisplay);
     screen_info_list = new bt::ScreenInfo*[screen_info_count];
-    for (unsigned int i = 0; i < screen_info_count; ++i)
+    for (size_t i = 0; i < screen_info_count; ++i)
       screen_info_list[i] = new bt::ScreenInfo(*this, i);
   }
   createBitmapLoader(*this);

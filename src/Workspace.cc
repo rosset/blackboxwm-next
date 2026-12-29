@@ -88,7 +88,7 @@ void Workspace::addWindow(BlackboxWindow *win) {
 
   const bt::ustring s =
     bt::ellideText(win->title(), 60, bt::toUnicode("..."));
-  int wid = clientmenu->insertItem(s);
+  unsigned int wid = clientmenu->insertItem(s);
   win->setWindowNumber(wid);
 }
 

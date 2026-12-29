@@ -127,9 +127,9 @@ public:
   { return active_screen; }
   void setActiveScreen(BScreen *screen);
 
-  inline unsigned int screenCount() const
+  inline size_t screenCount() const
   { return screen_list.size(); }
-  BScreen* screenNumber(unsigned int n);
+  BScreen* screenNumber(size_t n);
 
   // window functions
   BlackboxWindow *findWindow(Window window) const;

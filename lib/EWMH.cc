@@ -337,7 +337,7 @@ void bt::EWMH::setDesktopNames(Window target,
   XChangeProperty(display.XDisplay(), target, net_desktop_names, utf8_string,
                   8, PropModeReplace,
                   reinterpret_cast<const unsigned char *>(s.c_str()),
-                  s.length());
+                  static_cast<int>(s.length()));
 }
 
 
@@ -426,7 +426,7 @@ void bt::EWMH::setWMName(Window target, const bt::ustring &name) const {
   XChangeProperty(display.XDisplay(), target, net_wm_name, utf8_string,
                   8, PropModeReplace,
                   reinterpret_cast<const unsigned char *>(utf8.c_str()),
-                  utf8.length());
+                  static_cast<int>(utf8.length()));
 }
 
 
@@ -455,7 +455,7 @@ void bt::EWMH::setWMVisibleName(Window target,
   XChangeProperty(display.XDisplay(), target, net_wm_visible_name, utf8_string,
                   8, PropModeReplace,
                   reinterpret_cast<const unsigned char *>(utf8.c_str()),
-                  utf8.length());
+                  static_cast<int>(utf8.length()));
 }
 
 
@@ -484,7 +484,7 @@ void bt::EWMH::setWMVisibleIconName(Window target,
   XChangeProperty(display.XDisplay(), target, net_wm_visible_icon_name, utf8_string,
                   8, PropModeReplace,
                   reinterpret_cast<const unsigned char *>(utf8.c_str()),
-                  utf8.length());
+                  static_cast<int>(utf8.length()));
 }
 
 
@@ -716,7 +716,7 @@ void bt::EWMH::setProperty(Window target, Atom type, Atom property,
                             const unsigned char *data,
                             unsigned long count) const {
   XChangeProperty(display.XDisplay(), target, property, type,
-                  32, PropModeReplace, data, count);
+                  32, PropModeReplace, data, static_cast<int>(count));
 }
 
 
@@ -808,7 +808,7 @@ void bt::EWMH::setStartupId(Window target, Window root) const {
   XChangeProperty(display.XDisplay(), target, net_startup_id, utf8_string,
 		  8, PropModeReplace,
 		  reinterpret_cast<const unsigned char *>(s.c_str()),
-		  s.length());
+		  static_cast<int>(s.length()));
 
   s = "remove: ID=" + s;
 
@@ -819,7 +819,7 @@ void bt::EWMH::setStartupId(Window target, Window root) const {
   info.format = 8;
 
   const char *p = s.c_str();
-  int l = s.length() + 1;
+  int l = static_cast<int>(s.length()) + 1;
 
   while (l > 0) {
     memset(info.data.b, 0, 20);

@@ -264,7 +264,7 @@ BScreen::BScreen(Blackbox *bb, unsigned int scrn) :
 
   ewmh.setCurrentDesktop(screen_info.rootWindow(), 0);
   ewmh.setNumberOfDesktops(screen_info.rootWindow(),
-                           workspacesList.size());
+                           static_cast<unsigned int>(workspacesList.size()));
   ewmh.setDesktopGeometry(screen_info.rootWindow(),
                           screen_info.width(), screen_info.height());
   ewmh.setDesktopViewport(screen_info.rootWindow(), 0, 0);
@@ -543,7 +543,7 @@ void BScreen::addWorkspace() {
   _workspacemenu->insertWorkspace(workspacesList.back().get());
 
   _blackbox->ewmh().setNumberOfDesktops(screen_info.rootWindow(),
-                                         workspacesList.size());
+                                         static_cast<unsigned int>(workspacesList.size()));
   updateDesktopNamesHint();
 }
 
@@ -566,7 +566,7 @@ void BScreen::removeLastWorkspace() {
   workspacesList.pop_back();
 
   _blackbox->ewmh().setNumberOfDesktops(screen_info.rootWindow(),
-                                         workspacesList.size());
+                                         static_cast<unsigned int>(workspacesList.size()));
   updateDesktopNamesHint();
 }
 
@@ -1117,7 +1117,7 @@ void BScreen::raiseWindow(StackEntity *entity) {
   }
   stack.push_back((*top)->windowID());
 
-  XRestackWindows(_blackbox->XDisplay(), &stack[0], stack.size());
+  XRestackWindows(_blackbox->XDisplay(), &stack[0], static_cast<int>(stack.size()));
   updateClientListStackingHint();
 }
 
@@ -1299,7 +1299,7 @@ void BScreen::lowerWindow(StackEntity *entity) {
   }
   stack.push_back((*top)->windowID());
 
-  XRestackWindows(_blackbox->XDisplay(), &stack[0], stack.size());
+  XRestackWindows(_blackbox->XDisplay(), &stack[0], static_cast<int>(stack.size()));
   updateClientListStackingHint();
 }
 
@@ -1314,7 +1314,7 @@ void BScreen::restackWindows() {
       stack.push_back((*it)->windowID());
   }
 
-  XRestackWindows(_blackbox->XDisplay(), &stack[0], stack.size());
+  XRestackWindows(_blackbox->XDisplay(), &stack[0], static_cast<int>(stack.size()));
   updateClientListStackingHint();
 }
 
@@ -1864,7 +1864,7 @@ void BScreen::shutdown() {
     unmanageWindow(windowList.back().get());
 
   if (!stack.empty())
-    XRestackWindows(_blackbox->XDisplay(), &stack[0], stack.size());
+    XRestackWindows(_blackbox->XDisplay(), &stack[0], static_cast<int>(stack.size()));
 
   if (_slit)
     _slit->shutdown();
@@ -1994,7 +1994,7 @@ void BScreen::clientMessageEvent(const XClientMessageEvent * const event) {
   if (event->format != 32) return;
 
   if (event->message_type == _blackbox->ewmh().numberOfDesktops()) {
-    unsigned int number = event->data.l[0];
+    unsigned int number = static_cast<unsigned int>(event->data.l[0]);
     if (number > workspaceCount()) {
       do {
         addWorkspace();
@@ -2013,7 +2013,7 @@ void BScreen::clientMessageEvent(const XClientMessageEvent * const event) {
   } else if (event->message_type == _blackbox->ewmh().startupInfoBegin()) {
   } else if (event->message_type == _blackbox->ewmh().startupInfo()) {
   } else if (event->message_type == _blackbox->ewmh().currentDesktop()) {
-    const unsigned int workspace = event->data.l[0];
+    const unsigned int workspace = static_cast<unsigned int>(event->data.l[0]);
     if (workspace < workspaceCount() && workspace != current_workspace)
       setCurrentWorkspace(workspace);
   }
@@ -2341,8 +2341,8 @@ bool BScreen::smartPlacement(unsigned int workspace, bt::Rect& rect,
   y_end = std::unique(y_begin, y_end);
 
   // build a distribution grid
-  unsigned int gw = x_end - x_begin - 1,
-               gh = y_end - y_begin - 1;
+  unsigned int gw = static_cast<unsigned int>(x_end - x_begin - 1),
+               gh = static_cast<unsigned int>(y_end - y_begin - 1);
   std::vector<bool> used_grid(gw * gh);
   std::fill_n(used_grid.begin(), used_grid.size(), false);
 
@@ -2384,10 +2384,10 @@ bool BScreen::smartPlacement(unsigned int workspace, bt::Rect& rect,
            t_it != y_end &&
            b_it != y_end);
 
-    const unsigned int left   = l_it - x_begin,
-                       right  = r_it - x_begin,
-                       top    = t_it - y_begin,
-                       bottom = b_it - y_begin;
+    const unsigned int left   = static_cast<unsigned int>(l_it - x_begin),
+                       right  = static_cast<unsigned int>(r_it - x_begin),
+                       top    = static_cast<unsigned int>(t_it - y_begin),
+                       bottom = static_cast<unsigned int>(b_it - y_begin);
 
     for (unsigned int gy = top; gy < bottom; ++gy)
       for (unsigned int gx = left; gx < right; ++gx)
@@ -2586,7 +2586,7 @@ void BScreen::addIcon(BlackboxWindow *win) {
 
   const bt::ustring s =
     bt::ellideText(win->iconTitle(), 60, bt::toUnicode("..."));
-  int id = _iconmenu->insertItem(s);
+  unsigned int id = _iconmenu->insertItem(s);
   _blackbox->ewmh().setWMVisibleIconName(win->clientWindow(), s);
   win->setWindowNumber(id);
 }

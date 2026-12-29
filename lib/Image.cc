@@ -289,7 +289,7 @@ bt::XColorTable::XColorTable(const Display &dpy, unsigned int screen,
           std::min(static_cast<unsigned int>(visual->map_entries), maxColors);
         n_red = n_green = n_blue = maxColors;
       } else {
-        n_red = n_green = n_blue = visual->map_entries;
+        n_red = n_green = n_blue = static_cast<unsigned int>(visual->map_entries);
         query_colormap = true;
       }
 
@@ -305,9 +305,9 @@ bt::XColorTable::XColorTable(const Display &dpy, unsigned int screen,
           const int gray = (g * 0xffff + g_round) / g_max;
 
           XColor xcolor;
-          xcolor.red   = gray;
-          xcolor.green = gray;
-          xcolor.blue  = gray;
+          xcolor.red   = static_cast<unsigned short>(gray);
+          xcolor.green = static_cast<unsigned short>(gray);
+          xcolor.blue  = static_cast<unsigned short>(gray);
           xcolor.pixel = 0ul;
 
           if (XAllocColor(_dpy.XDisplay(), colormap, &xcolor))
@@ -330,9 +330,9 @@ bt::XColorTable::XColorTable(const Display &dpy, unsigned int screen,
           else if (visual->map_entries > 4000)
             maxColors = 16 * 16 * 8;
           else if (visual->map_entries > 250)
-            maxColors = visual->map_entries - 125;
+            maxColors = static_cast<unsigned int>(visual->map_entries - 125);
           else
-            maxColors = visual->map_entries;
+            maxColors = static_cast<unsigned int>(visual->map_entries);
         }
 
         maxColors =
@@ -355,9 +355,9 @@ bt::XColorTable::XColorTable(const Display &dpy, unsigned int screen,
             break;
         }
       } else {
-        n_red   = right_align(visual->red_mask)   + 1;
-        n_green = right_align(visual->green_mask) + 1;
-        n_blue  = right_align(visual->blue_mask)  + 1;
+        n_red   = static_cast<unsigned int>(right_align(static_cast<unsigned int>(visual->red_mask)) + 1);
+        n_green = static_cast<unsigned int>(right_align(static_cast<unsigned int>(visual->green_mask)) + 1);
+        n_blue  = static_cast<unsigned int>(right_align(static_cast<unsigned int>(visual->blue_mask)) + 1);
         query_colormap = true;
       }
 
@@ -378,9 +378,9 @@ bt::XColorTable::XColorTable(const Display &dpy, unsigned int screen,
 
             if (visual_class & 1) {
               XColor xcolor;
-              xcolor.red   = (r * 0xffff + r_round) / r_max;
-              xcolor.green = (g * 0xffff + g_round) / g_max;
-              xcolor.blue  = (b * 0xffff + b_round) / b_max;
+              xcolor.red   = static_cast<unsigned short>((r * 0xffff + r_round) / r_max);
+              xcolor.green = static_cast<unsigned short>((g * 0xffff + g_round) / g_max);
+              xcolor.blue  = static_cast<unsigned short>((b * 0xffff + b_round) / b_max);
               xcolor.pixel = 0ul;
 
               if (XAllocColor(_dpy.XDisplay(), colormap, &xcolor))
@@ -395,18 +395,18 @@ bt::XColorTable::XColorTable(const Display &dpy, unsigned int screen,
     }
 
   case TrueColor:
-    n_red   = right_align(visual->red_mask)   + 1;
-    n_green = right_align(visual->green_mask) + 1;
-    n_blue  = right_align(visual->blue_mask)  + 1;
+    n_red   = static_cast<unsigned int>(right_align(static_cast<unsigned int>(visual->red_mask)) + 1);
+    n_green = static_cast<unsigned int>(right_align(static_cast<unsigned int>(visual->green_mask)) + 1);
+    n_blue  = static_cast<unsigned int>(right_align(static_cast<unsigned int>(visual->blue_mask)) + 1);
 
-    red_shift = lowest_bit(visual->red_mask);
-    green_shift = lowest_bit(visual->green_mask);
-    blue_shift = lowest_bit(visual->blue_mask);
+    red_shift = lowest_bit(static_cast<unsigned int>(visual->red_mask));
+    green_shift = lowest_bit(static_cast<unsigned int>(visual->green_mask));
+    blue_shift = lowest_bit(static_cast<unsigned int>(visual->blue_mask));
     break;
 
   case DirectColor:
     // from libXmu...
-    n_red = n_green = n_blue = (visual->map_entries / 2) - 1;
+    n_red = n_green = n_blue = static_cast<unsigned int>((visual->map_entries / 2) - 1);
     break;
   } // switch
 
@@ -534,7 +534,7 @@ bt::XColorTable::XColorTable(const Display &dpy, unsigned int screen,
 bt::XColorTable::~XColorTable() {
   if (!colors.empty()) {
     XFreeColors(_dpy.XDisplay(), _dpy.screenInfo(_screen).colormap(),
-                &colors[0], colors.size(), 0);
+                &colors[0], static_cast<int>(colors.size()), 0);
     colors.clear();
   }
 }
@@ -692,49 +692,49 @@ static void assignPixelData(unsigned int bit_depth, unsigned char **data,
   unsigned char *pixel_data = *data;
   switch (bit_depth) {
   case  8: //  8bpp
-    pixel_data[0] = pixel;
+    pixel_data[0] = static_cast<unsigned char>(pixel);
     ++pixel_data;
     break;
 
   case 16: // 16bpp LSB
-    pixel_data[0] = pixel;
-    pixel_data[1] = pixel >> 8;
+    pixel_data[0] = static_cast<unsigned char>(pixel);
+    pixel_data[1] = static_cast<unsigned char>(pixel >> 8);
     pixel_data += 2;
     break;
 
   case 17: // 16bpp MSB
-    pixel_data[0] = pixel >> 8;
-    pixel_data[1] = pixel;
+    pixel_data[0] = static_cast<unsigned char>(pixel >> 8);
+    pixel_data[1] = static_cast<unsigned char>(pixel);
     pixel_data += 2;
     break;
 
   case 24: // 24bpp LSB
-    pixel_data[0] = pixel;
-    pixel_data[1] = pixel >> 8;
-    pixel_data[2] = pixel >> 16;
+    pixel_data[0] = static_cast<unsigned char>(pixel);
+    pixel_data[1] = static_cast<unsigned char>(pixel >> 8);
+    pixel_data[2] = static_cast<unsigned char>(pixel >> 16);
     pixel_data += 3;
     break;
 
   case 25: // 24bpp MSB
-    pixel_data[0] = pixel >> 16;
-    pixel_data[1] = pixel >> 8;
-    pixel_data[2] = pixel;
+    pixel_data[0] = static_cast<unsigned char>(pixel >> 16);
+    pixel_data[1] = static_cast<unsigned char>(pixel >> 8);
+    pixel_data[2] = static_cast<unsigned char>(pixel);
     pixel_data += 3;
     break;
 
   case 32: // 32bpp LSB
-    pixel_data[0] = pixel;
-    pixel_data[1] = pixel >> 8;
-    pixel_data[2] = pixel >> 16;
-    pixel_data[3] = pixel >> 24;
+    pixel_data[0] = static_cast<unsigned char>(pixel);
+    pixel_data[1] = static_cast<unsigned char>(pixel >> 8);
+    pixel_data[2] = static_cast<unsigned char>(pixel >> 16);
+    pixel_data[3] = static_cast<unsigned char>(pixel >> 24);
     pixel_data += 4;
     break;
 
   case 33: // 32bpp MSB
-    pixel_data[0] = pixel >> 24;
-    pixel_data[1] = pixel >> 16;
-    pixel_data[2] = pixel >> 8;
-    pixel_data[3] = pixel;
+    pixel_data[0] = static_cast<unsigned char>(pixel >> 24);
+    pixel_data[1] = static_cast<unsigned char>(pixel >> 16);
+    pixel_data[2] = static_cast<unsigned char>(pixel >> 8);
+    pixel_data[3] = static_cast<unsigned char>(pixel);
     pixel_data += 4;
     break;
   }
@@ -832,9 +832,9 @@ void bt::Image::FloydSteinbergDither(XColorTable *colortable,
 
         colortable->map(r, g, b);
 
-        pixels[x].red   = r;
-        pixels[x].green = g;
-        pixels[x].blue  = b;
+        pixels[x].red   = static_cast<unsigned int>(r & 0xff);
+        pixels[x].green = static_cast<unsigned int>(g & 0xff);
+        pixels[x].blue  = static_cast<unsigned int>(b & 0xff);
 
         rer = rl1[x] - static_cast<int>(r * maxr);
         ger = gl1[x] - static_cast<int>(g * maxg);
@@ -865,9 +865,9 @@ void bt::Image::FloydSteinbergDither(XColorTable *colortable,
 
         colortable->map(r, g, b);
 
-        pixels[x].red   = r;
-        pixels[x].green = g;
-        pixels[x].blue  = b;
+        pixels[x].red   = static_cast<unsigned int>(r & 0xff);
+        pixels[x].green = static_cast<unsigned int>(g & 0xff);
+        pixels[x].blue  = static_cast<unsigned int>(b & 0xff);
 
         rer = rl1[x] - static_cast<int>(r * maxr);
         ger = gl1[x] - static_cast<int>(g * maxg);
@@ -1214,8 +1214,8 @@ void bt::Image::dgradient(const Color &from, const Color &to,
   unsigned int x, y;
 
   const unsigned int dimension = std::max(width, height);
-  unsigned int *alloc = new unsigned int[dimension * 6];
-  unsigned int *xt[3], *yt[3];
+  unsigned char *alloc = new unsigned char[dimension * 6];
+  unsigned char *xt[3], *yt[3];
   xt[0] = alloc + (dimension * 0);
   xt[1] = alloc + (dimension * 1);
   xt[2] = alloc + (dimension * 2);
@@ -1263,23 +1263,23 @@ void bt::Image::dgradient(const Color &from, const Color &to,
     // normal dgradient
     for (y = 0; y < height; ++y) {
       for (x = 0; x < width; ++x, ++p) {
-        p->red   = xt[0][x] + yt[0][y];
-        p->green = xt[1][x] + yt[1][y];
-        p->blue  = xt[2][x] + yt[2][y];
+        p->red   = static_cast<unsigned int>((xt[0][x] + yt[0][y]) & 0xff);
+        p->green = static_cast<unsigned int>((xt[1][x] + yt[1][y]) & 0xff);
+        p->blue  = static_cast<unsigned int>((xt[2][x] + yt[2][y]) & 0xff);
       }
     }
   } else {
     // interlacing effect
     for (y = 0; y < height; ++y) {
       for (x = 0; x < width; ++x, ++p) {
-        p->red   = xt[0][x] + yt[0][y];
-        p->green = xt[1][x] + yt[1][y];
-        p->blue  = xt[2][x] + yt[2][y];
+        p->red   = static_cast<unsigned int>((xt[0][x] + yt[0][y]) & 0xff);
+        p->green = static_cast<unsigned int>((xt[1][x] + yt[1][y]) & 0xff);
+        p->blue  = static_cast<unsigned int>((xt[2][x] + yt[2][y]) & 0xff);
 
         if (y & 1) {
-          p->red   = (p->red   >> 1) + (p->red   >> 2);
-          p->green = (p->green >> 1) + (p->green >> 2);
-          p->blue  = (p->blue  >> 1) + (p->blue  >> 2);
+          p->red   = static_cast<unsigned int>(((p->red   >> 1) + (p->red   >> 2)) & 0xff);
+          p->green = static_cast<unsigned int>(((p->green >> 1) + (p->green >> 2)) & 0xff);
+          p->blue  = static_cast<unsigned int>(((p->blue  >> 1) + (p->blue  >> 2)) & 0xff);
         }
       }
     }
@@ -1331,9 +1331,9 @@ void bt::Image::hgradient(const Color &from, const Color &to,
       p->green = static_cast<unsigned char>(xg);
       p->blue  = static_cast<unsigned char>(xb);
 
-      p->red   = (p->red   >> 1) + (p->red   >> 2);
-      p->green = (p->green >> 1) + (p->green >> 2);
-      p->blue  = (p->blue  >> 1) + (p->blue  >> 2);
+      p->red   = static_cast<unsigned int>(((p->red   >> 1) + (p->red   >> 2)) & 0xff);
+      p->green = static_cast<unsigned int>(((p->green >> 1) + (p->green >> 2)) & 0xff);
+      p->blue  = static_cast<unsigned int>(((p->blue  >> 1) + (p->blue  >> 2)) & 0xff);
 
       xr += drx;
       xg += dgx;
@@ -1437,8 +1437,8 @@ void bt::Image::pgradient(const Color &from, const Color &to,
   unsigned int x, y;
 
   const unsigned int dimension = std::max(width, height);
-  unsigned int *alloc = new unsigned int[dimension * 6];
-  unsigned int *xt[3], *yt[3];
+  unsigned char *alloc = new unsigned char[dimension * 6];
+  unsigned char *xt[3], *yt[3];
   xt[0] = alloc + (dimension * 0);
   xt[1] = alloc + (dimension * 1);
   xt[2] = alloc + (dimension * 2);
@@ -1514,9 +1514,9 @@ void bt::Image::pgradient(const Color &from, const Color &to,
           static_cast<unsigned char>(tb - (bsign * (xt[2][x] + yt[2][y])));
 
         if (y & 1) {
-          p->red   = (p->red   >> 1) + (p->red   >> 2);
-          p->green = (p->green >> 1) + (p->green >> 2);
-          p->blue  = (p->blue  >> 1) + (p->blue  >> 2);
+          p->red   = static_cast<unsigned int>(((p->red   >> 1) + (p->red   >> 2)) & 0xff);
+          p->green = static_cast<unsigned int>(((p->green >> 1) + (p->green >> 2)) & 0xff);
+          p->blue  = static_cast<unsigned int>(((p->blue  >> 1) + (p->blue  >> 2)) & 0xff);
         }
       }
     }
@@ -1539,8 +1539,8 @@ void bt::Image::rgradient(const Color &from, const Color &to,
   unsigned int x, y;
 
   const unsigned int dimension = std::max(width, height);
-  unsigned int *alloc = new unsigned int[dimension * 6];
-  unsigned int *xt[3], *yt[3];
+  unsigned char *alloc = new unsigned char[dimension * 6];
+  unsigned char *xt[3], *yt[3];
   xt[0] = alloc + (dimension * 0);
   xt[1] = alloc + (dimension * 1);
   xt[2] = alloc + (dimension * 2);
@@ -1622,9 +1622,9 @@ void bt::Image::rgradient(const Color &from, const Color &to,
                                            std::max(xt[2][x], yt[2][y])));
 
         if (y & 1) {
-          p->red   = (p->red   >> 1) + (p->red   >> 2);
-          p->green = (p->green >> 1) + (p->green >> 2);
-          p->blue  = (p->blue  >> 1) + (p->blue  >> 2);
+          p->red   = static_cast<unsigned int>(((p->red   >> 1) + (p->red   >> 2)) & 0xff);
+          p->green = static_cast<unsigned int>(((p->green >> 1) + (p->green >> 2)) & 0xff);
+          p->blue  = static_cast<unsigned int>(((p->blue  >> 1) + (p->blue  >> 2)) & 0xff);
         }
       }
     }
@@ -1647,8 +1647,8 @@ void bt::Image::egradient(const Color &from, const Color &to,
   unsigned int x, y;
 
   const unsigned int dimension = std::max(width, height);
-  unsigned int *alloc = new unsigned int[dimension * 6];
-  unsigned int *xt[3], *yt[3];
+  unsigned char *alloc = new unsigned char[dimension * 6];
+  unsigned char *xt[3], *yt[3];
   xt[0] = alloc + (dimension * 0);
   xt[1] = alloc + (dimension * 1);
   xt[2] = alloc + (dimension * 2);
@@ -1674,9 +1674,9 @@ void bt::Image::egradient(const Color &from, const Color &to,
   dbx /= width;
 
   for (x = 0; x < width; x++) {
-    xt[0][x] = static_cast<unsigned int>(xr * xr);
-    xt[1][x] = static_cast<unsigned int>(xg * xg);
-    xt[2][x] = static_cast<unsigned int>(xb * xb);
+    xt[0][x] = static_cast<unsigned char>(xr * xr);
+    xt[1][x] = static_cast<unsigned char>(xg * xg);
+    xt[2][x] = static_cast<unsigned char>(xb * xb);
 
     xr -= drx;
     xg -= dgx;
@@ -1689,9 +1689,9 @@ void bt::Image::egradient(const Color &from, const Color &to,
   dby /= height;
 
   for (y = 0; y < height; y++) {
-    yt[0][y] = static_cast<unsigned int>(yr * yr);
-    yt[1][y] = static_cast<unsigned int>(yg * yg);
-    yt[2][y] = static_cast<unsigned int>(yb * yb);
+    yt[0][y] = static_cast<unsigned char>(yr * yr);
+    yt[1][y] = static_cast<unsigned char>(yg * yg);
+    yt[2][y] = static_cast<unsigned char>(yb * yb);
 
     yr -= dry;
     yg -= dgy;
@@ -1730,9 +1730,9 @@ void bt::Image::egradient(const Color &from, const Color &to,
                                                         + yt[2][y]))));
 
         if (y & 1) {
-          p->red   = (p->red   >> 1) + (p->red   >> 2);
-          p->green = (p->green >> 1) + (p->green >> 2);
-          p->blue  = (p->blue  >> 1) + (p->blue  >> 2);
+          p->red   = static_cast<unsigned int>(((p->red   >> 1) + (p->red   >> 2)) & 0xff);
+          p->green = static_cast<unsigned int>(((p->green >> 1) + (p->green >> 2)) & 0xff);
+          p->blue  = static_cast<unsigned int>(((p->blue  >> 1) + (p->blue  >> 2)) & 0xff);
         }
       }
     }
@@ -1755,8 +1755,8 @@ void bt::Image::pcgradient(const Color &from, const Color &to,
   unsigned int x, y;
 
   const unsigned int dimension = std::max(width, height);
-  unsigned int *alloc = new unsigned int[dimension * 6];
-  unsigned int *xt[3], *yt[3];
+  unsigned char *alloc = new unsigned char[dimension * 6];
+  unsigned char *xt[3], *yt[3];
   xt[0] = alloc + (dimension * 0);
   xt[1] = alloc + (dimension * 1);
   xt[2] = alloc + (dimension * 2);
@@ -1838,9 +1838,9 @@ void bt::Image::pcgradient(const Color &from, const Color &to,
                                            std::min(xt[2][x], yt[2][y])));
 
         if (y & 1) {
-          p->red   = (p->red   >> 1) + (p->red   >> 2);
-          p->green = (p->green >> 1) + (p->green >> 2);
-          p->blue  = (p->blue  >> 1) + (p->blue  >> 2);
+          p->red   = static_cast<unsigned int>(((p->red   >> 1) + (p->red   >> 2)) & 0xff);
+          p->green = static_cast<unsigned int>(((p->green >> 1) + (p->green >> 2)) & 0xff);
+          p->blue  = static_cast<unsigned int>(((p->blue  >> 1) + (p->blue  >> 2)) & 0xff);
         }
       }
     }
@@ -1866,8 +1866,8 @@ void bt::Image::cdgradient(const Color &from, const Color &to,
   unsigned int x, y;
 
   const unsigned int dimension = std::max(width, height);
-  unsigned int *alloc = new unsigned int[dimension * 6];
-  unsigned int *xt[3], *yt[3];
+  unsigned char *alloc = new unsigned char[dimension * 6];
+  unsigned char *xt[3], *yt[3];
   xt[0] = alloc + (dimension * 0);
   xt[1] = alloc + (dimension * 1);
   xt[2] = alloc + (dimension * 2);
@@ -1919,23 +1919,23 @@ void bt::Image::cdgradient(const Color &from, const Color &to,
     // normal dgradient
     for (y = 0; y < height; ++y) {
       for (x = 0; x < width; ++x, ++p) {
-        p->red   = xt[0][x] + yt[0][y];
-        p->green = xt[1][x] + yt[1][y];
-        p->blue  = xt[2][x] + yt[2][y];
+        p->red   = static_cast<unsigned int>((xt[0][x] + yt[0][y]) & 0xff);
+        p->green = static_cast<unsigned int>((xt[1][x] + yt[1][y]) & 0xff);
+        p->blue  = static_cast<unsigned int>((xt[2][x] + yt[2][y]) & 0xff);
       }
     }
   } else {
     // interlacing effect
     for (y = 0; y < height; ++y) {
       for (x = 0; x < width; ++x, ++p) {
-        p->red   = xt[0][x] + yt[0][y];
-        p->green = xt[1][x] + yt[1][y];
-        p->blue  = xt[2][x] + yt[2][y];
+        p->red   = static_cast<unsigned int>((xt[0][x] + yt[0][y]) & 0xff);
+        p->green = static_cast<unsigned int>((xt[1][x] + yt[1][y]) & 0xff);
+        p->blue  = static_cast<unsigned int>((xt[2][x] + yt[2][y]) & 0xff);
 
         if (y & 1) {
-          p->red   = (p->red   >> 1) + (p->red   >> 2);
-          p->green = (p->green >> 1) + (p->green >> 2);
-          p->blue  = (p->blue  >> 1) + (p->blue  >> 2);
+          p->red   = static_cast<unsigned int>(((p->red   >> 1) + (p->red   >> 2)) & 0xff);
+          p->green = static_cast<unsigned int>(((p->green >> 1) + (p->green >> 2)) & 0xff);
+          p->blue  = static_cast<unsigned int>(((p->blue  >> 1) + (p->blue  >> 2)) & 0xff);
         }
       }
     }

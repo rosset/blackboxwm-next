@@ -48,7 +48,7 @@ namespace bt {
     inline ::Display* XDisplay() const
     { return xdisplay; }
 
-    inline unsigned int screenCount() const
+    inline size_t screenCount() const
     { return screen_info_count; }
     const ScreenInfo &screenInfo(unsigned int i) const;
   };

@@ -62,7 +62,7 @@ void Workspacemenu::insertWorkspace(Workspace *workspace) {
   // disable auto-delete so this menu's ~Menu()/clear() doesn't double-delete it.
   workspace->menu()->setAutoDelete(false);
   insertItem(workspace->name(), workspace->menu(),
-             workspace->id() + WorkspaceIDDelta, count() - 3);
+             workspace->id() + WorkspaceIDDelta, static_cast<unsigned int>(count()) - 3);
 }
 
 

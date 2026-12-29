@@ -162,9 +162,9 @@ unsigned long bt::ColorCache::find(unsigned int screen, int r, int g, int b) {
   }
 
   XColor xcol;
-  xcol.red   = r | r << 8;
-  xcol.green = g | g << 8;
-  xcol.blue  = b | b << 8;
+  xcol.red   = static_cast<unsigned short>(r | r << 8);
+  xcol.green = static_cast<unsigned short>(g | g << 8);
+  xcol.blue  = static_cast<unsigned short>(b | b << 8);
   xcol.pixel = 0;
   xcol.flags = DoRed | DoGreen | DoBlue;
 
@@ -219,7 +219,7 @@ void bt::ColorCache::clear(bool force) {
 #endif // COLORCACHE_DEBUG
 
   unsigned long *pixels = new unsigned long[ cache.size() ];
-  unsigned int screen, count;
+  size_t screen, count;
 
   for (screen = 0; screen < _display.screenCount(); ++screen) {
     count = 0;

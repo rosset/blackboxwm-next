@@ -114,8 +114,8 @@ struct EWMH {
   unsigned int urgent       : 1;
 };
 struct MotifHints {
-  unsigned char decorations;
-  unsigned short functions;
+  unsigned int decorations;
+  unsigned int functions;
 };
 struct WMHints {
   bool accept_focus;
@@ -174,8 +174,8 @@ class BlackboxWindow : public StackEntity, public bt::TimeoutHandler,
 
     std::unique_ptr<bt::EWMH::Strut> strut;
 
-    unsigned short functions;
-    unsigned char decorations;
+    unsigned int functions;
+    unsigned int decorations;
 
     ClientState state;
 
@@ -318,9 +318,9 @@ public:
   { return client.ewmh.window_type; }
 
   inline bool hasWindowFunction(WindowFunction function) const
-  { return client.functions & static_cast<unsigned short>(function); }
+  { return client.functions & std::to_underlying(function); }
   inline bool hasWindowDecoration(WindowDecoration decoration) const
-  { return client.decorations & static_cast<unsigned char>(decoration); }
+  { return client.decorations & std::to_underlying(decoration); }
 
   // ordered newest to oldest
   inline const BlackboxWindowList &transients() const
@@ -367,7 +367,7 @@ public:
 
   inline unsigned int windowNumber() const
   { return window_number; }
-  inline void setWindowNumber(int n)
+  inline void setWindowNumber(unsigned int n)
   { window_number = n; }
 
   inline const bt::Rect &frameRect() const

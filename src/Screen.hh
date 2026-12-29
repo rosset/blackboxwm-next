@@ -174,7 +174,7 @@ public:
   Workspace *findWorkspace(unsigned int index) const;
 
   inline unsigned int workspaceCount() const
-  { return workspacesList.size(); }
+  { return static_cast<unsigned int>(workspacesList.size()); }
   inline unsigned int currentWorkspace() const
   { return current_workspace; }
   void setCurrentWorkspace(unsigned int id);

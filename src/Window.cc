@@ -116,8 +116,8 @@ static WindowType window_type_from_atom(const bt::EWMH &ewmh, Atom atom) {
  * Determine the appropriate decorations and functions based on the
  * given properties and hints.
  */
-static void update_decorations(unsigned char &decorations,
-                               unsigned short &functions,
+static void update_decorations(unsigned int &decorations,
+                               unsigned int &functions,
                                bool transient,
                                const EWMH &ewmh,
                                const MotifHints &motifhints,
@@ -204,7 +204,7 @@ static void update_decorations(unsigned char &decorations,
  * style.
  */
 static
-bt::EWMH::Strut update_margin(unsigned char decorations,
+bt::EWMH::Strut update_margin(unsigned int decorations,
                               const WindowStyle &style) {
   bt::EWMH::Strut margin;
 
@@ -1477,7 +1477,7 @@ void BlackboxWindow::associateClientWindow() {
     XShapeQueryExtents(blackbox->XDisplay(), client.window, &shaped,
                        &foo, &foo, &ufoo, &ufoo, &foo, &foo, &foo,
                        &ufoo, &ufoo);
-    client.state.shaped = shaped;
+    client.state.shaped = shaped != 0;
   }
 #endif // SHAPE
 }
@@ -2059,16 +2059,16 @@ void BlackboxWindow::configureShape() {
   const WindowStyle &style = _screen->resource().windowStyle();
   if (client.decorations  & std::to_underlying(WindowDecoration::Titlebar)) {
     xrect[0].x = xrect[0].y = 0;
-    xrect[0].width = frame.rect.width();
-    xrect[0].height = style.title_height;
+    xrect[0].width = static_cast<unsigned short>(frame.rect.width());
+    xrect[0].height = static_cast<unsigned short>(style.title_height);
     ++num;
   }
 
   if (client.decorations  & std::to_underlying(WindowDecoration::Handle)) {
     xrect[1].x = 0;
-    xrect[1].y = client.rect.height() + frame.margin.top;
-    xrect[1].width = frame.rect.width();
-    xrect[1].height = style.handle_height;
+    xrect[1].y = static_cast<short>(client.rect.height() + frame.margin.top);
+    xrect[1].width = static_cast<unsigned short>(frame.rect.width());
+    xrect[1].height = static_cast<unsigned short>(style.handle_height);
     ++num;
   }
 
@@ -2787,9 +2787,9 @@ void BlackboxWindow::redrawWindowFrame() const {
     }
     else {
       XColor xcol;
-      xcol.red   = c.red() | c.red() << 8;
-      xcol.green = c.green() | c.green() << 8;
-      xcol.blue  = c.blue() | c.blue() << 8;
+      xcol.red   = static_cast<unsigned short>(c.red() | c.red() << 8);
+      xcol.green = static_cast<unsigned short>(c.green() | c.green() << 8);
+      xcol.blue  = static_cast<unsigned short>(c.blue() | c.blue() << 8);
       xcol.pixel = 0;
       xcol.flags = DoRed | DoGreen | DoBlue;
       XAllocColor(blackbox->XDisplay(), frame.colormap, &xcol);
@@ -3158,10 +3158,10 @@ BlackboxWindow::clientMessageEvent(const XClientMessageEvent * const event) {
     request.window = event->window;
     request.value_mask =
       (event->data.l[0] >> 8) & (CWX | CWY | CWWidth | CWHeight);
-    request.x = event->data.l[1];
-    request.y = event->data.l[2];
-    request.width = event->data.l[3];
-    request.height = event->data.l[4];
+    request.x = static_cast<int>(event->data.l[1]);
+    request.y = static_cast<int>(event->data.l[2]);
+    request.width = static_cast<int>(event->data.l[3]);
+    request.height = static_cast<int>(event->data.l[4]);
 
     const int gravity = (event->data.l[0] & 0xff);
     const int old_gravity = client.wmnormal.win_gravity;
@@ -3173,7 +3173,7 @@ BlackboxWindow::clientMessageEvent(const XClientMessageEvent * const event) {
     client.wmnormal.win_gravity = old_gravity;
   } else if (event->message_type == ewmh.wmDesktop()) {
     if (hasWindowFunction(WindowFunction::ChangeWorkspace)) {
-      const unsigned int new_workspace = event->data.l[0];
+      const unsigned int new_workspace = static_cast<unsigned int>(event->data.l[0]);
       changeWorkspace(new_workspace);
     }
   } else if (event->message_type == ewmh.wmState()) {

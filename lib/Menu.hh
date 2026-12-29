@@ -216,7 +216,7 @@ namespace bt {
     void removeIndex(unsigned int index);
     void clear();
 
-    inline unsigned int count() const
+    inline size_t count() const
     { return _items.size(); }
 
     inline const ustring &title() const

@@ -38,9 +38,9 @@ void bt::Texture::setColor1(const bt::Color &new_color) {
   c1 = new_color;
 
   unsigned char r, g, b, rr, gg, bb;
-  r = c1.red();
-  g = c1.green();
-  b = c1.blue();
+  r = static_cast<unsigned char>(c1.red());
+  g = static_cast<unsigned char>(c1.green());
+  b = static_cast<unsigned char>(c1.blue());
 
   // calculate the light color
   rr = r + (r >> 1);

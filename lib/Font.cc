@@ -473,7 +473,7 @@ bt::Rect bt::textRect(unsigned int screen, const Font &font,
     XGlyphInfo xgi;
     XftTextExtents32(fontcache->_display.XDisplay(), f,
                      reinterpret_cast<const FcChar32 *>(text.data()),
-                     text.length(), &xgi);
+                     static_cast<int>(text.length()), &xgi);
     return Rect(xgi.x, 0, xgi.width - xgi.x + (indent * 2),
                 f->ascent + f->descent);
   }
@@ -522,16 +522,16 @@ void bt::drawText(const Font &font, const Pen &pen,
   XftFont * const f = font.xftFont(pen.screen());
   if (f) {
     XftColor col;
-    col.color.red   = pen.color().red()   | pen.color().red()   << 8;
-    col.color.green = pen.color().green() | pen.color().green() << 8;
-    col.color.blue  = pen.color().blue()  | pen.color().blue()  << 8;
+    col.color.red   = static_cast<unsigned short>(pen.color().red()   | pen.color().red()   << 8);
+    col.color.green = static_cast<unsigned short>(pen.color().green() | pen.color().green() << 8);
+    col.color.blue  = static_cast<unsigned short>(pen.color().blue()  | pen.color().blue()  << 8);
     col.color.alpha = 0xffff;
     col.pixel = pen.color().pixel(pen.screen());
 
     XftDrawString32(pen.xftDraw(drawable), &col, f,
                     tr.x() + indent, tr.y() + f->ascent,
                     reinterpret_cast<const FcChar32 *>(text.data()),
-                    text.length());
+                    static_cast<int>(text.length()));
     return;
   }
 #endif

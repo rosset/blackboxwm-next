@@ -222,7 +222,7 @@ void Slit::reconfigure() {
     }
 
     width += (style.slit.borderWidth() + style.margin) * 2;
-    height += (style.margin * (clientList.size() + 1))
+    height += (style.margin * (static_cast<unsigned int>(clientList.size()) + 1))
               + (style.slit.borderWidth() * 2);
     break;
 
@@ -233,7 +233,7 @@ void Slit::reconfigure() {
       height = std::max(height, client->rect.height());
     }
 
-    width += (style.margin * (clientList.size() + 1))
+    width += (style.margin * (static_cast<unsigned int>(clientList.size()) + 1))
              + (style.slit.borderWidth() * 2);
     height += (style.slit.borderWidth() + style.margin) * 2;
     break;
@@ -538,7 +538,7 @@ void Slit::configureRequestEvent(const XConfigureRequestEvent * const event) {
   xwc.sibling = event->above;
   xwc.stack_mode = event->detail;
 
-  XConfigureWindow(display, event->window, event->value_mask, &xwc);
+  XConfigureWindow(display, event->window, static_cast<unsigned int>(event->value_mask), &xwc);
 
   SlitClientList::iterator it = clientList.begin();
   const SlitClientList::iterator end = clientList.end();

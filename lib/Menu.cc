@@ -47,7 +47,7 @@ bt::MenuStyle *bt::MenuStyle::get(Application &app,
   const size_t screen_count = app.display().screenCount();
   if (!styles) {
     styles = new MenuStyle*[screen_count];
-    for (unsigned int i = 0; i < screen_count; ++i)
+    for (size_t i = 0; i < screen_count; ++i)
       styles[i] = nullptr;
   }
   // we need to remap screen N to 0 if there is only one
@@ -359,10 +359,10 @@ unsigned int bt::Menu::insertItem(const MenuItem &item,
   ItemList::iterator it;
   if (index == ~0u) {
     // append the new item
-    index = _items.size();
+    index = static_cast<unsigned int>(_items.size());
     it = _items.end();
   } else {
-    index = std::min(static_cast<size_t>(index), _items.size());
+    index = static_cast<unsigned int>(std::min(static_cast<size_t>(index), _items.size()));
     it = _items.begin();
     std::advance<ItemList::iterator, signed>(it, index);
   }
@@ -993,7 +993,7 @@ void bt::Menu::activateSubmenu() {
 
 
 void bt::Menu::keyPressEvent(const XKeyEvent * const event) {
-  KeySym sym = XkbKeycodeToKeysym(_app.XDisplay(), event->keycode, 0, 0);
+  KeySym sym = XkbKeycodeToKeysym(_app.XDisplay(), static_cast<KeyCode>(event->keycode), 0, 0);
   switch (sym) {
   case XK_Escape: {
     hide();
@@ -1040,7 +1040,7 @@ void bt::Menu::keyPressEvent(const XKeyEvent * const event) {
     const ItemList::const_reverse_iterator &end = _items.rend();
     if (_active_index != ~0u) {
       std::advance<ItemList::const_reverse_iterator, signed>
-        (anchor, _items.size() - _active_index - 1);
+        (anchor, static_cast<signed>(_items.size()) - static_cast<signed>(_active_index) - 1);
 
       // go one item past the current active index
       if (anchor != end && !anchor->separator)

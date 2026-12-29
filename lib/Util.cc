@@ -188,7 +188,7 @@ std::string bt::tolower(const std::string &string)
   std::string::const_iterator it = string.begin();
   const std::string::const_iterator end = string.end();
   for (; it != end; ++it)
-    returnValue.push_back(::tolower(*it));
+    returnValue.push_back(static_cast<char>(::tolower(*it)));
   return returnValue;
 }
 
