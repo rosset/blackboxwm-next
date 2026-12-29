@@ -137,7 +137,7 @@ std::string bt::expandTilde(const std::string& s) {
   const char* const home = getenv("HOME");
   if (home == nullptr)
     return s;
-  return std::string(home + s.substr(s.find('/')));
+  return home + s.substr(s.find('/'));
 }
 
 

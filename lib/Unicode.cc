@@ -102,7 +102,7 @@ namespace bt {
     do {
       size_t l = iconv(cd, &inp, &in_bytes, &outp, &out_bytes);
 
-      if (l == (size_t) -1) {
+      if (l == static_cast<size_t>(-1)) {
         switch (errno) {
         case EILSEQ:
         case EINVAL:
