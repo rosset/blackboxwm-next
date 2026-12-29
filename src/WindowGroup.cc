@@ -37,7 +37,7 @@ BWindowGroup::BWindowGroup(Blackbox *b, Window _group)
 { blackbox->insertWindowGroup(group, this); }
 
 
-BWindowGroup::~BWindowGroup(void)
+BWindowGroup::~BWindowGroup()
 { blackbox->removeWindowGroup(group); }
 
 

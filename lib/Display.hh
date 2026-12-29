@@ -43,12 +43,12 @@ namespace bt {
 
   public:
     Display(const char *dpy_name, bool multi_head);
-    ~Display(void);
+    ~Display();
 
-    inline ::Display* XDisplay(void) const
+    inline ::Display* XDisplay() const
     { return xdisplay; }
 
-    inline unsigned int screenCount(void) const
+    inline unsigned int screenCount() const
     { return screen_info_count; }
     const ScreenInfo &screenInfo(unsigned int i) const;
   };
@@ -67,30 +67,30 @@ namespace bt {
   public:
     ScreenInfo(Display& d, unsigned int num);
 
-    inline Display& display(void) const
+    inline Display& display() const
     { return _display; }
 
-    inline Visual *visual(void) const
+    inline Visual *visual() const
     { return _visual; }
-    inline Window rootWindow(void) const
+    inline Window rootWindow() const
     { return _rootwindow; }
-    inline Colormap colormap(void) const
+    inline Colormap colormap() const
     { return _colormap; }
 
-    inline int depth(void) const
+    inline int depth() const
     { return _depth; }
 
-    inline unsigned int screenNumber(void) const
+    inline unsigned int screenNumber() const
     { return _screennumber; }
 
-    inline const Rect& rect(void) const
+    inline const Rect& rect() const
     { return _rect; }
-    inline unsigned int width(void) const
+    inline unsigned int width() const
     { return _rect.width(); }
-    inline unsigned int height(void) const
+    inline unsigned int height() const
     { return _rect.height(); }
 
-    inline const std::string& displayString(void) const
+    inline const std::string& displayString() const
     { return _displaystring; }
   };
 

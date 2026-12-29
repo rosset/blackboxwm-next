@@ -121,7 +121,7 @@ bsetroot::bsetroot(int argc, char **argv, char *dpy_name,
 }
 
 
-bsetroot::~bsetroot(void) {
+bsetroot::~bsetroot() {
   XSetCloseDownMode(display.XDisplay(), RetainPermanent);
   XKillClient(display.XDisplay(), AllTemporary);
 }
@@ -206,7 +206,7 @@ unsigned long bsetroot::duplicateColor(unsigned int screen,
 }
 
 
-void bsetroot::solid(void) {
+void bsetroot::solid() {
   bt::Color c = bt::Color::namedColor(display, 0, fore);
 
   for (unsigned int screen = 0; screen < display.screenCount(); screen++) {
@@ -285,7 +285,7 @@ void bsetroot::modula(int x, int y) {
 }
 
 
-void bsetroot::gradient(void) {
+void bsetroot::gradient() {
   /*
     we have to be sure that neither raised nor sunken is specified otherwise
     odd looking borders appear.  So we convert to lowercase then look for

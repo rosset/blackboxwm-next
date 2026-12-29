@@ -41,7 +41,7 @@ namespace bt {
   class ColorCache {
   public:
     ColorCache(const Display &display);
-    ~ColorCache(void);
+    ~ColorCache();
 
     /*
       Finds a color matching the specified rgb on the given screen.
@@ -74,7 +74,7 @@ namespace bt {
       const unsigned int screen;
       const int r, g, b;
 
-      inline RGB(void)
+      inline RGB()
         : screen(~0u), r(-1), g(-1), b(-1)
       { }
       inline RGB(const unsigned int s, const int x, const int y, const int z)
@@ -98,7 +98,7 @@ namespace bt {
     struct PixelRef {
       const unsigned long pixel;
       unsigned int count;
-      inline PixelRef(void)
+      inline PixelRef()
         : pixel(0ul), count(0u)
       { }
       inline PixelRef(const unsigned long x)
@@ -121,7 +121,7 @@ namespace bt {
   }
 
 
-  void destroyColorCache(void) {
+  void destroyColorCache() {
     delete colorcache;
     colorcache = 0;
   }
@@ -134,7 +134,7 @@ bt::ColorCache::ColorCache(const Display &display)
 { }
 
 
-bt::ColorCache::~ColorCache(void)
+bt::ColorCache::~ColorCache()
 { clear(true); }
 
 
@@ -257,7 +257,7 @@ void bt::ColorCache::clear(bool force) {
 }
 
 
-void bt::Color::clearCache(void)
+void bt::Color::clearCache()
 {
   if (colorcache)
     colorcache->clear(false);
@@ -304,7 +304,7 @@ unsigned long bt::Color::pixel(unsigned int screen) const {
 }
 
 
-void bt::Color::deallocate(void) {
+void bt::Color::deallocate() {
   if (_screen == ~0u)
     return; // not allocated
 

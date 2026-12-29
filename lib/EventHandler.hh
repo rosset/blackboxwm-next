@@ -38,7 +38,7 @@ namespace bt {
   class EventHandler
   {
   public:
-    inline virtual ~EventHandler(void)
+    inline virtual ~EventHandler()
     { }
 
     // Mouse button press.
@@ -98,7 +98,7 @@ namespace bt {
     { }
 
   protected:
-    inline EventHandler(void)
+    inline EventHandler()
     { }
   };
 

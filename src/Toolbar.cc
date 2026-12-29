@@ -168,7 +168,7 @@ Toolbar::Toolbar(BScreen *scrn) {
 }
 
 
-Toolbar::~Toolbar(void) {
+Toolbar::~Toolbar() {
   _screen->removeStrut(&strut);
 
   XUnmapWindow(display, frame.window);
@@ -197,14 +197,14 @@ Toolbar::~Toolbar(void) {
 }
 
 
-unsigned int Toolbar::exposedHeight(void) const {
+unsigned int Toolbar::exposedHeight() const {
   const ToolbarOptions &options = _screen->resource().toolbarOptions();
   const ToolbarStyle &style = _screen->resource().toolbarStyle();
   return (options.auto_hide ? style.hidden_height : style.toolbar_height);
 }
 
 
-void Toolbar::reconfigure(void) {
+void Toolbar::reconfigure() {
   ScreenResource &resource = _screen->resource();
   const ToolbarOptions &options = resource.toolbarOptions();
   const ToolbarStyle &style = resource.toolbarStyle();
@@ -424,7 +424,7 @@ void Toolbar::reconfigure(void) {
 }
 
 
-void Toolbar::updateStrut(void) {
+void Toolbar::updateStrut() {
   // left and right are always 0
   strut.top = strut.bottom = 0;
 
@@ -442,7 +442,7 @@ void Toolbar::updateStrut(void) {
 }
 
 
-void Toolbar::redrawClockLabel(void) {
+void Toolbar::redrawClockLabel() {
   const ToolbarOptions &options = _screen->resource().toolbarOptions();
   const ToolbarStyle &style = _screen->resource().toolbarStyle();
 
@@ -476,7 +476,7 @@ void Toolbar::redrawClockLabel(void) {
 }
 
 
-void Toolbar::redrawWindowLabel(void) {
+void Toolbar::redrawWindowLabel() {
   const ToolbarStyle &style = _screen->resource().toolbarStyle();
 
   bt::Rect u(0, 0, frame.wlabel_rect.width(), frame.wlabel_rect.height());
@@ -502,7 +502,7 @@ void Toolbar::redrawWindowLabel(void) {
 }
 
 
-void Toolbar::redrawWorkspaceLabel(void) {
+void Toolbar::redrawWorkspaceLabel() {
   const bt::ustring &name =
     _screen->resource().workspaceName(_screen->currentWorkspace());
   const ToolbarStyle &style = _screen->resource().toolbarStyle();
@@ -788,7 +788,7 @@ void Toolbar::timeout(bt::Timer *timer) {
 }
 
 
-void Toolbar::toggleAutoHide(void) {
+void Toolbar::toggleAutoHide() {
   bool do_auto_hide = !_screen->resource().toolbarOptions().auto_hide;
 
   updateStrut();

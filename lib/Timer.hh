@@ -41,7 +41,7 @@ namespace bt {
     long tv_sec;
     long tv_usec;
 
-    inline timeval(void)
+    inline timeval()
       : tv_sec(0l), tv_usec(0l)
     { }
     inline timeval(long s, long u)
@@ -82,18 +82,18 @@ namespace bt {
 
   public:
     Timer(TimerQueueManager *m, TimeoutHandler *h);
-    virtual ~Timer(void);
+    virtual ~Timer();
 
-    void fireTimeout(void);
+    void fireTimeout();
 
-    inline bool isTiming(void) const
+    inline bool isTiming() const
     { return timing; }
-    inline bool isRecurring(void) const
+    inline bool isRecurring() const
     { return recur; }
 
-    inline const timeval &timeout(void) const
+    inline const timeval &timeout() const
     { return _timeout; }
-    inline const timeval &startTime(void) const
+    inline const timeval &startTime() const
     { return _start; }
 
     // adjust the start time by the given offset... this is done when
@@ -102,7 +102,7 @@ namespace bt {
 
     timeval timeRemaining(const timeval &tm) const;
     bool shouldFire(const timeval &tm) const;
-    timeval endpoint(void) const;
+    timeval endpoint() const;
 
     inline void recurring(bool b)
     { recur = b; }
@@ -110,9 +110,9 @@ namespace bt {
     void setTimeout(long t);
     void setTimeout(const timeval &t);
 
-    void start(void);  // manager acquires timer
-    void stop(void);   // manager releases timer
-    void halt(void);   // halts the timer
+    void start();  // manager acquires timer
+    void stop();   // manager releases timer
+    void halt();   // halts the timer
 
     inline bool operator<(const Timer& other) const
     { return shouldFire(other.endpoint()); }
@@ -123,10 +123,10 @@ namespace bt {
   public:
     using _Base = std::priority_queue<_Tp, _Sequence, _Compare>;
 
-    inline _timer_queue(void)
+    inline _timer_queue()
       : _Base()
     { }
-    inline ~_timer_queue(void)
+    inline ~_timer_queue()
     { }
 
     inline void release(const _Tp& value) {
@@ -134,15 +134,15 @@ namespace bt {
       // after removing the item we need to make the heap again
       std::make_heap(_Base::c.begin(), _Base::c.end(), _Base::comp);
     }
-    inline bool empty(void) const
+    inline bool empty() const
     { return _Base::empty(); }
-    inline size_t size(void) const
+    inline size_t size() const
     { return _Base::size(); }
     inline void push(const _Tp& value)
     { _Base::push(value); }
-    inline void pop(void)
+    inline void pop()
     { _Base::pop(); }
-    inline const _Tp& top(void) const
+    inline const _Tp& top() const
     { return _Base::top(); }
   private:
     // no copying!

@@ -51,7 +51,7 @@ void Rootmenu::insertFunction(const bt::ustring &label,
 }
 
 
-void Rootmenu::clear(void) {
+void Rootmenu::clear() {
   bt::Menu::clear();
   _funcmap.clear();
 }

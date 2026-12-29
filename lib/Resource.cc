@@ -35,7 +35,7 @@
 #include <cstring>
 
 
-bt::Resource::Resource(void)
+bt::Resource::Resource()
   : db(nullptr)
 { }
 
@@ -45,7 +45,7 @@ bt::Resource::Resource(const std::string &filename)
 { load(filename); }
 
 
-bt::Resource::~Resource(void)
+bt::Resource::~Resource()
 { XrmDestroyDatabase(db); }
 
 

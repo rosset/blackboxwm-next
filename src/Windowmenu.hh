@@ -39,8 +39,8 @@ public:
   { return _window; }
   void setWindow(BlackboxWindow *win);
 
-  void hide(void) override;
-  void refresh(void) override;
+  void hide() override;
+  void refresh() override;
 
 protected:
   void itemClicked(unsigned int id, unsigned int) override;

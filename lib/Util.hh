@@ -52,7 +52,7 @@ namespace bt {
 
   class NoCopy {
   protected:
-    inline NoCopy(void)
+    inline NoCopy()
     { }
   private:
     NoCopy(const NoCopy&);

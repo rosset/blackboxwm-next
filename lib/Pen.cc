@@ -46,9 +46,9 @@ namespace bt {
     PenLoader(const Display &display_)
       : _display(display_)
     { }
-    const Display &display(void) const
+    const Display &display() const
     { return _display; }
-    ::Display *XDisplay(void) const
+    ::Display *XDisplay() const
     { return _display.XDisplay(); }
   };
 
@@ -59,7 +59,7 @@ namespace bt {
     assert(penloader == 0);
     penloader = new PenLoader(display);
   }
-  void destroyPenLoader(void)
+  void destroyPenLoader()
   {
     delete penloader;
     penloader = 0;
@@ -77,7 +77,7 @@ bt::Pen::Pen(unsigned int screen_, const Color &color_)
     _subwindow(ClipByChildren), _dirty(false), _gc(0), _xftdraw(0)
 { }
 
-bt::Pen::~Pen(void)
+bt::Pen::~Pen()
 {
   if (_gc)
     XFreeGC(penloader->XDisplay(), _gc);
@@ -114,13 +114,13 @@ void bt::Pen::setSubWindowMode(int subwindow)
   _dirty = true;
 }
 
-::Display *bt::Pen::XDisplay(void) const
+::Display *bt::Pen::XDisplay() const
 { return penloader->XDisplay(); }
 
-const bt::Display &bt::Pen::display(void) const
+const bt::Display &bt::Pen::display() const
 { return penloader->display(); }
 
-const GC &bt::Pen::gc(void) const
+const GC &bt::Pen::gc() const
 {
   if (!_gc || _dirty) {
     XGCValues gcv;

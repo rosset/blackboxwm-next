@@ -430,7 +430,7 @@ BScreen::BScreen(Blackbox *bb, unsigned int scrn) :
 }
 
 
-BScreen::~BScreen(void) {
+BScreen::~BScreen() {
   if (! managed) return;
 
   _blackbox->removeEventHandler(screen_info.rootWindow());
@@ -465,7 +465,7 @@ BScreen::~BScreen(void) {
 }
 
 
-void BScreen::updateGeomWindow(void) {
+void BScreen::updateGeomWindow() {
   const WindowStyle &style = _resource.windowStyle();
   bt::Rect geomr =
     bt::textRect(screen_info.screenNumber(), style.font,
@@ -500,7 +500,7 @@ void BScreen::updateGeomWindow(void) {
 }
 
 
-void BScreen::reconfigure(void) {
+void BScreen::reconfigure() {
   LoadStyle();
 
   updateGeomWindow();
@@ -524,13 +524,13 @@ void BScreen::reconfigure(void) {
 }
 
 
-void BScreen::rereadMenu(void) {
+void BScreen::rereadMenu() {
   InitMenu();
   _rootmenu->reconfigure();
 }
 
 
-void BScreen::LoadStyle(void) {
+void BScreen::LoadStyle() {
   _resource.loadStyle(this, _blackbox->resource().styleFilename());
 
   if (! _resource.rootCommand().empty())
@@ -538,7 +538,7 @@ void BScreen::LoadStyle(void) {
 }
 
 
-void BScreen::addWorkspace(void) {
+void BScreen::addWorkspace() {
   workspacesList.push_back(std::make_unique<Workspace>(this, workspacesList.size()));
   _workspacemenu->insertWorkspace(workspacesList.back().get());
 
@@ -548,7 +548,7 @@ void BScreen::addWorkspace(void) {
 }
 
 
-void BScreen::removeLastWorkspace(void) {
+void BScreen::removeLastWorkspace() {
   if (workspacesList.size() == 1)
     return;
 
@@ -657,7 +657,7 @@ void BScreen::setCurrentWorkspace(unsigned int id) {
 }
 
 
-void BScreen::nextWorkspace(void) {
+void BScreen::nextWorkspace() {
   if (currentWorkspace() < (workspaceCount() - 1))
     setCurrentWorkspace(currentWorkspace() + 1);
   else
@@ -665,7 +665,7 @@ void BScreen::nextWorkspace(void) {
 }
 
 
-void BScreen::prevWorkspace(void) {
+void BScreen::prevWorkspace() {
   if (currentWorkspace() > 0)
     setCurrentWorkspace(currentWorkspace() - 1);
   else
@@ -1304,7 +1304,7 @@ void BScreen::lowerWindow(StackEntity *entity) {
 }
 
 
-void BScreen::restackWindows(void) {
+void BScreen::restackWindows() {
   WindowStack stack;
   stack.push_back(empty_window);
 
@@ -1337,7 +1337,7 @@ void BScreen::propagateWindowName(const BlackboxWindow * const win) {
 }
 
 
-void BScreen::nextFocus(void) {
+void BScreen::nextFocus() {
   BlackboxWindow *focused = _blackbox->focusedWindow(),
                     *next = nullptr;
 
@@ -1375,7 +1375,7 @@ void BScreen::nextFocus(void) {
 }
 
 
-void BScreen::prevFocus(void) {
+void BScreen::prevFocus() {
   BlackboxWindow *focused = _blackbox->focusedWindow(),
                     *next = nullptr;
 
@@ -1413,7 +1413,7 @@ void BScreen::prevFocus(void) {
 }
 
 
-void BScreen::raiseFocus(void) {
+void BScreen::raiseFocus() {
   BlackboxWindow *focused = _blackbox->focusedWindow();
   if (! focused || focused->screen() != this)
     return;
@@ -1438,7 +1438,7 @@ static bool getlineStripped(std::string &line, FILE *f) {
 }
 
 
-void BScreen::InitMenu(void) {
+void BScreen::InitMenu() {
   if (_rootmenu) {
     _rootmenu->clear();
   } else {
@@ -1843,7 +1843,7 @@ bool BScreen::parseMenuFile(FILE *file, Rootmenu *menu) {
 }
 
 
-void BScreen::shutdown(void) {
+void BScreen::shutdown() {
   XSelectInput(_blackbox->XDisplay(), screen_info.rootWindow(),
                NoEventMask);
   XSync(_blackbox->XDisplay(), False);
@@ -1912,7 +1912,7 @@ void BScreen::showGeometry(GeometryType type, const bt::Rect &rect) {
 }
 
 
-void BScreen::hideGeometry(void) {
+void BScreen::hideGeometry() {
   if (geom_visible) {
     XUnmapWindow(_blackbox->XDisplay(), geom_window);
     geom_visible = False;
@@ -1934,19 +1934,19 @@ void BScreen::removeStrut(bt::EWMH::Strut *strut) {
 }
 
 
-void BScreen::updateStrut(void) {
+void BScreen::updateStrut() {
   updateAvailableArea();
 }
 
 
-const bt::Rect& BScreen::availableArea(void) {
+const bt::Rect& BScreen::availableArea() {
   if (_blackbox->resource().fullMaximization())
     return screen_info.rect(); // return the full screen
   return usableArea;
 }
 
 
-void BScreen::updateAvailableArea(void) {
+void BScreen::updateAvailableArea() {
   bt::Rect new_area;
 
   /* these values represent offsets from the screen edge
@@ -2070,7 +2070,7 @@ void BScreen::toggleFocusModel(FocusModel model) {
 }
 
 
-void BScreen::updateWorkareaHint(void) const {
+void BScreen::updateWorkareaHint() const {
   std::vector<unsigned long> workarea(workspaceCount() * 4);
   unsigned long *tmp = workarea.data();
 
@@ -2087,7 +2087,7 @@ void BScreen::updateWorkareaHint(void) const {
 }
 
 
-void BScreen::updateDesktopNamesHint(void) const {
+void BScreen::updateDesktopNamesHint() const {
   std::vector<bt::ustring> names;
   for (const auto &wkspc : workspacesList)
     names.push_back(wkspc->name());
@@ -2095,7 +2095,7 @@ void BScreen::updateDesktopNamesHint(void) const {
 }
 
 
-void BScreen::updateClientListHint(void) const {
+void BScreen::updateClientListHint() const {
   if (windowList.empty()) {
     _blackbox->ewmh().removeProperty(screen_info.rootWindow(),
                                       _blackbox->ewmh().clientList());
@@ -2113,7 +2113,7 @@ void BScreen::updateClientListHint(void) const {
 }
 
 
-void BScreen::updateClientListStackingHint(void) const {
+void BScreen::updateClientListStackingHint() const {
   bt::EWMH::WindowList stack;
 
   // we store windows in top-to-bottom order, but the EWMH wants
@@ -2135,7 +2135,7 @@ void BScreen::updateClientListStackingHint(void) const {
 }
 
 
-void BScreen::readDesktopNames(void) {
+void BScreen::readDesktopNames() {
   std::vector<bt::ustring> names;
   if(! _blackbox->ewmh().readDesktopNames(screen_info.rootWindow(), names))
     return;
@@ -2527,7 +2527,7 @@ bool BScreen::smartPlacement(unsigned int workspace, bt::Rect& rect,
 }
 
 
-void BScreen::createSlit(void) {
+void BScreen::createSlit() {
   assert(!_slit);
 
   _slit.reset(new Slit(this));
@@ -2536,7 +2536,7 @@ void BScreen::createSlit(void) {
 }
 
 
-void BScreen::destroySlit(void) {
+void BScreen::destroySlit() {
   assert(_slit);
 
   _stackingList.remove(_slit.get());
@@ -2544,7 +2544,7 @@ void BScreen::destroySlit(void) {
 }
 
 
-void BScreen::createToolbar(void) {
+void BScreen::createToolbar() {
   assert(!_toolbar);
 
   _toolbar.reset(new Toolbar(this));
@@ -2553,7 +2553,7 @@ void BScreen::createToolbar(void) {
 }
 
 
-void BScreen::destroyToolbar(void) {
+void BScreen::destroyToolbar() {
   assert(_toolbar);
 
   _stackingList.remove(_toolbar.get());

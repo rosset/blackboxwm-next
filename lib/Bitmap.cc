@@ -102,7 +102,7 @@ namespace bt {
   }
 
 
-  void destroyBitmapLoader(void) {
+  void destroyBitmapLoader() {
     for (unsigned int i = 0; i < NStandardBitmaps; ++i)
       delete [] standard_bitmaps[i];
 
@@ -151,7 +151,7 @@ bt::Bitmap::Bitmap(unsigned int scr, const unsigned char *data,
 { load(scr, data, w, h); }
 
 
-bt::Bitmap::~Bitmap(void)
+bt::Bitmap::~Bitmap()
 { loader->unload(_drawable); }
 
 

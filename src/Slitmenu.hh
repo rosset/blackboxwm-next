@@ -33,7 +33,7 @@ class Slitmenu : public bt::Menu {
 public:
   Slitmenu(bt::Application &app, unsigned int screen, BScreen *bscreen);
 
-  void refresh(void) override;
+  void refresh() override;
 
 protected:
   void itemClicked(unsigned int id, unsigned int button) override;

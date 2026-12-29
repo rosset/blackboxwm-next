@@ -97,12 +97,12 @@ private:
 
   ScreenResource& _resource;
 
-  void updateGeomWindow(void);
+  void updateGeomWindow();
 
   bool parseMenuFile(FILE *file, Rootmenu *menu);
 
-  void InitMenu(void);
-  void LoadStyle(void);
+  void InitMenu();
+  void LoadStyle();
 
   void manageWindow(Window w);
   void unmanageWindow(BlackboxWindow *win);
@@ -115,17 +115,17 @@ private:
                       const bt::Rect& avail);
   unsigned int cascade_x, cascade_y;
 
-  void updateAvailableArea(void);
-  void updateWorkareaHint(void) const;
+  void updateAvailableArea();
+  void updateWorkareaHint() const;
 
 public:
   enum { Restart = 1, RestartOther, Exit, Shutdown, Execute, Reconfigure,
          SetStyle };
 
   BScreen(Blackbox *bb, unsigned int scrn);
-  ~BScreen(void);
+  ~BScreen();
 
-  inline bool isScreenManaged(void) const
+  inline bool isScreenManaged() const
   { return managed; }
 
   inline Window noFocusWindow() const
@@ -135,64 +135,64 @@ public:
   { return wm_sn; }
 
   // information about the screen
-  inline const bt::ScreenInfo &screenInfo(void) const
+  inline const bt::ScreenInfo &screenInfo() const
   { return screen_info; }
-  inline unsigned int screenNumber(void) const
+  inline unsigned int screenNumber() const
   { return screen_info.screenNumber(); }
 
-  inline ScreenResource& resource(void)
+  inline ScreenResource& resource()
   { return _resource; }
-  inline void saveResource(void)
+  inline void saveResource()
   { _blackbox->resource().save(*_blackbox); }
 
-  inline Blackbox *blackbox(void) const
+  inline Blackbox *blackbox() const
   { return _blackbox; }
 
-  inline Rootmenu *rootmenu(void) const
+  inline Rootmenu *rootmenu() const
   { return _rootmenu.get(); }
-  inline Workspacemenu *workspacemenu(void) const
+  inline Workspacemenu *workspacemenu() const
   { return _workspacemenu.get(); }
-  inline Iconmenu *iconmenu(void) const
+  inline Iconmenu *iconmenu() const
   { return _iconmenu.get(); }
-  inline Slitmenu *slitmenu(void) const
+  inline Slitmenu *slitmenu() const
   { return _slitmenu.get(); }
-  inline Toolbarmenu *toolbarmenu(void) const
+  inline Toolbarmenu *toolbarmenu() const
   { return _toolbarmenu.get(); }
 
   Windowmenu *windowmenu(BlackboxWindow *win);
 
-  inline Slit *slit(void) const
+  inline Slit *slit() const
   { return _slit.get(); }
-  void createSlit(void);
-  void destroySlit(void);
+  void createSlit();
+  void destroySlit();
 
-  inline Toolbar *toolbar(void) const
+  inline Toolbar *toolbar() const
   { return _toolbar.get(); }
-  void createToolbar(void);
-  void destroyToolbar(void);
+  void createToolbar();
+  void destroyToolbar();
 
   Workspace *findWorkspace(unsigned int index) const;
 
-  inline unsigned int workspaceCount(void) const
+  inline unsigned int workspaceCount() const
   { return workspacesList.size(); }
-  inline unsigned int currentWorkspace(void) const
+  inline unsigned int currentWorkspace() const
   { return current_workspace; }
   void setCurrentWorkspace(unsigned int id);
-  void nextWorkspace(void);
-  void prevWorkspace(void);
+  void nextWorkspace();
+  void prevWorkspace();
 
-  const bt::Rect& availableArea(void);
+  const bt::Rect& availableArea();
   void addStrut(bt::EWMH::Strut *strut);
   void removeStrut(bt::EWMH::Strut *strut);
-  void updateStrut(void);
+  void updateStrut();
 
-  void updateClientListHint(void) const;
-  void updateClientListStackingHint(void) const;
-  void updateDesktopNamesHint(void) const;
-  void readDesktopNames(void);
+  void updateClientListHint() const;
+  void updateClientListStackingHint() const;
+  void updateDesktopNamesHint() const;
+  void readDesktopNames();
 
-  void addWorkspace(void);
-  void removeLastWorkspace(void);
+  void addWorkspace();
+  void removeLastWorkspace();
 
   void addWindow(Window w);
   void releaseWindow(BlackboxWindow *win);
@@ -203,26 +203,26 @@ public:
 
   inline StackingList &stackingList()
   { return _stackingList; }
-  void restackWindows(void);
+  void restackWindows();
 
   void addIcon(BlackboxWindow *win);
   void removeIcon(BlackboxWindow *win);
   BlackboxWindow *icon(unsigned int id);
 
-  void nextFocus(void);
-  void prevFocus(void);
-  void raiseFocus(void);
+  void nextFocus();
+  void prevFocus();
+  void raiseFocus();
 
   void propagateWindowName(const BlackboxWindow * const win);
 
-  void reconfigure(void);
+  void reconfigure();
   void toggleFocusModel(FocusModel model);
-  void rereadMenu(void);
-  void shutdown(void);
+  void rereadMenu();
+  void shutdown();
 
   enum class GeometryType { Position, Size };
   void showGeometry(GeometryType type, const bt::Rect &rect);
-  void hideGeometry(void);
+  void hideGeometry();
 
   void clientMessageEvent(const XClientMessageEvent * const event) override;
   void buttonPressEvent(const XButtonEvent * const event) override;

@@ -55,26 +55,26 @@ namespace bt {
         active(0), title(0), enabled(1), checked(0)
     { }
 
-    inline bool isSeparator(void) const
+    inline bool isSeparator() const
     { return bool(separator); }
-    inline bool isActive(void) const
+    inline bool isActive() const
     { return bool(active); }
-    inline bool isTitle(void) const
+    inline bool isTitle() const
     { return bool(title); }
-    inline bool isEnabled(void) const
+    inline bool isEnabled() const
     { return bool(enabled); }
-    inline bool isChecked(void) const
+    inline bool isChecked() const
     { return bool(checked); }
 
-    inline unsigned int id(void) const
+    inline unsigned int id() const
     { return ident; }
-    inline unsigned int index(void) const
+    inline unsigned int index() const
     { return indx; }
 
-    inline Menu *submenu(void) const
+    inline Menu *submenu() const
     { return sub; }
 
-    inline const ustring &label(void) const
+    inline const ustring &label() const
     { return lbl; }
 
   private:
@@ -103,33 +103,33 @@ namespace bt {
     void load(const Resource &resource);
 
     // fixed metrics
-    unsigned int separatorHeight(void) const;
-    unsigned int titleMargin(void) const;
-    unsigned int frameMargin(void) const;
-    unsigned int itemMargin(void) const;
+    unsigned int separatorHeight() const;
+    unsigned int titleMargin() const;
+    unsigned int frameMargin() const;
+    unsigned int itemMargin() const;
 
     // textures
-    inline const Texture &titleTexture(void) const
+    inline const Texture &titleTexture() const
     { return title.texture; }
-    inline const Texture &frameTexture(void) const
+    inline const Texture &frameTexture() const
     { return frame.texture; }
-    inline const Texture &activeTexture(void) const
+    inline const Texture &activeTexture() const
     { return active.texture; }
 
     // colors
-    inline const bt::Color &titleForegroundColor(void) const
+    inline const bt::Color &titleForegroundColor() const
     { return title.foreground; }
-    inline const bt::Color &titleTextColor(void) const
+    inline const bt::Color &titleTextColor() const
     { return title.text; }
-    inline const bt::Color &frameForegroundColor(void) const
+    inline const bt::Color &frameForegroundColor() const
     { return frame.foreground; }
-    inline const bt::Color &frameTextColor(void) const
+    inline const bt::Color &frameTextColor() const
     { return frame.text; }
 
     // fonts
-    inline const Font &titleFont(void) const
+    inline const Font &titleFont() const
     { return title.font; }
-    inline const Font &frameFont(void) const
+    inline const Font &frameFont() const
     { return frame.font; }
 
     // size calculations
@@ -178,9 +178,9 @@ namespace bt {
   {
   public:
     Menu(Application &app, unsigned int screen);
-    virtual ~Menu(void);
+    virtual ~Menu();
 
-    inline Window windowID(void) const
+    inline Window windowID() const
     { return _window; }
 
     unsigned int insertItem(const MenuItem &item,
@@ -214,19 +214,19 @@ namespace bt {
 
     void removeItem(unsigned int id);
     void removeIndex(unsigned int index);
-    void clear(void);
+    void clear();
 
-    inline unsigned int count(void) const
+    inline unsigned int count() const
     { return _items.size(); }
 
-    inline const ustring &title(void) const
+    inline const ustring &title() const
     { return _title; }
     inline void setTitle(const ustring &newtitle)
     { _title = newtitle; }
-    void showTitle(void);
-    void hideTitle(void);
+    void showTitle();
+    void hideTitle();
 
-    inline bool isVisible(void) const
+    inline bool isVisible() const
     { return _visible; }
 
     void popup(int x, int y,
@@ -235,13 +235,13 @@ namespace bt {
                        const Rect &constraint,
                        bool centered = true);
     void move(int x, int y);
-    virtual void show(void);
-    virtual void hide(void);
+    virtual void show();
+    virtual void hide();
 
-    virtual void refresh(void);
-    virtual void reconfigure(void);
+    virtual void refresh();
+    virtual void reconfigure();
 
-    inline bool autoDelete(void) const
+    inline bool autoDelete() const
     { return _auto_delete; }
     inline void setAutoDelete(bool ad)
     { _auto_delete = ad; }
@@ -257,15 +257,15 @@ namespace bt {
     virtual void titleClicked(unsigned int button);
     virtual void itemClicked(unsigned int id, unsigned int button);
 
-    virtual void hideAll(void);
+    virtual void hideAll();
 
-    virtual void tearOff(void);
+    virtual void tearOff();
 
-    Rect geometry(void) const;
+    Rect geometry() const;
 
   private:
-    void updateSize(void);
-    void updatePixmaps(void);
+    void updateSize();
+    void updatePixmaps();
 
     using ItemList = std::list<MenuItem>;
 
@@ -274,13 +274,13 @@ namespace bt {
     void deactivateItem(const Rect &rect, MenuItem &item,
                         bool hide_submenu = true);
     void activateIndex(unsigned int index);
-    void showActiveSubmenu(void);
+    void showActiveSubmenu();
 
     ItemList::iterator findItem(unsigned int id, Rect& r);
 
-    void activateSubmenu(void);
+    void activateSubmenu();
     void positionRect(Rect& r, int &row, int &col);
-    void invalidateSize(void);
+    void invalidateSize();
 
     void removeItemByIterator(ItemList::iterator& it);
 

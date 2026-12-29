@@ -42,12 +42,12 @@ private:
 
 public:
   BWindowGroup(Blackbox *b, Window _group);
-  ~BWindowGroup(void);
+  ~BWindowGroup();
 
-  inline Window groupWindow(void) const
+  inline Window groupWindow() const
   { return group; }
 
-  inline bool empty(void) const
+  inline bool empty() const
   { return windowList.empty(); }
 
   void addWindow(BlackboxWindow *win);
@@ -56,9 +56,9 @@ public:
   void addTransient(BlackboxWindow *win);
   void removeTransient(BlackboxWindow *win);
 
-  inline const BlackboxWindowList &windows(void) const
+  inline const BlackboxWindowList &windows() const
   { return windowList; }
-  inline const BlackboxWindowList &transients(void) const
+  inline const BlackboxWindowList &transients() const
   { return transientList; }
 };
 

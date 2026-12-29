@@ -35,7 +35,7 @@ public:
   SlitDirectionmenu(bt::Application &app, unsigned int screen,
 		    BScreen *bscreen);
 
-  void refresh(void);
+  void refresh();
 
 protected:
   void itemClicked(unsigned int id, unsigned int button);
@@ -50,7 +50,7 @@ public:
  SlitPlacementmenu(bt::Application &app, unsigned int screen,
 		   BScreen *bscreen);
 
-  void refresh(void);
+  void refresh();
 
 protected:
   void itemClicked(unsigned int id, unsigned int button);
@@ -88,7 +88,7 @@ Slitmenu::Slitmenu(bt::Application &app, unsigned int screen, BScreen *bscreen)
 }
 
 
-void Slitmenu::refresh(void) {
+void Slitmenu::refresh() {
   const SlitOptions &options = _bscreen->resource().slitOptions();
   setItemChecked(AlwaysOnTop, options.always_on_top);
   setItemChecked(AutoHide, options.auto_hide);
@@ -144,7 +144,7 @@ SlitDirectionmenu::SlitDirectionmenu(bt::Application &app, unsigned int screen,
 }
 
 
-void SlitDirectionmenu::refresh(void) {
+void SlitDirectionmenu::refresh() {
   const SlitOptions &options =_bscreen->resource().slitOptions();
   setItemChecked(static_cast<unsigned int>(Slit::Direction::Horizontal), options.direction == static_cast<unsigned int>(Slit::Direction::Horizontal));
   setItemChecked(static_cast<unsigned int>(Slit::Direction::Vertical), options.direction == static_cast<unsigned int>(Slit::Direction::Vertical));
@@ -195,7 +195,7 @@ SlitPlacementmenu::SlitPlacementmenu(bt::Application &app, unsigned int screen,
 }
 
 
-void SlitPlacementmenu::refresh(void) {
+void SlitPlacementmenu::refresh() {
   const SlitOptions &options = _bscreen->resource().slitOptions();
   setItemChecked(static_cast<unsigned int>(Slit::Placement::TopLeft),      options.placement == static_cast<unsigned int>(Slit::Placement::TopLeft));
   setItemChecked(static_cast<unsigned int>(Slit::Placement::CenterLeft),   options.placement == static_cast<unsigned int>(Slit::Placement::CenterLeft));

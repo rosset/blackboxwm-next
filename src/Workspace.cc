@@ -48,7 +48,7 @@ Workspace::Workspace(BScreen *scrn, unsigned int i) {
 }
 
 
-const bt::ustring Workspace::name(void) const
+const bt::ustring Workspace::name() const
 { return _screen->resource().workspaceName(_id); }
 
 

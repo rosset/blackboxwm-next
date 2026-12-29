@@ -90,7 +90,7 @@ private:
 
 public:
   BlackboxResource(const std::string& rc);
-  ~BlackboxResource(void);
+  ~BlackboxResource();
 
   void load(Blackbox& blackbox);
   void save(Blackbox& blackbox);
@@ -98,113 +98,113 @@ public:
   inline ScreenResource &screenResource(unsigned int screen)
   { return *screen_resources[screen]; }
 
-  inline const Cursors &cursors(void) const
+  inline const Cursors &cursors() const
   { return _cursors; }
 
-  inline const char* rcFilename(void) const
+  inline const char* rcFilename() const
   { return rc_file.c_str(); }
-  inline const char* menuFilename(void) const
+  inline const char* menuFilename() const
   { return menu_file.c_str(); }
-  inline const char* styleFilename(void) const
+  inline const char* styleFilename() const
   { return style_file.c_str(); }
 
   inline void saveStyleFilename(const std::string& name)
   { style_file = name; }
 
-  inline Time doubleClickInterval(void) const
+  inline Time doubleClickInterval() const
   { return double_click_interval; }
-  inline const bt::timeval& autoRaiseDelay(void) const
+  inline const bt::timeval& autoRaiseDelay() const
   { return auto_raise_delay; }
 
   // window focus model
-  inline FocusModel focusModel(void) const
+  inline FocusModel focusModel() const
   { return focus_model; }
   inline void setFocusModel(FocusModel fm)
   { focus_model = fm; }
 
-  inline bool autoRaise(void) const
+  inline bool autoRaise() const
   { return auto_raise; }
   inline void setAutoRaise(bool b = true)
   { auto_raise = b; }
 
-  inline bool clickRaise(void) const
+  inline bool clickRaise() const
   { return click_raise; }
   inline void setClickRaise(bool b = true)
   { click_raise = b; }
 
   // window placement
-  inline int windowPlacementPolicy(void) const
+  inline int windowPlacementPolicy() const
   { return window_placement_policy; }
   inline void setWindowPlacementPolicy(int p)
   { window_placement_policy = p;    }
 
-  inline int rowPlacementDirection(void) const
+  inline int rowPlacementDirection() const
   { return row_direction; }
   inline void setRowPlacementDirection(int d)
   { row_direction = d; }
 
-  inline int colPlacementDirection(void) const
+  inline int colPlacementDirection() const
   { return col_direction; }
   inline void setColPlacementDirection(int d)
   { col_direction = d;       }
 
-  inline bool placementIgnoresShaded(void) const
+  inline bool placementIgnoresShaded() const
   { return ignore_shaded; }
   inline void setPlacementIgnoresShaded(bool f)
   { ignore_shaded = f; }
 
   // other window options
-  inline bool opaqueMove(void) const
+  inline bool opaqueMove() const
   { return opaque_move; }
   inline void setOpaqueMove(bool b = true)
   { opaque_move = b; }
 
-  inline bool opaqueResize(void) const
+  inline bool opaqueResize() const
   { return opaque_resize; }
   inline void setOpaqueResize(bool b = true)
   { opaque_resize = b; }
 
-  inline bool fullMaximization(void) const
+  inline bool fullMaximization() const
   { return full_max; }
   inline void setFullMaximization(bool b = true)
   { full_max = b; }
 
-  inline bool focusNewWindows(void) const
+  inline bool focusNewWindows() const
   { return focus_new_windows; }
   inline void setFocusNewWindows(bool b = true)
   { focus_new_windows = b; }
 
-  inline bool focusLastWindowOnWorkspace(void) const
+  inline bool focusLastWindowOnWorkspace() const
   { return focus_last_window_on_workspace; }
   inline void setFocusLastWindowOnWorkspace(bool b = true)
   { focus_last_window_on_workspace = b; }
 
-  inline bool changeWorkspaceWithMouseWheel(void) const
+  inline bool changeWorkspaceWithMouseWheel() const
   { return change_workspace_with_mouse_wheel; }
   inline void setChangeWorkspaceWithMouseWheel(bool b = true)
   { change_workspace_with_mouse_wheel = b; }
 
-  inline bool shadeWindowWithMouseWheel(void) const
+  inline bool shadeWindowWithMouseWheel() const
   { return shade_window_with_mouse_wheel; }
   inline void setShadeWindowWithMouseWheel(bool b = true)
   { shade_window_with_mouse_wheel = b; }
 
-  inline bool toolbarActionsWithMouseWheel(void) const
+  inline bool toolbarActionsWithMouseWheel() const
   { return toolbar_actions_with_mouse_wheel; }
   inline void setToolbarActionsWithMouseWheel(bool b = true)
   { toolbar_actions_with_mouse_wheel = b; }
 
-  inline bool allowScrollLock(void) const
+  inline bool allowScrollLock() const
   { return allow_scroll_lock; }
   inline void setAllowScrollLock(bool a)
   { allow_scroll_lock = a; }
 
-  inline unsigned int edgeSnapThreshold(void) const
+  inline unsigned int edgeSnapThreshold() const
   { return edge_snap_threshold; }
   inline void setEdgeSnapThreshold(unsigned int t)
   { edge_snap_threshold = t; }
 
-  inline unsigned int windowSnapThreshold(void) const
+  inline unsigned int windowSnapThreshold() const
   { return window_snap_threshold; }
   inline void setWindowSnapThreshold(unsigned int t)
   { window_snap_threshold = t; }

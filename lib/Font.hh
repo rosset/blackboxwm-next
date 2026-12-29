@@ -83,20 +83,20 @@ namespace bt {
 
   class Font {
   public:
-    static void clearCache(void);
+    static void clearCache();
 
     explicit inline Font(const std::string &name = std::string())
       : _fontname(name), _fontset(0), _xftfont(0), _screen(~0u)
     { }
-    inline ~Font(void)
+    inline ~Font()
     { unload(); }
 
-    inline const std::string& fontName(void) const
+    inline const std::string& fontName() const
     { return _fontname; }
     inline void setFontName(const std::string &new_fontname)
     { unload(); _fontname = new_fontname; }
 
-    XFontSet fontSet(void) const;
+    XFontSet fontSet() const;
     XftFont *xftFont(unsigned int screen) const;
 
     inline Font& operator=(const Font &f)
@@ -107,7 +107,7 @@ namespace bt {
     { return (!operator==(f)); }
 
   private:
-    void unload(void);
+    void unload();
 
     std::string _fontname;
     mutable XFontSet _fontset;

@@ -80,9 +80,9 @@ namespace bt {
   public:
     XColorTable(const Display &dpy, unsigned int screen,
                 unsigned int maxColors);
-    ~XColorTable(void);
+    ~XColorTable();
 
-    inline bt::DitherMode ditherMode(void) const
+    inline bt::DitherMode ditherMode() const
     {
       return ((n_red < 256u || n_green < 256u || n_blue < 256u)
               ? bt::Image::ditherMode()
@@ -115,7 +115,7 @@ namespace bt {
   static XColorTableList colorTableList;
 
 
-  void destroyColorTables(void) {
+  void destroyColorTables() {
     XColorTableList::iterator it = colorTableList.begin(),
                              end = colorTableList.end();
     for (; it != end; ++it) {
@@ -531,7 +531,7 @@ bt::XColorTable::XColorTable(const Display &dpy, unsigned int screen,
 }
 
 
-bt::XColorTable::~XColorTable(void) {
+bt::XColorTable::~XColorTable() {
   if (!colors.empty()) {
     XFreeColors(_dpy.XDisplay(), _dpy.screenInfo(_screen).colormap(),
                 &colors[0], colors.size(), 0);
@@ -581,7 +581,7 @@ bt::Image::Image(unsigned int w, unsigned int h)
 }
 
 
-bt::Image::~Image(void) {
+bt::Image::~Image() {
   delete [] data;
   data = 0;
 }

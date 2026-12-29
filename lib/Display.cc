@@ -37,25 +37,25 @@
 namespace bt {
 
   void createBitmapLoader(const Display &display);
-  void destroyBitmapLoader(void);
+  void destroyBitmapLoader();
 
   void createColorCache(const Display &display);
-  void destroyColorCache(void);
+  void destroyColorCache();
 
 
   void createFontCache(const Display &display);
-  void destroyFontCache(void);
+  void destroyFontCache();
 
 
   void createPenLoader(const Display &display);
-  void destroyPenLoader(void);
+  void destroyPenLoader();
 
 
   void createPixmapCache(const Display &display);
-  void destroyPixmapCache(void);
+  void destroyPixmapCache();
 
 
-  void destroyColorTables(void);
+  void destroyColorTables();
 
 
 #ifdef    MITSHM

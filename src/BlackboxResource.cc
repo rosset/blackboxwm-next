@@ -42,7 +42,7 @@ BlackboxResource::BlackboxResource(const std::string& rc): rc_file(rc) {
 }
 
 
-BlackboxResource::~BlackboxResource(void) = default;
+BlackboxResource::~BlackboxResource() = default;
 
 
 void BlackboxResource::load(Blackbox& blackbox) {

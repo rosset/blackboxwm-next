@@ -34,14 +34,14 @@
 class bsetroot: public bt::NoCopy {
 public:
   bsetroot(int argc, char **argv, char *dpy_name, bool multi_head);
-  virtual ~bsetroot(void);
+  virtual ~bsetroot();
 
   void setPixmapProperty(int screen, Pixmap pixmap);
   unsigned long duplicateColor(unsigned int screen, const bt::Color &color);
 
-  void gradient(void);
+  void gradient();
   void modula(int x, int y);
-  void solid(void);
+  void solid();
   void usage(int exit_code = 0);
 
 private:

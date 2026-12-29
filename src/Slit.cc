@@ -75,7 +75,7 @@ Slit::Slit(BScreen *scr) {
 }
 
 
-Slit::~Slit(void) {
+Slit::~Slit() {
   screen->removeStrut(&strut);
 
   bt::PixmapCache::release(frame.pixmap);
@@ -88,7 +88,7 @@ Slit::~Slit(void) {
 }
 
 
-unsigned int Slit::exposedWidth(void) const {
+unsigned int Slit::exposedWidth() const {
   const SlitOptions &options = screen->resource().slitOptions();
   if (options.direction == static_cast<int>(Slit::Direction::Vertical) && options.auto_hide)
     return screen->resource().slitStyle().margin;
@@ -96,7 +96,7 @@ unsigned int Slit::exposedWidth(void) const {
 }
 
 
-unsigned int Slit::exposedHeight(void) const {
+unsigned int Slit::exposedHeight() const {
   const SlitOptions &options = screen->resource().slitOptions();
   if (options.direction == static_cast<int>(Slit::Direction::Horizontal) && options.auto_hide)
     return screen->resource().slitStyle().margin;
@@ -200,7 +200,7 @@ void Slit::removeClient(Window w, bool remap) {
 }
 
 
-void Slit::reconfigure(void) {
+void Slit::reconfigure() {
   assert(!clientList.empty());
 
   SlitClientList::iterator it = clientList.begin();
@@ -333,7 +333,7 @@ void Slit::reconfigure(void) {
 }
 
 
-void Slit::updateStrut(void) {
+void Slit::updateStrut() {
   strut.top = strut.bottom = strut.left = strut.right = 0;
 
   const SlitOptions &options = screen->resource().slitOptions();
@@ -387,7 +387,7 @@ void Slit::updateStrut(void) {
 }
 
 
-void Slit::reposition(void) {
+void Slit::reposition() {
   int x = 0, y = 0;
 
   const SlitOptions &options = screen->resource().slitOptions();
@@ -474,7 +474,7 @@ void Slit::reposition(void) {
 }
 
 
-void Slit::shutdown(void) {
+void Slit::shutdown() {
   for (;;) {
     bool done = clientList.size() == 1;
     removeClient(clientList.front().get());
@@ -565,7 +565,7 @@ void Slit::timeout(bt::Timer *) {
 }
 
 
-void Slit::toggleAutoHide(void) {
+void Slit::toggleAutoHide() {
   updateStrut();
 
   if (!screen->resource().slitOptions().auto_hide && hidden) {
@@ -598,13 +598,13 @@ void Slit::exposeEvent(const XExposeEvent * const event) {
 }
 
 
-Slit::Direction Slit::direction(void) const {
+Slit::Direction Slit::direction() const {
   const SlitOptions &options = screen->resource().slitOptions();
   return static_cast<Slit::Direction>(options.direction);
 }
 
 
-Slit::Placement Slit::placement(void) const {
+Slit::Placement Slit::placement() const {
   const SlitOptions &options = screen->resource().slitOptions();
   return static_cast<Slit::Placement>(options.placement);
 }

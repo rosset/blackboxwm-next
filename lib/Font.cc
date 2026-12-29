@@ -56,7 +56,7 @@ namespace bt {
   class FontCache {
   public:
     FontCache(const Display &dpy);
-    ~FontCache(void);
+    ~FontCache();
 
     XFontSet findFontSet(const std::string &fontsetname);
 #ifdef XFT
@@ -93,7 +93,7 @@ namespace bt {
       void * const xftfont; // avoid #ifdef spaghetti below...
 #endif
       unsigned int count;
-      inline FontRef(void)
+      inline FontRef()
         : fontset(0), xftfont(0), count(0u)
       { }
       inline FontRef(XFontSet const fs)
@@ -121,7 +121,7 @@ namespace bt {
   }
 
 
-  void destroyFontCache(void) {
+  void destroyFontCache() {
     delete fontcache;
     fontcache = 0;
   }
@@ -181,7 +181,7 @@ bt::FontCache::FontCache(const Display &dpy)
 }
 
 
-bt::FontCache::~FontCache(void)
+bt::FontCache::~FontCache()
 { clear(true); }
 
 
@@ -394,7 +394,7 @@ void bt::FontCache::clear(bool force) {
 }
 
 
-XFontSet bt::Font::fontSet(void) const {
+XFontSet bt::Font::fontSet() const {
   if (_fontset)
     return _fontset;
 
@@ -415,7 +415,7 @@ XftFont *bt::Font::xftFont(unsigned int screen) const {
 #endif
 
 
-void bt::Font::unload(void) {
+void bt::Font::unload() {
   /*
     yes, we really want to check _fontset and _xftfont separately.
 
@@ -436,7 +436,7 @@ void bt::Font::unload(void) {
 }
 
 
-void bt::Font::clearCache(void)
+void bt::Font::clearCache()
 { fontcache->clear(false); }
 
 

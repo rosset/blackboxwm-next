@@ -250,35 +250,35 @@ class BlackboxWindow : public StackEntity, public bt::TimeoutHandler,
   Window createChildWindow(Window parent, unsigned long event_mask,
                            Cursor = None, Visual* = 0);
 
-  void associateClientWindow(void);
+  void associateClientWindow();
 
-  void decorate(void);
+  void decorate();
 
   void positionButtons(bool redecorate_label = false);
-  void positionWindows(void);
+  void positionWindows();
 
-  void createTitlebar(void);
-  void destroyTitlebar(void);
-  void createHandle(void);
-  void destroyHandle(void);
-  void createGrips(void);
-  void destroyGrips(void);
-  void createIconifyButton(void);
-  void destroyIconifyButton(void);
-  void createMaximizeButton(void);
-  void destroyMaximizeButton(void);
-  void createCloseButton(void);
-  void destroyCloseButton(void);
+  void createTitlebar();
+  void destroyTitlebar();
+  void createHandle();
+  void destroyHandle();
+  void createGrips();
+  void destroyGrips();
+  void createIconifyButton();
+  void destroyIconifyButton();
+  void createMaximizeButton();
+  void destroyMaximizeButton();
+  void createCloseButton();
+  void destroyCloseButton();
 
-  void redrawWindowFrame(void) const;
-  void redrawTitle(void) const;
-  void redrawLabel(void) const;
-  void redrawAllButtons(void) const;
+  void redrawWindowFrame() const;
+  void redrawTitle() const;
+  void redrawLabel() const;
+  void redrawAllButtons() const;
   void redrawCloseButton(bool pressed = false) const;
   void redrawIconifyButton(bool pressed = false) const;
   void redrawMaximizeButton(bool pressed = false) const;
-  void redrawHandle(void) const;
-  void redrawGrips(void) const;
+  void redrawHandle() const;
+  void redrawGrips() const;
 
   void setState(unsigned long new_state);
   void updateEWMHState();
@@ -304,17 +304,17 @@ public:
   BlackboxWindow(Blackbox *b, Window w, BScreen *s,
                  const XWindowAttributes *wattrib = nullptr,
                  XWMHints *wmhints = nullptr);
-  ~BlackboxWindow(void) override;
+  ~BlackboxWindow() override;
 
-  inline bool isTransient(void) const
+  inline bool isTransient() const
   { return client.transient_for != 0; }
-  inline bool isGroupTransient(void) const
+  inline bool isGroupTransient() const
   { return (client.transient_for != 0
             && client.transient_for == client.wmhints.window_group); }
-  inline bool isModal(void) const
+  inline bool isModal() const
   { return client.ewmh.modal; }
 
-  inline WindowType windowType(void) const
+  inline WindowType windowType() const
   { return client.ewmh.window_type; }
 
   inline bool hasWindowFunction(WindowFunction function) const
@@ -323,36 +323,36 @@ public:
   { return client.decorations & static_cast<unsigned char>(decoration); }
 
   // ordered newest to oldest
-  inline const BlackboxWindowList &transients(void) const
+  inline const BlackboxWindowList &transients() const
   { return client.transientList; }
 
   void addTransient(BlackboxWindow *win);
   void removeTransient(BlackboxWindow *win);
 
-  BlackboxWindow *findTransientFor(void) const;
-  BlackboxWindow *findNonTransientParent(void) const;
-  BlackboxWindowList buildFullTransientList(void) const;
+  BlackboxWindow *findTransientFor() const;
+  BlackboxWindow *findNonTransientParent() const;
+  BlackboxWindowList buildFullTransientList() const;
 
-  BWindowGroup *findWindowGroup(void) const;
+  BWindowGroup *findWindowGroup() const;
 
-  inline BScreen *screen(void) const
+  inline BScreen *screen() const
   { return _screen; }
 
   // StackEntity interface
-  inline Window windowID(void) const override
+  inline Window windowID() const override
   { return frame.window; }
 
-  inline Window frameWindow(void) const
+  inline Window frameWindow() const
   { return frame.window; }
-  inline Window clientWindow(void) const
+  inline Window clientWindow() const
   { return client.window; }
 
-  inline const bt::ustring &title(void) const
+  inline const bt::ustring &title() const
   { return client.title; }
-  inline const bt::ustring &iconTitle(void) const
+  inline const bt::ustring &iconTitle() const
   { return client.icon_title.empty() ? client.title : client.icon_title; }
 
-  inline unsigned int workspace(void) const
+  inline unsigned int workspace() const
   { return client.ewmh.workspace; }
   void setWorkspace(unsigned int new_workspace);
 
@@ -365,81 +365,81 @@ public:
 
   void changeLayer(StackingList::Layer new_layer);
 
-  inline unsigned int windowNumber(void) const
+  inline unsigned int windowNumber() const
   { return window_number; }
   inline void setWindowNumber(int n)
   { window_number = n; }
 
-  inline const bt::Rect &frameRect(void) const
+  inline const bt::Rect &frameRect() const
   { return frame.rect; }
-  inline const bt::Rect &clientRect(void) const
+  inline const bt::Rect &clientRect() const
   { return client.rect; }
 
-  const WMHints &wmHints(void) const
+  const WMHints &wmHints() const
   { return client.wmhints; }
-  const WMNormalHints &wmNormalHints(void) const
+  const WMNormalHints &wmNormalHints() const
   { return client.wmnormal; }
-  const WMProtocols &wmProtocols(void) const
+  const WMProtocols &wmProtocols() const
   { return client.wmprotocols; }
 
-  unsigned long currentState(void) const
+  unsigned long currentState() const
   { return client.current_state; }
 
-  inline bool isFocused(void) const
+  inline bool isFocused() const
   { return client.state.focused; }
   void setFocused(bool focused);
-  bool setInputFocus(void);
+  bool setInputFocus();
 
-  inline bool isVisible(void) const
+  inline bool isVisible() const
   { return client.state.visible; }
-  void show(void);
-  void hide(void);
-  void close(void);
-  void activate(void);
+  void show();
+  void hide();
+  void close();
+  void activate();
 
-  inline bool isShaded(void) const
+  inline bool isShaded() const
   { return client.ewmh.shaded; }
   void setShaded(bool shaded);
 
-  inline bool isIconic(void) const
+  inline bool isIconic() const
   { return client.state.iconic; }
-  void iconify(void); // call show() to deiconify
+  void iconify(); // call show() to deiconify
 
-  inline bool isMaximized(void) const
+  inline bool isMaximized() const
   { return client.ewmh.maxh || client.ewmh.maxv; }
-  inline bool isMaximizedVert(void) const
+  inline bool isMaximizedVert() const
   { return client.ewmh.maxv; }
-  inline bool isMaximizedHorz(void) const
+  inline bool isMaximizedHorz() const
   { return client.ewmh.maxh; }
 
   void setMaximized(bool maxv, bool maxh);
   void toggleMaximized(bool maxv, bool maxh);
   void buttonMaximize(unsigned int button);
-  void reMaximize(void);
+  void reMaximize();
 
-  inline bool isFullScreen(void) const
+  inline bool isFullScreen() const
   { return client.ewmh.fullscreen; }
   void setFullScreen(bool b);
 
-  inline bool isSticky(void) const
+  inline bool isSticky() const
   { return client.ewmh.sticky; }
   void setSticky(bool b);
 
-  inline bool isUrgent(void) const
+  inline bool isUrgent() const
   { return client.ewmh.urgent; }
   void setUrgent(bool b);
 
-  inline bool dontFocus(void) const
+  inline bool dontFocus() const
   { return (client.have_user_time && client.user_time == 0); }
 
-  const bt::ustring &startupID(void) const
+  const bt::ustring &startupID() const
   { return client.startup_id; }
 
 
-  void reconfigure(void);
-  void grabButtons(void);
-  void ungrabButtons(void);
-  void restore(void);
+  void reconfigure();
+  void grabButtons();
+  void ungrabButtons();
+  void restore();
   void configure(int dx, int dy, unsigned int dw, unsigned int dh);
   inline void configure(const bt::Rect &r)
   { configure(r.x(), r.y(), r.width(), r.height()); }
@@ -458,7 +458,7 @@ public:
   void leaveNotifyEvent(const XCrossingEvent * const /*unused*/) override;
 
 #ifdef SHAPE
-  void configureShape(void);
+  void configureShape();
   void shapeEvent(const XEvent * const /*unused*/) override;
 #endif // SHAPE
 

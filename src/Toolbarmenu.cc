@@ -34,7 +34,7 @@ public:
   ToolbarPlacementmenu(bt::Application &app, unsigned int screen,
                        BScreen *bscreen);
 
-  void refresh(void);
+  void refresh();
 
 protected:
   void itemClicked(unsigned int id, unsigned int button);
@@ -75,7 +75,7 @@ Toolbarmenu::Toolbarmenu(bt::Application &app, unsigned int screen,
 }
 
 
-void Toolbarmenu::refresh(void) {
+void Toolbarmenu::refresh() {
   const ToolbarOptions &options = _bscreen->resource().toolbarOptions();
   setItemChecked(EnableToolbar, options.enabled);
   setItemChecked(AlwaysOnTop, options.always_on_top);
@@ -152,7 +152,7 @@ ToolbarPlacementmenu::ToolbarPlacementmenu(bt::Application &app,
 }
 
 
-void ToolbarPlacementmenu::refresh(void) {
+void ToolbarPlacementmenu::refresh() {
   const ToolbarOptions &options = _bscreen->resource().toolbarOptions();
   setItemChecked(static_cast<unsigned int>(Toolbar::Placement::TopLeft),
                  options.placement == static_cast<unsigned int>(Toolbar::Placement::TopLeft));

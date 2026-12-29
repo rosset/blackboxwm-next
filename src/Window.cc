@@ -1329,7 +1329,7 @@ BlackboxWindow::BlackboxWindow(Blackbox *b, Window w, BScreen *s,
 }
 
 
-BlackboxWindow::~BlackboxWindow(void) {
+BlackboxWindow::~BlackboxWindow() {
 #ifdef    DEBUG
   fprintf(stderr, gettext("BlackboxWindow::~BlackboxWindow: destroying 0x%lx\n"),
           client.window);
@@ -1391,7 +1391,7 @@ BlackboxWindow::~BlackboxWindow(void) {
  * width.
  * Returns: the newly created window
  */
-Window BlackboxWindow::createToplevelWindow(void) {
+Window BlackboxWindow::createToplevelWindow() {
   XSetWindowAttributes attrib_create;
   unsigned long create_mask = CWColormap | CWOverrideRedirect | CWEventMask;
   if (frame.depth == 32) {
@@ -1447,7 +1447,7 @@ Window BlackboxWindow::createChildWindow(Window parent,
  *
  * Note: the server must be grabbed before calling this function.
  */
-void BlackboxWindow::associateClientWindow(void) {
+void BlackboxWindow::associateClientWindow() {
   XSetWindowBorderWidth(blackbox->XDisplay(), client.window, 0);
   XChangeSaveSet(blackbox->XDisplay(), client.window, SetModeInsert);
 
@@ -1483,7 +1483,7 @@ void BlackboxWindow::associateClientWindow(void) {
 }
 
 
-void BlackboxWindow::decorate(void) {
+void BlackboxWindow::decorate() {
   const WindowStyle &style = _screen->resource().windowStyle();
   if (client.decorations  & std::to_underlying(WindowDecoration::Titlebar)) {
     // render focused button texture
@@ -1577,7 +1577,7 @@ void BlackboxWindow::decorate(void) {
 }
 
 
-void BlackboxWindow::createHandle(void) {
+void BlackboxWindow::createHandle() {
   frame.handle = createChildWindow(frame.window,
                                    ButtonPressMask | ButtonReleaseMask |
                                    ButtonMotionMask | ExposureMask);
@@ -1588,7 +1588,7 @@ void BlackboxWindow::createHandle(void) {
 }
 
 
-void BlackboxWindow::destroyHandle(void) {
+void BlackboxWindow::destroyHandle() {
   if (frame.left_grip || frame.right_grip)
     destroyGrips();
 
@@ -1603,7 +1603,7 @@ void BlackboxWindow::destroyHandle(void) {
 }
 
 
-void BlackboxWindow::createGrips(void) {
+void BlackboxWindow::createGrips() {
   frame.left_grip =
     createChildWindow(frame.handle,
                       ButtonPressMask | ButtonReleaseMask |
@@ -1620,7 +1620,7 @@ void BlackboxWindow::createGrips(void) {
 }
 
 
-void BlackboxWindow::destroyGrips(void) {
+void BlackboxWindow::destroyGrips() {
   if (frame.fgrip) bt::PixmapCache::release(frame.fgrip);
   if (frame.ugrip) bt::PixmapCache::release(frame.ugrip);
 
@@ -1635,7 +1635,7 @@ void BlackboxWindow::destroyGrips(void) {
 }
 
 
-void BlackboxWindow::createTitlebar(void) {
+void BlackboxWindow::createTitlebar() {
   frame.title = createChildWindow(frame.window,
                                   ButtonPressMask | ButtonReleaseMask |
                                   ButtonMotionMask | ExposureMask);
@@ -1651,7 +1651,7 @@ void BlackboxWindow::createTitlebar(void) {
 }
 
 
-void BlackboxWindow::destroyTitlebar(void) {
+void BlackboxWindow::destroyTitlebar() {
   if (frame.close_button)
     destroyCloseButton();
 
@@ -1682,7 +1682,7 @@ void BlackboxWindow::destroyTitlebar(void) {
 }
 
 
-void BlackboxWindow::createCloseButton(void) {
+void BlackboxWindow::createCloseButton() {
   if (frame.title != None) {
     frame.close_button = createChildWindow(frame.title,
                                            ButtonPressMask |
@@ -1693,14 +1693,14 @@ void BlackboxWindow::createCloseButton(void) {
 }
 
 
-void BlackboxWindow::destroyCloseButton(void) {
+void BlackboxWindow::destroyCloseButton() {
   blackbox->removeEventHandler(frame.close_button);
   XDestroyWindow(blackbox->XDisplay(), frame.close_button);
   frame.close_button = None;
 }
 
 
-void BlackboxWindow::createIconifyButton(void) {
+void BlackboxWindow::createIconifyButton() {
   if (frame.title != None) {
     frame.iconify_button = createChildWindow(frame.title,
                                              ButtonPressMask |
@@ -1711,14 +1711,14 @@ void BlackboxWindow::createIconifyButton(void) {
 }
 
 
-void BlackboxWindow::destroyIconifyButton(void) {
+void BlackboxWindow::destroyIconifyButton() {
   blackbox->removeEventHandler(frame.iconify_button);
   XDestroyWindow(blackbox->XDisplay(), frame.iconify_button);
   frame.iconify_button = None;
 }
 
 
-void BlackboxWindow::createMaximizeButton(void) {
+void BlackboxWindow::createMaximizeButton() {
   if (frame.title != None) {
     frame.maximize_button = createChildWindow(frame.title,
                                               ButtonPressMask |
@@ -1729,7 +1729,7 @@ void BlackboxWindow::createMaximizeButton(void) {
 }
 
 
-void BlackboxWindow::destroyMaximizeButton(void) {
+void BlackboxWindow::destroyMaximizeButton() {
   blackbox->removeEventHandler(frame.maximize_button);
   XDestroyWindow(blackbox->XDisplay(), frame.maximize_button);
   frame.maximize_button = None;
@@ -1826,7 +1826,7 @@ void BlackboxWindow::positionButtons(bool redecorate_label) {
 }
 
 
-void BlackboxWindow::reconfigure(void) {
+void BlackboxWindow::reconfigure() {
   const WindowStyle &style = _screen->resource().windowStyle();
   if (isMaximized()) {
     // update the frame margin in case the style has changed
@@ -1874,7 +1874,7 @@ void BlackboxWindow::reconfigure(void) {
 }
 
 
-void BlackboxWindow::grabButtons(void) {
+void BlackboxWindow::grabButtons() {
   if (blackbox->resource().focusModel() == FocusModel::ClickToFocus
       || blackbox->resource().clickRaise())
     // grab button 1 for changing focus/raising
@@ -1906,7 +1906,7 @@ void BlackboxWindow::grabButtons(void) {
 }
 
 
-void BlackboxWindow::ungrabButtons(void) {
+void BlackboxWindow::ungrabButtons() {
   blackbox->ungrabButton(Button1, 0, frame.plate);
   blackbox->ungrabButton(Button1, Mod1Mask, frame.window);
   blackbox->ungrabButton(Button2, Mod1Mask, frame.window);
@@ -1915,7 +1915,7 @@ void BlackboxWindow::ungrabButtons(void) {
 }
 
 
-void BlackboxWindow::positionWindows(void) {
+void BlackboxWindow::positionWindows() {
   const WindowStyle &style = _screen->resource().windowStyle();
   const unsigned int bw = (hasWindowDecoration(WindowDecoration::Border)
                            ? style.frame_border_width
@@ -2048,7 +2048,7 @@ void BlackboxWindow::configure(int dx, int dy,
 
 
 #ifdef SHAPE
-void BlackboxWindow::configureShape(void) {
+void BlackboxWindow::configureShape() {
   XShapeCombineShape(blackbox->XDisplay(), frame.window, ShapeBounding,
                      frame.margin.left, frame.margin.top,
                      client.window, ShapeBounding, ShapeSet);
@@ -2087,7 +2087,7 @@ void BlackboxWindow::removeTransient(BlackboxWindow *win)
 { std::erase(client.transientList, win); }
 
 
-BlackboxWindow *BlackboxWindow::findTransientFor(void) const {
+BlackboxWindow *BlackboxWindow::findTransientFor() const {
   BlackboxWindow *win = nullptr;
   if (isTransient()) {
     win = blackbox->findWindow(client.transient_for);
@@ -2104,7 +2104,7 @@ BlackboxWindow *BlackboxWindow::findTransientFor(void) const {
 
   this function returns zero for non-transient windows
 */
-BlackboxWindow *BlackboxWindow::findNonTransientParent(void) const {
+BlackboxWindow *BlackboxWindow::findNonTransientParent() const {
   BlackboxWindowList seen;
   seen.push_back(const_cast<BlackboxWindow *>(this));
 
@@ -2131,7 +2131,7 @@ BlackboxWindow *BlackboxWindow::findNonTransientParent(void) const {
   Returns a list of all transients.  This is recursive, so it returns
   all transients of transients as well.
 */
-BlackboxWindowList BlackboxWindow::buildFullTransientList(void) const {
+BlackboxWindowList BlackboxWindow::buildFullTransientList() const {
   BlackboxWindowList all = client.transientList;
   BlackboxWindowList::const_iterator it = client.transientList.begin(),
                                     end = client.transientList.end();
@@ -2143,7 +2143,7 @@ BlackboxWindowList BlackboxWindow::buildFullTransientList(void) const {
 }
 
 
-BWindowGroup *BlackboxWindow::findWindowGroup(void) const {
+BWindowGroup *BlackboxWindow::findWindowGroup() const {
   BWindowGroup *group = nullptr;
   if (client.wmhints.window_group)
     group = blackbox->findWindowGroup(client.wmhints.window_group);
@@ -2254,7 +2254,7 @@ void BlackboxWindow::changeLayer(StackingList::Layer new_layer) {
 }
 
 
-bool BlackboxWindow::setInputFocus(void) {
+bool BlackboxWindow::setInputFocus() {
   if (!isVisible())
     return false;
   if (client.state.focused)
@@ -2346,7 +2346,7 @@ bool BlackboxWindow::setInputFocus(void) {
 }
 
 
-void BlackboxWindow::show(void) {
+void BlackboxWindow::show() {
   if (client.state.visible)
     return;
 
@@ -2381,7 +2381,7 @@ void BlackboxWindow::show(void) {
 }
 
 
-void BlackboxWindow::hide(void) {
+void BlackboxWindow::hide() {
   if (!client.state.visible)
     return;
 
@@ -2406,7 +2406,7 @@ void BlackboxWindow::hide(void) {
 }
 
 
-void BlackboxWindow::close(void) {
+void BlackboxWindow::close() {
   assert(hasWindowFunction(WindowFunction::Close));
 
   XEvent ce;
@@ -2424,7 +2424,7 @@ void BlackboxWindow::close(void) {
 }
 
 
-void BlackboxWindow::activate(void) {
+void BlackboxWindow::activate() {
   if (workspace() != bt::BSENTINEL
       && workspace() != _screen->currentWorkspace())
     _screen->setCurrentWorkspace(workspace());
@@ -2439,7 +2439,7 @@ void BlackboxWindow::activate(void) {
 }
 
 
-void BlackboxWindow::iconify(void) {
+void BlackboxWindow::iconify() {
   if (client.state.iconic)
     return;
 
@@ -2597,7 +2597,7 @@ void BlackboxWindow::buttonMaximize(unsigned int button) {
 
   note that unlike maximize(), the shaded state is preserved.
 */
-void BlackboxWindow::reMaximize(void) {
+void BlackboxWindow::reMaximize() {
   if (isShaded()) {
     bt::Rect r = _screen->availableArea();
 
@@ -2767,7 +2767,7 @@ void BlackboxWindow::setUrgent(bool b) {
 }
 
 
-void BlackboxWindow::redrawWindowFrame(void) const {
+void BlackboxWindow::redrawWindowFrame() const {
   if (client.decorations  & std::to_underlying(WindowDecoration::Titlebar)) {
     redrawTitle();
     redrawLabel();
@@ -2936,7 +2936,7 @@ void BlackboxWindow::updateEWMHAllowedActions() {
 }
 
 
-void BlackboxWindow::redrawTitle(void) const {
+void BlackboxWindow::redrawTitle() const {
   const WindowStyle &style = _screen->resource().windowStyle();
   const bt::Rect u(0, 0, frame.rect.width(), style.title_height);
   bt::drawTexture(_screen->screenNumber(),
@@ -2950,7 +2950,7 @@ void BlackboxWindow::redrawTitle(void) const {
 }
 
 
-void BlackboxWindow::redrawLabel(void) const {
+void BlackboxWindow::redrawLabel() const {
   const WindowStyle &style = _screen->resource().windowStyle();
   bt::Rect u(0, 0, frame.label_w, style.label_height);
   Pixmap p = (client.state.focused ? frame.flabel : frame.ulabel);
@@ -2987,7 +2987,7 @@ void BlackboxWindow::redrawLabel(void) const {
 }
 
 
-void BlackboxWindow::redrawAllButtons(void) const {
+void BlackboxWindow::redrawAllButtons() const {
   if (frame.iconify_button) redrawIconifyButton();
   if (frame.maximize_button) redrawMaximizeButton();
   if (frame.close_button) redrawCloseButton();
@@ -3093,7 +3093,7 @@ void BlackboxWindow::redrawCloseButton(bool pressed) const {
 }
 
 
-void BlackboxWindow::redrawHandle(void) const {
+void BlackboxWindow::redrawHandle() const {
   const WindowStyle &style = _screen->resource().windowStyle();
   const bt::Rect u(0, 0, frame.rect.width(), style.handle_height);
   bt::drawTexture(_screen->screenNumber(),
@@ -3104,7 +3104,7 @@ void BlackboxWindow::redrawHandle(void) const {
 }
 
 
-void BlackboxWindow::redrawGrips(void) const {
+void BlackboxWindow::redrawGrips() const {
   const WindowStyle &style = _screen->resource().windowStyle();
   const bt::Rect u(0, 0, style.grip_width, style.handle_height);
   Pixmap p = (client.state.focused ? frame.fgrip : frame.ugrip);
@@ -3832,7 +3832,7 @@ void BlackboxWindow::shapeEvent(const XEvent * const /*unused*/)
 /*
  *
  */
-void BlackboxWindow::restore(void) {
+void BlackboxWindow::restore() {
   XChangeSaveSet(blackbox->XDisplay(), client.window, SetModeDelete);
   XSelectInput(blackbox->XDisplay(), client.window, NoEventMask);
   XSelectInput(blackbox->XDisplay(), frame.plate, NoEventMask);

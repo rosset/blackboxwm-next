@@ -202,25 +202,25 @@ bt::Application::Application(const std::string &app_name, const char *dpy_name,
 }
 
 
-bt::Application::~Application(void) {
+bt::Application::~Application() {
   delete _display;
   ::base_app = 0;
 }
 
 
-::Display *bt::Application::XDisplay(void) const
+::Display *bt::Application::XDisplay() const
 { return _display->XDisplay(); }
 
 
-void bt::Application::startup(void)
+void bt::Application::startup()
 { }
 
 
-void bt::Application::shutdown(void)
+void bt::Application::shutdown()
 { }
 
 
-void bt::Application::run(void) {
+void bt::Application::run() {
   startup();
 
   setRunState(RunState::Running);

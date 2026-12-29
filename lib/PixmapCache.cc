@@ -47,7 +47,7 @@ namespace bt {
   class RealPixmapCache {
   public:
     RealPixmapCache(const Display &display);
-    ~RealPixmapCache(void);
+    ~RealPixmapCache();
 
     Pixmap find(unsigned int screen,
                 const Texture &texture,
@@ -114,7 +114,7 @@ namespace bt {
       Pixmap pixmap;
       unsigned int count;
 
-      inline CacheItem(void)
+      inline CacheItem()
         : screen(~0u), width(0u), height(0u),
           pixmap(0ul), count(0u)
       { }
@@ -162,7 +162,7 @@ namespace bt {
   }
 
 
-  void destroyPixmapCache(void) {
+  void destroyPixmapCache() {
     delete realpixmapcache;
     realpixmapcache = 0;
 
@@ -177,7 +177,7 @@ bt::RealPixmapCache::RealPixmapCache(const Display &display)
 { }
 
 
-bt::RealPixmapCache::~RealPixmapCache(void)
+bt::RealPixmapCache::~RealPixmapCache()
 { clear(true); }
 
 
@@ -328,7 +328,7 @@ void bt::RealPixmapCache::clear(bool force) {
 }
 
 
-unsigned long bt::PixmapCache::cacheLimit(void)
+unsigned long bt::PixmapCache::cacheLimit()
 { return maxmem_usage / 1024; }
 
 
@@ -336,7 +336,7 @@ void bt::PixmapCache::setCacheLimit(unsigned long limit)
 { maxmem_usage = limit * 1024; }
 
 
-unsigned long bt::PixmapCache::memoryUsage(void)
+unsigned long bt::PixmapCache::memoryUsage()
 { return mem_usage / 1024; }
 
 
@@ -351,5 +351,5 @@ void bt::PixmapCache::release(Pixmap pixmap)
 { realpixmapcache->release(pixmap); }
 
 
-void bt::PixmapCache::clearCache(void)
+void bt::PixmapCache::clearCache()
 { realpixmapcache->clear(false); }

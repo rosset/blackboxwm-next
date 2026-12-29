@@ -68,20 +68,20 @@ static const char *Detail[] = {
 #endif // FOCUS_DEBUG
 
 
-void Blackbox::save_rc(void)
+void Blackbox::save_rc()
 { _resource.save(*this); }
 
 
-void Blackbox::load_rc(void)
+void Blackbox::load_rc()
 { _resource.load(*this); }
 
 
-void Blackbox::reload_rc(void) {
+void Blackbox::reload_rc() {
   load_rc();
   reconfigure();
 }
 
-void Blackbox::init_icccm(void) {
+void Blackbox::init_icccm() {
   const char* atoms[13] = {
     "MANAGER",
     "_MOTIF_WM_HINTS",
@@ -124,7 +124,7 @@ void Blackbox::updateActiveWindow() const {
 }
 
 
-void Blackbox::shutdown(void) {
+void Blackbox::shutdown() {
   bt::Application::shutdown();
 
   XGrabServer();
@@ -465,16 +465,16 @@ Blackbox::Blackbox(char **m_argv, int m_argc, const char *dpy_name,
 }
 
 
-Blackbox::~Blackbox(void) = default;
+Blackbox::~Blackbox() = default;
 
 
-void Blackbox::XGrabServer(void) {
+void Blackbox::XGrabServer() {
   if (grab_count++ == 0)
     ::XGrabServer(XDisplay());
 }
 
 
-void Blackbox::XUngrabServer(void) {
+void Blackbox::XUngrabServer() {
   if (--grab_count == 0)
     ::XUngrabServer(XDisplay());
 }
@@ -586,7 +586,7 @@ void Blackbox::restart(const std::string &prog) {
 }
 
 
-void Blackbox::reconfigure(void) {
+void Blackbox::reconfigure() {
   if (! timer->isTiming())
     timer->start();
 }
@@ -612,7 +612,7 @@ void Blackbox::saveMenuFilename(const std::string& filename) {
 }
 
 
-void Blackbox::checkMenu(void) {
+void Blackbox::checkMenu() {
   bool reread = false;
   for (const auto &ts : menuTimestamps) {
     struct stat buf;
@@ -630,7 +630,7 @@ void Blackbox::checkMenu(void) {
 }
 
 
-void Blackbox::rereadMenu(void) {
+void Blackbox::rereadMenu() {
   menuTimestamps.clear();
 
   for (auto &screen : screen_list)

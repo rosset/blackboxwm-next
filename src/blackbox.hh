@@ -92,16 +92,16 @@ private:
        xa_wm_delete_window, xa_wm_protocols, xa_wm_save_yourself,
        xa_wm_state, xa_wm_take_focus, xa_wm_window_role;
 
-  void load_rc(void);
-  void save_rc(void);
-  void reload_rc(void);
+  void load_rc();
+  void save_rc();
+  void reload_rc();
 
-  void init_icccm(void);
+  void init_icccm();
 
   void updateActiveWindow() const;
 
   // reimplemented virtual functions
-  void shutdown(void) override;
+  void shutdown() override;
 
   void process_event(XEvent *e) override;
   bool process_signal(int sig) override;
@@ -111,25 +111,25 @@ private:
 public:
   Blackbox(char **m_argv, int argc, const char *dpy_name, const std::string& rc,
            bool multi_head);
-  ~Blackbox(void);
+  ~Blackbox();
 
-  void XGrabServer(void);
-  void XUngrabServer(void);
+  void XGrabServer();
+  void XUngrabServer();
 
-  char **argV(void) const { return argv; }
-  int argC(void) const { return argc; }
+  char **argV() const { return argv; }
+  int argC() const { return argc; }
 
-  inline BlackboxResource &resource(void)
+  inline BlackboxResource &resource()
   { return _resource; }
 
   // screen functions
   BScreen *findScreen(Window window) const;
 
-  inline BScreen *activeScreen(void) const
+  inline BScreen *activeScreen() const
   { return active_screen; }
   void setActiveScreen(BScreen *screen);
 
-  inline unsigned int screenCount(void) const
+  inline unsigned int screenCount() const
   { return screen_list.size(); }
   BScreen* screenNumber(unsigned int n);
 
@@ -145,72 +145,72 @@ public:
   void insertWindowGroup(Window window, BWindowGroup *data);
   void removeWindowGroup(Window window);
 
-  inline const bt::EWMH &ewmh(void) const
+  inline const bt::EWMH &ewmh() const
   { return *_ewmh; }
 
   void setFocusedWindow(BlackboxWindow *win);
-  inline void forgetFocusedWindow(void)
+  inline void forgetFocusedWindow()
   { focused_window = 0; }
-  inline BlackboxWindow *focusedWindow(void) const
+  inline BlackboxWindow *focusedWindow() const
   { return focused_window; }
 
   void saveMenuFilename(const std::string& filename);
   void restart(const std::string &prog = std::string());
-  void reconfigure(void);
+  void reconfigure();
 
-  void checkMenu(void);
-  void rereadMenu(void);
+  void checkMenu();
+  void rereadMenu();
 
   // predefined by the X-Server
-  inline Atom wmCommandAtom(void) const
+  inline Atom wmCommandAtom() const
   { return XA_WM_COMMAND; }
-  inline Atom wmHintsAtom(void) const
+  inline Atom wmHintsAtom() const
   { return XA_WM_HINTS; }
-  inline Atom wmClientMachineAtom(void) const
+  inline Atom wmClientMachineAtom() const
   { return XA_WM_CLIENT_MACHINE; }
-  inline Atom wmIconNameAtom(void) const
+  inline Atom wmIconNameAtom() const
   { return XA_WM_ICON_NAME; }
-  inline Atom wmIconSizeAtom(void) const
+  inline Atom wmIconSizeAtom() const
   { return XA_WM_ICON_SIZE; }
-  inline Atom wmNameAtom(void) const
+  inline Atom wmNameAtom() const
   { return XA_WM_NAME; }
-  inline Atom wmNormalHintsAtom(void) const
+  inline Atom wmNormalHintsAtom() const
   { return XA_WM_NORMAL_HINTS; }
-  inline Atom wmSizeHintsAtom(void) const
+  inline Atom wmSizeHintsAtom() const
   { return XA_WM_SIZE_HINTS; }
-  inline Atom wmZoomHintsAtom(void) const
+  inline Atom wmZoomHintsAtom() const
   { return XA_WM_ZOOM_HINTS; }
-  inline Atom wmClassAtom(void) const
+  inline Atom wmClassAtom() const
   { return XA_WM_CLASS; }
-  inline Atom wmTransientForAtom(void) const
+  inline Atom wmTransientForAtom() const
   { return XA_WM_TRANSIENT_FOR; }
 
   // interned by us
-  inline Atom managerAtom(void) const
+  inline Atom managerAtom() const
   { return xa_manager; }
-  inline Atom motifWmHintsAtom(void) const
+  inline Atom motifWmHintsAtom() const
   { return motif_wm_hints; }
-  inline Atom smClientID(void) const
+  inline Atom smClientID() const
   { return xa_sm_client_id; }
-  inline Atom wmChangeStateAtom(void) const
+  inline Atom wmChangeStateAtom() const
   { return xa_wm_change_state; }
-  inline Atom wmClientLeaderAtom(void) const
+  inline Atom wmClientLeaderAtom() const
   { return xa_wm_client_leader; }
-  inline Atom wmColormapNotifyAtom(void) const
+  inline Atom wmColormapNotifyAtom() const
   { return xa_wm_colormap_notify; }
-  inline Atom wmColormapAtom(void) const
+  inline Atom wmColormapAtom() const
   { return xa_wm_colormap_windows; }
-  inline Atom wmDeleteWindowAtom(void) const
+  inline Atom wmDeleteWindowAtom() const
   { return xa_wm_delete_window; }
-  inline Atom wmProtocolsAtom(void) const
+  inline Atom wmProtocolsAtom() const
   { return xa_wm_protocols; }
-  inline Atom wmSaveYourselfAtom(void) const
+  inline Atom wmSaveYourselfAtom() const
   { return xa_wm_save_yourself; }
-  inline Atom wmStateAtom(void) const
+  inline Atom wmStateAtom() const
   { return xa_wm_state; }
-  inline Atom wmTakeFocusAtom(void) const
+  inline Atom wmTakeFocusAtom() const
   { return xa_wm_take_focus; }
-  inline Atom wmWindowRoleAtom(void) const
+  inline Atom wmWindowRoleAtom() const
   { return xa_wm_window_role; }
 };
 

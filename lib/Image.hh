@@ -51,18 +51,18 @@ namespace bt {
 
   class Image : public NoCopy {
   public:
-    static inline unsigned int maximumColors(void)
+    static inline unsigned int maximumColors()
     { return global_maximumColors; }
     static inline void setMaximumColors(unsigned int newval)
     { global_maximumColors = newval; }
 
-    static inline DitherMode ditherMode(void)
+    static inline DitherMode ditherMode()
     { return global_ditherMode; }
     static inline void setDitherMode(DitherMode dithermode)
     { global_ditherMode = dithermode; }
 
     Image(unsigned int w, unsigned int h);
-    ~Image(void);
+    ~Image();
 
     Pixmap render(const Display &display, unsigned int screen,
                   const Texture &texture);

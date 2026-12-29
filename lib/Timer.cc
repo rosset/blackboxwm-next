@@ -94,7 +94,7 @@ bt::Timer::Timer(TimerQueueManager *m, TimeoutHandler *h) {
 }
 
 
-bt::Timer::~Timer(void) {
+bt::Timer::~Timer() {
   if (timing)
     stop();
 }
@@ -117,7 +117,7 @@ void bt::Timer::setTimeout(const timeval &t)
 { _timeout = t; }
 
 
-void bt::Timer::start(void) {
+void bt::Timer::start() {
   ::timeval s;
   gettimeofday(&s, 0);
   _start = s;
@@ -129,17 +129,17 @@ void bt::Timer::start(void) {
 }
 
 
-void bt::Timer::stop(void) {
+void bt::Timer::stop() {
   timing = false;
   manager->removeTimer(this);
 }
 
 
-void bt::Timer::halt(void)
+void bt::Timer::halt()
 { timing = false; }
 
 
-void bt::Timer::fireTimeout(void)
+void bt::Timer::fireTimeout()
 {
   if (handler)
     handler->timeout(this);
@@ -156,7 +156,7 @@ bt::timeval bt::Timer::timeRemaining(const timeval &tm) const {
 }
 
 
-bt::timeval bt::Timer::endpoint(void) const {
+bt::timeval bt::Timer::endpoint() const {
   timeval ret;
 
   ret.tv_sec = _start.tv_sec + _timeout.tv_sec;

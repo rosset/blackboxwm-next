@@ -37,7 +37,7 @@ public:
   ConfigFocusmenu(bt::Application &app, unsigned int screen,
                   BScreen *bscreen);
 
-  void refresh(void);
+  void refresh();
 
 protected:
   void itemClicked(unsigned int id, unsigned int);
@@ -52,7 +52,7 @@ public:
   ConfigPlacementmenu(bt::Application &app, unsigned int screen,
                       BScreen *bscreen);
 
-  void refresh(void);
+  void refresh();
 
 protected:
   void itemClicked(unsigned int id, unsigned int);
@@ -67,7 +67,7 @@ public:
   ConfigDithermenu(bt::Application &app, unsigned int screen,
                    BScreen *bscreen);
 
-  void refresh(void);
+  void refresh();
 
 protected:
   void itemClicked(unsigned int id, unsigned int);
@@ -175,7 +175,7 @@ Configmenu::Configmenu(bt::Application &app, unsigned int screen,
 }
 
 
-void Configmenu::refresh(void) {
+void Configmenu::refresh() {
   const BlackboxResource &res = _bscreen->blackbox()->resource();
   setItemChecked(OpaqueWindowMoving, res.opaqueMove());
   setItemChecked(OpaqueWindowResizing, res.opaqueResize());
@@ -259,7 +259,7 @@ ConfigFocusmenu::ConfigFocusmenu(bt::Application &app, unsigned int screen,
 }
 
 
-void ConfigFocusmenu::refresh(void) {
+void ConfigFocusmenu::refresh() {
   const BlackboxResource &res = _bscreen->blackbox()->resource();
 
   setItemChecked(ClickToFocus, res.focusModel() == FocusModel::ClickToFocus);
@@ -336,7 +336,7 @@ ConfigPlacementmenu::ConfigPlacementmenu(bt::Application &app,
 }
 
 
-void ConfigPlacementmenu::refresh(void) {
+void ConfigPlacementmenu::refresh() {
   const BlackboxResource &res = _bscreen->blackbox()->resource();
   bool rowsmart = res.windowPlacementPolicy() == static_cast<int>(WindowPlacementPolicy::RowSmartPlacement),
        colsmart = res.windowPlacementPolicy() == static_cast<int>(WindowPlacementPolicy::ColSmartPlacement),
@@ -415,7 +415,7 @@ ConfigDithermenu::ConfigDithermenu(bt::Application &app, unsigned int screen,
 }
 
 
-void ConfigDithermenu::refresh(void) {
+void ConfigDithermenu::refresh() {
   setItemChecked(static_cast<unsigned int>(bt::DitherMode::NoDither),
                  bt::Image::ditherMode() == bt::DitherMode::NoDither);
   setItemChecked(static_cast<unsigned int>(bt::DitherMode::Ordered),

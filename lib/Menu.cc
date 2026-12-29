@@ -145,23 +145,23 @@ void bt::MenuStyle::load(const Resource &resource) {
 }
 
 
-unsigned int bt::MenuStyle::separatorHeight(void) const {
+unsigned int bt::MenuStyle::separatorHeight() const {
   return ((frame.texture.borderWidth() > 0 ? frame.texture.borderWidth() : 1)
           + (2 * frame_margin));
 }
 
 
-unsigned int bt::MenuStyle::titleMargin(void) const {
+unsigned int bt::MenuStyle::titleMargin() const {
   return title.texture.borderWidth() + title_margin;
 }
 
 
-unsigned int bt::MenuStyle::frameMargin(void) const {
+unsigned int bt::MenuStyle::frameMargin() const {
   return frame.texture.borderWidth() + frame_margin;
 }
 
 
-unsigned int bt::MenuStyle::itemMargin(void) const {
+unsigned int bt::MenuStyle::itemMargin() const {
   return active.texture.borderWidth() + (frame_margin == 0 ? 0 : 1);
 }
 
@@ -235,7 +235,7 @@ namespace bt {
   public:
     Menu *showmenu;
     Menu *hidemenu;
-    inline MenuDelay(void)
+    inline MenuDelay()
       : showmenu(nullptr), hidemenu(nullptr)
     { }
     inline void timeout(Timer *) {
@@ -329,7 +329,7 @@ bt::Menu::Menu(Application &app, unsigned int screen)
 }
 
 
-bt::Menu::~Menu(void) {
+bt::Menu::~Menu() {
   hide();
   clear();
 
@@ -343,7 +343,7 @@ bt::Menu::~Menu(void) {
 }
 
 
-void bt::Menu::invalidateSize(void) {
+void bt::Menu::invalidateSize() {
   if (isVisible()) {
     updateSize();
     updatePixmaps();
@@ -523,20 +523,20 @@ void bt::Menu::removeIndex(unsigned int index) {
 }
 
 
-void bt::Menu::clear(void) {
+void bt::Menu::clear() {
   while (!_items.empty())
     removeIndex(0);
   invalidateSize();
 }
 
 
-void bt::Menu::showTitle(void) {
+void bt::Menu::showTitle() {
   _show_title = true;
   invalidateSize();
 }
 
 
-void bt::Menu::hideTitle(void) {
+void bt::Menu::hideTitle() {
   _show_title = false;
   invalidateSize();
 }
@@ -602,7 +602,7 @@ void bt::Menu::move(int x, int y) {
 }
 
 
-void bt::Menu::show(void) {
+void bt::Menu::show() {
   if (isVisible())
     return;
 
@@ -627,7 +627,7 @@ void bt::Menu::show(void) {
 }
 
 
-void bt::Menu::hide(void) {
+void bt::Menu::hide() {
   if (!isVisible())
     return;
 
@@ -669,11 +669,11 @@ void bt::Menu::hide(void) {
 }
 
 
-void bt::Menu::refresh(void)
+void bt::Menu::refresh()
 { }
 
 
-void bt::Menu::reconfigure(void) {
+void bt::Menu::reconfigure() {
   for (auto &item : _items) {
     if (item.sub)
       item.sub->reconfigure();
@@ -683,7 +683,7 @@ void bt::Menu::reconfigure(void) {
 }
 
 
-void bt::Menu::updateSize(void) {
+void bt::Menu::updateSize() {
   MenuStyle* style = MenuStyle::get(_app, _screen);
 
   if (_show_title) {
@@ -745,7 +745,7 @@ void bt::Menu::updateSize(void) {
 }
 
 
-void bt::Menu::updatePixmaps(void) {
+void bt::Menu::updatePixmaps() {
   MenuStyle* style = MenuStyle::get(_app, _screen);
 
   // update pixmaps
@@ -982,7 +982,7 @@ void bt::Menu::exposeEvent(const XExposeEvent * const event) {
 }
 
 
-void bt::Menu::activateSubmenu(void) {
+void bt::Menu::activateSubmenu() {
   if (!_active_submenu)
     return;
 
@@ -1130,7 +1130,7 @@ void bt::Menu::itemClicked(unsigned int /*id*/, unsigned int /*button*/)
 { }
 
 
-void bt::Menu::hideAll(void) {
+void bt::Menu::hideAll() {
   if (_parent_menu && _parent_menu->isVisible())
     _parent_menu->hideAll();
   else
@@ -1138,12 +1138,12 @@ void bt::Menu::hideAll(void) {
 }
 
 
-void bt::Menu::tearOff(void) {
+void bt::Menu::tearOff() {
   assert(!"Sorry, tear-off menus aren't implemented yet");
 }
 
 
-bt::Rect bt::Menu::geometry(void) const {
+bt::Rect bt::Menu::geometry() const {
   if (_size_dirty)
     const_cast<Menu *>(this)->updateSize();
   return _rect;
@@ -1280,7 +1280,7 @@ void bt::Menu::activateIndex(unsigned int index) {
 }
 
 
-void bt::Menu::showActiveSubmenu(void) {
+void bt::Menu::showActiveSubmenu() {
   if (!_active_submenu)
     return;
 

@@ -39,26 +39,26 @@ class Workspace: public bt::NoCopy {
 public:
   Workspace(BScreen *scrn, unsigned int i);
 
-  inline BScreen *screen(void) const
+  inline BScreen *screen() const
   { return _screen; }
 
-  inline Clientmenu *menu(void) const
+  inline Clientmenu *menu() const
   { return clientmenu.get(); }
 
-  inline unsigned int id(void) const
+  inline unsigned int id() const
   { return _id; }
 
-  const bt::ustring name(void) const;
+  const bt::ustring name() const;
   void setName(const bt::ustring &new_name);
 
   void addWindow(BlackboxWindow *win);
   void removeWindow(BlackboxWindow *win);
 
-  inline BlackboxWindow *focusedWindow(void) const
+  inline BlackboxWindow *focusedWindow() const
   { return focused_window; }
   inline void setFocusedWindow(BlackboxWindow *win)
   { focused_window = win; }
-  inline void clearFocusedWindow(void)
+  inline void clearFocusedWindow()
   { focused_window = 0; }
 
 private:

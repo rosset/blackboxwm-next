@@ -29,33 +29,33 @@ namespace bt {
 
   class Rect {
   public:
-    inline Rect(void)
+    inline Rect()
       : _x1(0), _y1(0), _x2(0), _y2(0)
     { }
     inline Rect(int x_, int y_, unsigned int w, unsigned int h)
       : _x1(x_), _y1(y_), _x2(w + x_ - 1), _y2(h + y_ - 1)
     { }
 
-    inline int left(void) const
+    inline int left() const
     { return _x1; }
-    inline int top(void) const
+    inline int top() const
     { return _y1; }
-    inline int right(void) const
+    inline int right() const
     { return _x2; }
-    inline int bottom(void) const
+    inline int bottom() const
     { return _y2; }
 
-    inline int x(void) const
+    inline int x() const
     { return _x1; }
-    inline int y(void) const
+    inline int y() const
     { return _y1; }
     void setX(int x_);
     void setY(int y_);
     void setPos(int x_, int y_);
 
-    inline unsigned int width(void) const
+    inline unsigned int width() const
     { return _x2 - _x1 + 1; }
-    inline unsigned int height(void) const
+    inline unsigned int height() const
     { return _y2 - _y1 + 1; }
     void setWidth(unsigned int w);
     void setHeight(unsigned int h);
@@ -77,7 +77,7 @@ namespace bt {
     inline Rect &operator&=(const Rect &a)
     { *this = *this & a; return *this; }
 
-    inline bool valid(void) const
+    inline bool valid() const
     { return _x2 > _x1 && _y2 > _y1; }
 
     bool intersects(const Rect &a) const;

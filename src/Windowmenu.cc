@@ -42,7 +42,7 @@ public:
   inline void setWindow(BlackboxWindow *win)
   { _window = win; }
 
-  void refresh(void) override;
+  void refresh() override;
 
 protected:
   void itemClicked(unsigned int id, unsigned int button) override;
@@ -110,13 +110,13 @@ void Windowmenu::setWindow(BlackboxWindow *win) {
 }
 
 
-void Windowmenu::hide(void) {
+void Windowmenu::hide() {
   bt::Menu::hide();
   setWindow(0);
 }
 
 
-void Windowmenu::refresh(void) {
+void Windowmenu::refresh() {
   assert(_window != 0);
 
   setItemEnabled(SendToWorkspace,
@@ -240,7 +240,7 @@ SendToWorkspacemenu::SendToWorkspacemenu(bt::Application &app,
 { }
 
 
-void SendToWorkspacemenu::refresh(void) {
+void SendToWorkspacemenu::refresh() {
   assert(_window != 0);
 
   clear();

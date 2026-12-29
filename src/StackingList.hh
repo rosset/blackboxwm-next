@@ -52,7 +52,7 @@ public:
   using const_iterator = StackEntityList::const_iterator;
   using const_reverse_iterator = StackEntityList::const_reverse_iterator;
 
-  StackingList(void);
+  StackingList();
 
   iterator insert(StackEntity *entity);
   iterator append(StackEntity *entity);
@@ -64,20 +64,20 @@ public:
   iterator raise(StackEntity *entity);
   iterator lower(StackEntity *entity);
 
-  bool empty(void) const { return (stack.size() == 5); }
-  StackEntityList::size_type size(void) const { return stack.size() - 5; }
-  StackEntity *front(void) const;
-  StackEntity *back(void) const;
-  iterator begin(void) { return stack.begin(); }
-  iterator end(void) { return stack.end(); }
-  reverse_iterator rbegin(void) { return stack.rbegin(); }
-  reverse_iterator rend(void) { return stack.rend(); }
-  const_iterator begin(void) const { return stack.begin(); }
-  const_iterator end(void) const { return stack.end(); }
-  const_reverse_iterator rbegin(void) const { return stack.rbegin(); }
-  const_reverse_iterator rend(void) const { return stack.rend(); }
+  bool empty() const { return (stack.size() == 5); }
+  StackEntityList::size_type size() const { return stack.size() - 5; }
+  StackEntity *front() const;
+  StackEntity *back() const;
+  iterator begin() { return stack.begin(); }
+  iterator end() { return stack.end(); }
+  reverse_iterator rbegin() { return stack.rbegin(); }
+  reverse_iterator rend() { return stack.rend(); }
+  const_iterator begin() const { return stack.begin(); }
+  const_iterator end() const { return stack.end(); }
+  const_reverse_iterator rbegin() const { return stack.rbegin(); }
+  const_reverse_iterator rend() const { return stack.rend(); }
 
-  void dump(void) const;
+  void dump() const;
 
 private:
   StackEntityList stack;
@@ -92,9 +92,9 @@ public:
   inline virtual ~StackEntity() { }
   inline void setLayer(StackingList::Layer new_layer)
   { _layer = new_layer; }
-  inline StackingList::Layer layer(void) const
+  inline StackingList::Layer layer() const
   { return _layer; }
-  virtual Window windowID(void) const = 0;
+  virtual Window windowID() const = 0;
 };
 
 #endif // __StackingList_hh

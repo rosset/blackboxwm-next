@@ -35,7 +35,7 @@
 static StackEntity * const zero = nullptr;
 
 
-StackingList::StackingList(void) {
+StackingList::StackingList() {
   desktop = stack.insert(stack.begin(), zero);
   below = stack.insert(desktop, zero);
   normal = stack.insert(below, zero);
@@ -170,7 +170,7 @@ StackingList::iterator StackingList::lower(StackEntity *entity) {
 }
 
 
-StackEntity *StackingList::front(void) const {
+StackEntity *StackingList::front() const {
   assert(stack.size() > 5);
 
   if (*fullscreen) return *fullscreen;
@@ -182,7 +182,7 @@ StackEntity *StackingList::front(void) const {
 }
 
 
-StackEntity *StackingList::back(void) const {
+StackEntity *StackingList::back() const {
   assert(stack.size() > 5);
 
   const_iterator it = desktop, _end = stack.begin();
@@ -210,7 +210,7 @@ static void print_entity(StackEntity *entity)
 }
 
 
-void StackingList::dump(void) const {
+void StackingList::dump() const {
   const_iterator it = stack.begin(), _end = stack.end();
   fprintf(stderr, gettext("Stack:\n"));
   for (; it != _end; ++it)

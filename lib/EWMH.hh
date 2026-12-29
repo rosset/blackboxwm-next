@@ -43,7 +43,7 @@ namespace bt {
 
     struct Strut {
       unsigned int left, right, top, bottom;
-      inline Strut(void)
+      inline Strut()
         : left(0), right(0), top(0), bottom(0)
       { }
     };
@@ -54,7 +54,7 @@ namespace bt {
       unsigned int  right_start,  right_end;
       unsigned int    top_start,    top_end;
       unsigned int bottom_start, bottom_end;
-      inline StrutPartial(void)
+      inline StrutPartial()
         : left(0u), right(0u), top(0u), bottom(0u),
           left_start(0u),   left_end(0u),
           right_start(0u),  right_end(0u),
@@ -63,39 +63,39 @@ namespace bt {
       { }
     };
 
-    inline Atom utf8String(void) const
+    inline Atom utf8String() const
     { return utf8_string; }
 
     // root window properties
-    inline Atom supported(void) const
+    inline Atom supported() const
     { return net_supported; }
-    inline Atom clientList(void) const
+    inline Atom clientList() const
     { return net_client_list; }
-    inline Atom clientListStacking(void) const
+    inline Atom clientListStacking() const
     { return net_client_list_stacking; }
-    inline Atom numberOfDesktops(void) const
+    inline Atom numberOfDesktops() const
     { return net_number_of_desktops; }
-    inline Atom desktopGeometry(void) const
+    inline Atom desktopGeometry() const
     { return net_desktop_geometry; }
-    inline Atom desktopViewport(void) const
+    inline Atom desktopViewport() const
     { return net_desktop_viewport; }
-    inline Atom currentDesktop(void) const
+    inline Atom currentDesktop() const
     { return net_current_desktop; }
-    inline Atom desktopNames(void) const
+    inline Atom desktopNames() const
     { return net_desktop_names; }
-    inline Atom activeWindow(void) const
+    inline Atom activeWindow() const
     { return net_active_window; }
-    inline Atom workarea(void) const
+    inline Atom workarea() const
     { return net_workarea; }
-    inline Atom supportingWMCheck(void) const
+    inline Atom supportingWMCheck() const
     { return net_supporting_wm_check; }
-    inline Atom virtualRoots(void) const
+    inline Atom virtualRoots() const
     { return net_virtual_roots; }
-    inline Atom desktopLayout(void) const
+    inline Atom desktopLayout() const
     { return net_desktop_layout; }
-    inline Atom showingDesktop(void) const
+    inline Atom showingDesktop() const
     { return net_showing_desktop; }
-    inline Atom wmFullPlacement(void) const
+    inline Atom wmFullPlacement() const
     { return net_wm_full_placement; }
 
     void setSupported(Window target, Atom atoms[], unsigned int count) const;
@@ -130,159 +130,159 @@ namespace bt {
     // void readDesktopLayout(Window target, ...) const;
 
     // other root messages
-    inline Atom closeWindow(void) const
+    inline Atom closeWindow() const
     { return net_close_window; }
-    inline Atom moveresizeWindow(void) const
+    inline Atom moveresizeWindow() const
     { return net_moveresize_window; }
-    inline Atom wmMoveResize(void) const
+    inline Atom wmMoveResize() const
     { return net_wm_moveresize; }
-    inline Atom restackWindow(void) const
+    inline Atom restackWindow() const
     { return net_restack_window; }
-    inline Atom requestFrameExtents(void) const
+    inline Atom requestFrameExtents() const
     { return net_request_frame_extents; }
-    inline Atom startupID(void) const
+    inline Atom startupID() const
     { return net_startup_id; }
-    inline Atom startupInfo(void) const
+    inline Atom startupInfo() const
     { return net_startup_info; }
-    inline Atom startupInfoBegin(void) const
+    inline Atom startupInfoBegin() const
     { return net_startup_info_begin; }
-    inline Atom systemTrayMessageData(void) const
+    inline Atom systemTrayMessageData() const
     { return net_system_tray_message_data; }
-    inline Atom systemTrayOpcode(void) const
+    inline Atom systemTrayOpcode() const
     { return net_system_tray_opcode; }
-    inline Atom systemTrayOrientation(void) const
+    inline Atom systemTrayOrientation() const
     { return net_system_tray_orientation; }
-    inline Atom systemtrayVisual(void) const
+    inline Atom systemtrayVisual() const
     { return net_system_tray_visual; }
 
     // application properties
-    inline Atom wmName(void) const
+    inline Atom wmName() const
     { return net_wm_name; }
-    inline Atom wmVisibleName(void) const
+    inline Atom wmVisibleName() const
     { return net_wm_visible_name; }
-    inline Atom wmIconName(void) const
+    inline Atom wmIconName() const
     { return net_wm_icon_name; }
-    inline Atom wmVisibleIconName(void) const
+    inline Atom wmVisibleIconName() const
     { return net_wm_visible_icon_name; }
-    inline Atom wmDesktop(void) const
+    inline Atom wmDesktop() const
     { return net_wm_desktop; }
 
-    inline Atom wmWindowType(void) const
+    inline Atom wmWindowType() const
     { return net_wm_window_type; }
-    inline Atom wmWindowTypeCombo(void) const
+    inline Atom wmWindowTypeCombo() const
     { return net_wm_window_type_combo; }
-    inline Atom wmWindowTypeDesktop(void) const
+    inline Atom wmWindowTypeDesktop() const
     { return net_wm_window_type_desktop; }
-    inline Atom wmWindowTypeDialog(void) const
+    inline Atom wmWindowTypeDialog() const
     { return net_wm_window_type_dialog; }
-    inline Atom wmWindowTypeDnd(void) const
+    inline Atom wmWindowTypeDnd() const
     { return net_wm_window_type_dnd; }
-    inline Atom wmWindowTypeDock(void) const
+    inline Atom wmWindowTypeDock() const
     { return net_wm_window_type_dock; }
-    inline Atom wmWindowTypeDropdownMenu(void) const
+    inline Atom wmWindowTypeDropdownMenu() const
     { return net_wm_window_type_dropdown_menu; }
-    inline Atom wmWindowTypeMenu(void) const
+    inline Atom wmWindowTypeMenu() const
     { return net_wm_window_type_menu; }
-    inline Atom wmWindowTypeNormal(void) const
+    inline Atom wmWindowTypeNormal() const
     { return net_wm_window_type_normal; }
-    inline Atom wmWindowTypeNotification(void) const
+    inline Atom wmWindowTypeNotification() const
     { return net_wm_window_type_notification; }
-    inline Atom wmWindowTypePopupMenu(void) const
+    inline Atom wmWindowTypePopupMenu() const
     { return net_wm_window_type_popup_menu; }
-    inline Atom wmWindowTypeSplash(void) const
+    inline Atom wmWindowTypeSplash() const
     { return net_wm_window_type_splash; }
-    inline Atom wmWindowTypeToolbar(void) const
+    inline Atom wmWindowTypeToolbar() const
     { return net_wm_window_type_toolbar; }
-    inline Atom wmWindowTypeTooltip(void) const
+    inline Atom wmWindowTypeTooltip() const
     { return net_wm_window_type_tooltip; }
-    inline Atom wmWindowTypeUtility(void) const
+    inline Atom wmWindowTypeUtility() const
     { return net_wm_window_type_utility; }
 
-    inline Atom wmState(void) const
+    inline Atom wmState() const
     { return net_wm_state; }
-    inline Atom wmStateModal(void) const
+    inline Atom wmStateModal() const
     { return net_wm_state_modal; }
-    inline Atom wmStateSticky(void) const
+    inline Atom wmStateSticky() const
     { return net_wm_state_sticky; }
-    inline Atom wmStateMaximizedVert(void) const
+    inline Atom wmStateMaximizedVert() const
     { return net_wm_state_maximized_vert; }
-    inline Atom wmStateMaximizedHorz(void) const
+    inline Atom wmStateMaximizedHorz() const
     { return net_wm_state_maximized_horz; }
-    inline Atom wmStateShaded(void) const
+    inline Atom wmStateShaded() const
     { return net_wm_state_shaded; }
-    inline Atom wmStateSkipTaskbar(void) const
+    inline Atom wmStateSkipTaskbar() const
     { return net_wm_state_skip_taskbar; }
-    inline Atom wmStateSkipPager(void) const
+    inline Atom wmStateSkipPager() const
     { return net_wm_state_skip_pager; }
-    inline Atom wmStateHidden(void) const
+    inline Atom wmStateHidden() const
     { return net_wm_state_hidden; }
-    inline Atom wmStateFullscreen(void) const
+    inline Atom wmStateFullscreen() const
     { return net_wm_state_fullscreen; }
-    inline Atom wmStateAbove(void) const
+    inline Atom wmStateAbove() const
     { return net_wm_state_above; }
-    inline Atom wmStateBelow(void) const
+    inline Atom wmStateBelow() const
     { return net_wm_state_below; }
-    inline Atom wmStateDemandsAttention(void) const
+    inline Atom wmStateDemandsAttention() const
     { return net_wm_state_demands_attention; }
-    inline Atom wmStateFocused(void) const
+    inline Atom wmStateFocused() const
     { return net_wm_state_focused; }
-    inline Atom wmStateRemove(void) const
+    inline Atom wmStateRemove() const
     { return 0; }
-    inline Atom wmStateAdd(void) const
+    inline Atom wmStateAdd() const
     { return 1; }
-    inline Atom wmStateToggle(void) const
+    inline Atom wmStateToggle() const
     { return 2; }
 
-    inline Atom wmAllowedActions(void) const
+    inline Atom wmAllowedActions() const
     { return net_wm_allowed_actions; }
-    inline Atom wmActionAbove(void) const
+    inline Atom wmActionAbove() const
     { return net_wm_action_above; }
-    inline Atom wmActionBelow(void) const
+    inline Atom wmActionBelow() const
     { return net_wm_action_below; }
-    inline Atom wmActionChangeDesktop(void) const
+    inline Atom wmActionChangeDesktop() const
     { return net_wm_action_change_desktop; }
-    inline Atom wmActionClose(void) const
+    inline Atom wmActionClose() const
     { return net_wm_action_close; }
-    inline Atom wmActionFullscreen(void) const
+    inline Atom wmActionFullscreen() const
     { return net_wm_action_fullscreen; }
-    inline Atom wmActionMaximizeHorz(void) const
+    inline Atom wmActionMaximizeHorz() const
     { return net_wm_action_maximize_horz; }
-    inline Atom wmActionMaximizeVert(void) const
+    inline Atom wmActionMaximizeVert() const
     { return net_wm_action_maximize_vert; }
-    inline Atom wmActionMinimize(void) const
+    inline Atom wmActionMinimize() const
     { return net_wm_action_minimize; }
-    inline Atom wmActionMove(void) const
+    inline Atom wmActionMove() const
     { return net_wm_action_move; }
-    inline Atom wmActionResize(void) const
+    inline Atom wmActionResize() const
     { return net_wm_action_resize; }
-    inline Atom wmActionShade(void) const
+    inline Atom wmActionShade() const
     { return net_wm_action_shade; }
-    inline Atom wmActionStick(void) const
+    inline Atom wmActionStick() const
     { return net_wm_action_stick; }
 
-    inline Atom wmStrut(void) const
+    inline Atom wmStrut() const
     { return net_wm_strut; }
-    inline Atom wmStrutPartial(void) const
+    inline Atom wmStrutPartial() const
     { return net_wm_strut_partial; }
-    inline Atom wmIconGeometry(void) const
+    inline Atom wmIconGeometry() const
     { return net_wm_icon_geometry; }
-    inline Atom wmIcon(void) const
+    inline Atom wmIcon() const
     { return net_wm_icon; }
-    inline Atom wmPid(void) const
+    inline Atom wmPid() const
     { return net_wm_pid; }
-    inline Atom wmHandledIcons(void) const
+    inline Atom wmHandledIcons() const
     { return net_wm_handled_icons; }
-    inline Atom wmUserTime(void) const
+    inline Atom wmUserTime() const
     { return net_wm_user_time; }
-    inline Atom wmUserTimeWindow(void) const
+    inline Atom wmUserTimeWindow() const
     { return net_wm_user_time_window; }
-    inline Atom wmFrameExtents(void) const
+    inline Atom wmFrameExtents() const
     { return net_frame_extents; }
-    inline Atom wmOpaqueRegion(void) const
+    inline Atom wmOpaqueRegion() const
     { return net_wm_opaque_region; }
-    inline Atom wmBypassCompositor(void) const
+    inline Atom wmBypassCompositor() const
     { return net_wm_bypass_compositor; }
-    inline Atom wmWindowOpacity(void) const
+    inline Atom wmWindowOpacity() const
     { return net_wm_window_opacity; }
 
     void setWMName(Window target, const bt::ustring &name) const;
@@ -312,13 +312,13 @@ namespace bt {
     void setStartupId(Window target, Window root) const;
 
     // Window Manager Protocols
-    inline Atom wmPing(void) const
+    inline Atom wmPing() const
     { return net_wm_ping; }
-    inline Atom wmSyncRequest(void) const
+    inline Atom wmSyncRequest() const
     { return net_wm_sync_request; }
-    inline Atom wmSyncRequestCounter(void) const
+    inline Atom wmSyncRequestCounter() const
     { return net_wm_sync_request_counter; }
-    inline Atom wmFullscreenMonitors(void) const
+    inline Atom wmFullscreenMonitors() const
     { return net_wm_fullscreen_monitors; }
 
     // utility

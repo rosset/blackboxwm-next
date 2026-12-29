@@ -81,7 +81,7 @@ namespace bt {
     unsigned int NumLockMask, ScrollLockMask;
 
   protected:
-    inline RunState runState(void) const
+    inline RunState runState() const
     { return run_state; }
     inline void setRunState(RunState new_state)
     { run_state = new_state; }
@@ -89,11 +89,11 @@ namespace bt {
     /*
       Called from run() just before the event loop starts.
      */
-    virtual void startup(void);
+    virtual void startup();
     /*
       Called from shutdown() after the event loop stops.
     */
-    virtual void shutdown(void);
+    virtual void shutdown();
 
     /*
       Processes the X11 event {event} by delivering the event to the
@@ -115,25 +115,25 @@ namespace bt {
   public:
     Application(const std::string &app_name, const char *dpy_name = 0,
                 bool multi_head = false);
-    virtual ~Application(void);
+    virtual ~Application();
 
-    inline bool hasShapeExtensions(void) const
+    inline bool hasShapeExtensions() const
     { return shape.extensions; }
 
-    inline bool startingUp(void) const
+    inline bool startingUp() const
     { return run_state == RunState::Startup; }
-    inline bool running(void) const
+    inline bool running() const
     { return run_state == RunState::Running; }
-    inline bool shuttingDown(void) const
+    inline bool shuttingDown() const
     { return run_state == RunState::Shutdown; }
 
-    ::Display *XDisplay(void) const;
-    inline const Display& display(void) const
+    ::Display *XDisplay() const;
+    inline const Display& display() const
     { return *_display; }
     inline Time XTime() const
     { return xserver_time; }
 
-    inline const std::string &applicationName(void) const
+    inline const std::string &applicationName() const
     { return _app_name; }
 
     void grabButton(unsigned int button, unsigned int modifiers,
@@ -144,13 +144,13 @@ namespace bt {
     void ungrabButton(unsigned int button, unsigned int modifiers,
                       Window grab_window) const;
 
-    void run(void);
-    inline void quit(void)
+    void run();
+    inline void quit()
     { setRunState( RunState::Shutdown ); }
 
-    inline unsigned int scrollLockMask(void) const
+    inline unsigned int scrollLockMask() const
     { return ScrollLockMask; }
-    inline unsigned int numLockMask(void) const
+    inline unsigned int numLockMask() const
     { return NumLockMask; }
 
     // from TimerQueueManager interface

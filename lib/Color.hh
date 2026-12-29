@@ -43,7 +43,7 @@ namespace bt {
     /*
       Frees unused colors on all screens.
      */
-    static void clearCache(void);
+    static void clearCache();
 
     /*
       Returns the named color on the specified display and screen.  If
@@ -60,21 +60,21 @@ namespace bt {
       : _red(c._red), _green(c._green), _blue(c._blue),
         _screen(~0u), _pixel(0ul)
     { }
-    inline ~Color(void)
+    inline ~Color()
     { deallocate(); }
 
-    inline int   red(void) const
+    inline int   red() const
     { return _red; }
-    inline int green(void) const
+    inline int green() const
     { return _green; }
-    inline int  blue(void) const
+    inline int  blue() const
     { return _blue; }
     inline void setRGB(int r, int g, int b)
     { deallocate(); _red = r; _green = g; _blue = b; }
 
     unsigned long pixel(unsigned int screen) const;
 
-    inline bool valid(void) const
+    inline bool valid() const
     { return _red != -1 && _green != -1 && _blue != -1; }
 
     // operators
@@ -86,7 +86,7 @@ namespace bt {
     { return !operator==(c); }
 
   private:
-    void deallocate(void);
+    void deallocate();
 
     int _red, _green, _blue;
     mutable unsigned int _screen;

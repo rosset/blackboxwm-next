@@ -65,28 +65,28 @@ private:
     bt::Rect rect;
   } frame;
 
-  void updateStrut(void);
+  void updateStrut();
 
 public:
   Slit(BScreen *scr);
-  virtual ~Slit(void);
+  virtual ~Slit();
 
-  bool isHidden(void) const { return hidden; }
+  bool isHidden() const { return hidden; }
 
   // StackEntity interface
-  Window windowID(void) const override { return frame.window; }
+  Window windowID() const override { return frame.window; }
 
-  unsigned int exposedWidth(void) const;
-  unsigned int exposedHeight(void) const;
+  unsigned int exposedWidth() const;
+  unsigned int exposedHeight() const;
 
   void addClient(Window w);
   void removeClient(SlitClient *client, bool remap = True);
   void removeClient(Window w, bool remap = True);
-  void reconfigure(void);
-  void updateSlit(void);
-  void reposition(void);
-  void shutdown(void);
-  void toggleAutoHide(void);
+  void reconfigure();
+  void updateSlit();
+  void reposition();
+  void shutdown();
+  void toggleAutoHide();
 
   // EventHandler interface
   void buttonPressEvent(const XButtonEvent * const event) override;
@@ -104,8 +104,8 @@ public:
                          TopCenter, BottomCenter,
                          TopRight, CenterRight, BottomRight };
 
-  Direction direction(void) const;
-  Placement placement(void) const;
+  Direction direction() const;
+  Placement placement() const;
 };
 
 #endif // __Slit_hh

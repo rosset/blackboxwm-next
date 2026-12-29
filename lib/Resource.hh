@@ -38,11 +38,11 @@ namespace bt {
 
   class Resource {
   public:
-    Resource(void);
+    Resource();
     explicit Resource(const std::string &filename);
-    ~Resource(void);
+    ~Resource();
 
-    inline bool valid(void) const
+    inline bool valid() const
     { return db != nullptr; }
 
     void load(const std::string &filename);

@@ -56,23 +56,23 @@ namespace bt {
     static const Bitmap &downArrow(unsigned int screen);
     static const Bitmap &checkMark(unsigned int screen);
 
-    inline Bitmap(void)
+    inline Bitmap()
       : _screen(~0u), _drawable(0ul), _width(0u), _height(0u)
     { }
     Bitmap(unsigned int scr, const unsigned char *data,
            unsigned int w, unsigned int h);
-    ~Bitmap(void);
+    ~Bitmap();
 
     bool load(unsigned int scr, const unsigned char *data,
               unsigned int w, unsigned int h);
 
-    inline unsigned int screen(void) const
+    inline unsigned int screen() const
     { return _screen; }
-    inline ::Drawable drawable(void) const
+    inline ::Drawable drawable() const
     { return _drawable; }
-    inline unsigned int width(void) const
+    inline unsigned int width() const
     { return _width; }
-    inline unsigned int height(void) const
+    inline unsigned int height() const
     { return _height; }
 
   private:

@@ -96,13 +96,13 @@ namespace bt {
       Border              = (1l<<16)
     };
 
-    inline Texture(void)
+    inline Texture()
       : t(static_cast<Type>(0)), bw(0u)
     { }
     inline Texture(const Texture &tt)
     { *this = tt; }
 
-    inline const std::string &description(void) const
+    inline const std::string &description() const
     { return descr; }
     void setDescription(const std::string &d);
 
@@ -112,25 +112,25 @@ namespace bt {
     inline void setBorderColor(const Color &new_borderColor)
     { bc = new_borderColor; }
 
-    inline const Color &color1(void) const
+    inline const Color &color1() const
     { return c1; }
-    inline const Color &color2(void) const
+    inline const Color &color2() const
     { return c2; }
-    inline const Color &borderColor(void) const
+    inline const Color &borderColor() const
     { return bc; }
-    inline const Color &lightColor(void) const
+    inline const Color &lightColor() const
     { return lc; }
-    inline const Color &shadowColor(void) const
+    inline const Color &shadowColor() const
     { return sc; }
 
-    inline Type texture(void) const
+    inline Type texture() const
     { return t; }
     inline void setTexture(Type _texture)
     { t  = _texture; }
     inline void addTexture(Type _texture)
     { t = static_cast<Type>(static_cast<unsigned long>(t) | static_cast<unsigned long>(_texture)); }
 
-    inline unsigned int borderWidth(void) const
+    inline unsigned int borderWidth() const
     { return bw; }
     inline void setBorderWidth(unsigned int new_bw)
     { bw = new_bw; }

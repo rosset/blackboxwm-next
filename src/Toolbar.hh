@@ -64,23 +64,23 @@ private:
   void redrawNextWorkspaceButton(bool pressed = False);
   void redrawPrevWindowButton(bool preseed = False);
   void redrawNextWindowButton(bool preseed = False);
-  void redrawClockLabel(void);
+  void redrawClockLabel();
 
-  void updateStrut(void);
+  void updateStrut();
 
 public:
   Toolbar(BScreen *scrn);
-  virtual ~Toolbar(void);
+  virtual ~Toolbar();
 
-  bool isHidden(void) const { return hidden; }
+  bool isHidden() const { return hidden; }
 
-  inline const bt::Rect &rect(void) const
+  inline const bt::Rect &rect() const
   { return frame.rect; }
 
-  unsigned int exposedHeight(void) const;
+  unsigned int exposedHeight() const;
 
   // StackEntity interface
-  Window windowID(void) const override { return frame.window; }
+  Window windowID() const override { return frame.window; }
 
   // TimeoutHandler interface
   void timeout(bt::Timer *timer) override;
@@ -92,11 +92,11 @@ public:
   void leaveNotifyEvent(const XCrossingEvent * const /*unused*/) override;
   void exposeEvent(const XExposeEvent * const event) override;
 
-  void reconfigure(void);
-  void toggleAutoHide(void);
+  void reconfigure();
+  void toggleAutoHide();
 
-  void redrawWindowLabel(void);
-  void redrawWorkspaceLabel(void);
+  void redrawWindowLabel();
+  void redrawWorkspaceLabel();
 
   enum class Placement { TopLeft = 1, BottomLeft, TopCenter,
                          BottomCenter, TopRight, BottomRight };

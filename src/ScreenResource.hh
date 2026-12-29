@@ -89,19 +89,19 @@ public:
   void load(bt::Resource& res, unsigned int screen);
   void save(bt::Resource& res, BScreen* screen);
 
-  inline const ToolbarOptions &toolbarOptions(void) const
+  inline const ToolbarOptions &toolbarOptions() const
   { return _toolbarOptions; }
-  inline const SlitOptions &slitOptions(void) const
+  inline const SlitOptions &slitOptions() const
   { return _slitOptions; }
 
-  inline const WindowStyle &windowStyle(void) const
+  inline const WindowStyle &windowStyle() const
   { return _windowStyle; }
-  inline const ToolbarStyle &toolbarStyle(void) const
+  inline const ToolbarStyle &toolbarStyle() const
   { return _toolbarStyle; }
-  inline const SlitStyle &slitStyle(void) const
+  inline const SlitStyle &slitStyle() const
   { return _slitStyle; }
 
-  inline unsigned int workspaceCount(void) const
+  inline unsigned int workspaceCount() const
   { return workspace_count; }
   inline void setWorkspaceCount(unsigned int w)
   { workspace_count = w; }
@@ -109,7 +109,7 @@ public:
   const bt::ustring workspaceName(unsigned int i) const;
   void setWorkspaceName(unsigned int w, const bt::ustring &name);
 
-  inline const std::string& rootCommand(void) const
+  inline const std::string& rootCommand() const
   { return root_command; }
 
 private:

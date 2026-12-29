@@ -45,7 +45,7 @@ namespace bt {
       a pixmap that is in use.  This means it is possible that the
       PixmapCache memory usage can exceed this limit.
     */
-    static unsigned long cacheLimit(void);
+    static unsigned long cacheLimit();
 
     /*
       Set the cache limit to the specified value (in kilobytes).
@@ -56,7 +56,7 @@ namespace bt {
       Returns the current amount of memory in kilobytes used by the X
       server for the pixmaps in the cache.
     */
-    static unsigned long memoryUsage(void);
+    static unsigned long memoryUsage();
 
     /*
       Returns a pixmap matching the specified texture and size on the
@@ -81,7 +81,7 @@ namespace bt {
     /*
       Free all unused pixmaps in the cache.
     */
-    static void clearCache(void);
+    static void clearCache();
 
   private:
     // static only interface

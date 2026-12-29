@@ -39,11 +39,11 @@ namespace bt {
   public:
     Pen(unsigned int screen_);
     Pen(unsigned int screen_, const Color &color_);
-    ~Pen(void);
+    ~Pen();
 
-    inline unsigned int screen(void) const
+    inline unsigned int screen() const
     { return _screen; }
-    inline const Color &color(void) const
+    inline const Color &color() const
     { return _color; }
 
     void setColor(const Color &color_);
@@ -51,9 +51,9 @@ namespace bt {
     void setLineWidth(int linewidth);
     void setSubWindowMode(int subwindow);
 
-    ::Display *XDisplay(void) const;
-    const Display &display(void) const;
-    const GC &gc(void) const;
+    ::Display *XDisplay() const;
+    const Display &display() const;
+    const GC &gc() const;
 
     XftDraw *xftDraw(Drawable drawable) const;
 
