@@ -42,7 +42,7 @@ public:
   inline void setWindow(BlackboxWindow *win)
   { _window = win; }
 
-  void refresh(void);
+  void refresh(void) override;
 
 protected:
   void itemClicked(unsigned int id, unsigned int button) override;
